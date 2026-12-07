@@ -1,0 +1,52 @@
+# How it works
+
+## One file, many writers
+
+Everything Keves knows is a single `KevesData` value saved as `keves.json` in the app group container. The app, the widget extension, Control Center, notification actions and Shortcuts can all change it, sometimes at the same moment. So every change goes through `StoreFile.update`, which reads the latest file, applies the change and writes it back inside an `NSFileCoordinator` block. After a write it reloads widgets and controls and posts a notification so the app refreshes.
+
+```text
+tap in app ─┐
+widget tap ─┼─▶ StoreFile.update { data.tap(id, on: day) } ─▶ keves.json
+control    ─┤                                               ├─▶ widgets reload
+reminder   ─┘                                               ├─▶ reminder for that day removed
+                                                            └─▶ Live Activity updated
+```
+
+The actions themselves (`tap`, `setDone`, `setCount`, `setAmount`, `setTime`, `pause`, `resume`) live in `Shared/Model/Actions.swift`, so a tap means the same thing everywhere.
+
+## Days
+
+`Day` is a calendar date stored as a day count, so it compares and hashes like an integer and has no time zone. A moment belongs to a day according to the **day start** setting (3:00 by default): 1:00 on Tuesday is still Monday. Deadlines like "lights out by 12:15" are measured from the day start, so they work across midnight.
+
+## Scoring
+
+`Shared/Model/Scoring.swift` answers one question: how did this habit do on this day, from 0 to 1, or not at all.
+
+| Kind | Score |
+| --- | --- |
+| Do | 1 if done |
+| Avoid | 1 unless a slip was logged |
+| Count | count ÷ goal, up to 1 |
+| Amount | amount ÷ goal, up to 1; with no goal, 1 if anything was logged |
+| By a time | 1 on time, 0.5 late |
+| Group | weighted average of the habits inside it that count that day |
+
+A day "does not count" (nil) when it is before the habit existed, in the future, not on the habit's schedule, inside a pause (the habit's, its group's, or "pause all"), a resting Shabbat or Yom Tov when the Jewish calendar is on, or a skipped day of an "X times a week" habit. Those days are drawn pale, not as misses, and are left out of averages.
+
+The grid color is the habit's color at an opacity of `0.28 + 0.72 × score`, so a half-done routine is visibly lighter than a full one.
+
+## Jewish calendar
+
+Off by default. `JewishCalendar` uses Foundation's Hebrew calendar. Yom Tov is Rosh Hashana, Yom Kippur, the first and last days of Sukkot, Pesach and Shavuot, with the second days outside Israel. Nothing needs the internet.
+
+## Reminders
+
+Local notifications only, no server. `Reminders.reschedule` rebuilds the next 7 days whenever the app opens or data changes, skipping days that are done, not scheduled, or Shabbat and Yom Tov. Marking a habit done removes that day's reminder. A notification's **Done** button marks the habit without opening the app.
+
+## Widgets, controls and the Live Activity
+
+Widget views are plain SwiftUI in `Shared/UI/WidgetViews.swift`, so the app can render them too (that is how the README images are made: `-demo -gallery`). Buttons in widgets and in the Live Activity use `ToggleHabitIntent`, a `LiveActivityIntent`, so it runs in the app's process and can update the Live Activity and notifications as well as the file.
+
+## Signing without a paid account
+
+`scripts/install.sh` finds your personal team in Xcode's settings, finds a paired iPhone that is reachable over Wi-Fi or cable, and builds with `-allowProvisioningUpdates`. When the signature has under 3 days left it removes the old profile first, so Xcode issues a new 7-day one. `scripts/auto-renew.sh on` runs it every 30 minutes through `launchd`, from a copy of the repository outside Desktop (background jobs cannot read Desktop) that pulls from GitHub, so pushed changes reach the phone by themselves.

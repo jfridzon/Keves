@@ -1,0 +1,740 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		073D0F6E187B887D30D49BDC /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8909EA4D51380A46604904 /* Reminders.swift */; };
+		19D284CC66C2B400357BCA66 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E13D3C91BA01639D3522474 /* Templates.swift */; };
+		1DFC0EBB07C9140CE704AF99 /* TemplatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3DCE41B2DD1FDC7C6359BC /* TemplatesView.swift */; };
+		2BFEA89F4620D7F2F84928FF /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5B15DC32DF130FB8A3E338C /* AppShortcuts.swift */; };
+		2EC1923D8B8D64D3E309787D /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 752CB6FA1A58ED219309C92A /* Habit.swift */; };
+		45F8FDC8AC5A6A9637DEE9B8 /* KevesWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC9EBC852542BB92F96F1C9 /* KevesWidgets.swift */; };
+		49EA42E99F3981399400AC44 /* ProgressScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34665D1CFAAD2872D6CAC3B /* ProgressScreen.swift */; };
+		4BA17EFA432685806FBB5A4F /* Scoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CDD0F142F309031BE726E2 /* Scoring.swift */; };
+		5407A6150459A7EC7BF1AF5B /* RoutineActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C802C61382DB0A3764A54B9 /* RoutineActivity.swift */; };
+		5A9822B739096A640E08B454 /* HabitIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F7DF1B820E7BCBB84FB68E /* HabitIntents.swift */; };
+		5DC7837E7441FBC7520248AF /* Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F8C2F5574ACFD23983A20A1 /* Actions.swift */; };
+		60271A17D021B8349CF05DCF /* Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F8C2F5574ACFD23983A20A1 /* Actions.swift */; };
+		646B0316F11D9442F369276A /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8909EA4D51380A46604904 /* Reminders.swift */; };
+		655BFE84FC7811FFBC4A203C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 376554869E7FEDD10F317A58 /* Localizable.xcstrings */; };
+		6784B800EBA4BF90844CF944 /* KevesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26CFEC6E2E8452BDE22FE157 /* KevesApp.swift */; };
+		719AF72AC2BEE6EE4046EC3E /* HabitEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D98FE082FDC17AFE463AC38A /* HabitEditor.swift */; };
+		74B18A0663B903A9EAD86347 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 376554869E7FEDD10F317A58 /* Localizable.xcstrings */; };
+		74B42103C7EBEF22FE0A6176 /* KevesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BE20FB0B09BCEA16C2FABF /* KevesTests.swift */; };
+		769038369FA248A369BCDE10 /* RoutineActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C802C61382DB0A3764A54B9 /* RoutineActivity.swift */; };
+		7B035CA3D17DE0355DF8C802 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A53B7C6C2D584EE357F0185 /* WidgetViews.swift */; };
+		80A1D65C060495D89BDFFAD0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 22EED013C248EC3054436F48 /* Assets.xcassets */; };
+		833526DE3FB29CC82CBE3F4A /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A53B7C6C2D584EE357F0185 /* WidgetViews.swift */; };
+		901AE0DF3E0198DD184D15E9 /* KevesWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3342120A03334BCA8AE3DA67 /* KevesWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9839D7545F4E52FE1523445F /* Scoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CDD0F142F309031BE726E2 /* Scoring.swift */; };
+		9C96801C3DCA1B4076E161BB /* Day.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754B92FE335D3DCB5F9ED282 /* Day.swift */; };
+		9D220E6CCB4E9310A31A9D73 /* JewishCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */; };
+		A221BE984A461D15E195CD03 /* WidgetGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F973A65A79492435842B07 /* WidgetGallery.swift */; };
+		ADA9A398F3F3E79C8D814519 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2A607050D9C8D28D1699E0 /* Store.swift */; };
+		B67DBF45179920A461B649A0 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E13D3C91BA01639D3522474 /* Templates.swift */; };
+		C361EFCFAFD43F94F1ED82A6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 37BBB38ABFAD7889CE3FBEC6 /* Assets.xcassets */; };
+		C90DD3AF0BE12D176F49161A /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = D72EC0ACC63E9BB160BEDC05 /* Components.swift */; };
+		C95ABF90306ED2E8E15B40EA /* JewishCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */; };
+		CA0B191FF6C4A2B33B7916BD /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 752CB6FA1A58ED219309C92A /* Habit.swift */; };
+		CBB12D24B84AB701F377EFD8 /* HabitIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F7DF1B820E7BCBB84FB68E /* HabitIntents.swift */; };
+		D687AD687621065B0A1F5B87 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2A607050D9C8D28D1699E0 /* Store.swift */; };
+		DF972FF1B4D5D650B361D40B /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = D72EC0ACC63E9BB160BEDC05 /* Components.swift */; };
+		E62FEA16DC37B9FFB7D304FC /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8A709BAEA4853FD493E1488 /* SettingsView.swift */; };
+		E7C5469633C974835A5E5B52 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 207FFBC98F975D7DC65B163B /* TodayView.swift */; };
+		E9321EFCD531A39C39FC9735 /* Day.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754B92FE335D3DCB5F9ED282 /* Day.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7520027441581A5D47E34ACA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8CBE41EF47A70BA7E831D115 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3D065989923D936937AFF4CA;
+			remoteInfo = Keves;
+		};
+		90228548B845860B07ADE820 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8CBE41EF47A70BA7E831D115 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 36377EBE68B3560412EFFC45;
+			remoteInfo = KevesWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		67AD54382F07FFC8BAD4B353 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				901AE0DF3E0198DD184D15E9 /* KevesWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0F3DCE41B2DD1FDC7C6359BC /* TemplatesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplatesView.swift; sourceTree = "<group>"; };
+		1E13D3C91BA01639D3522474 /* Templates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Templates.swift; sourceTree = "<group>"; };
+		207FFBC98F975D7DC65B163B /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		22EED013C248EC3054436F48 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		26CFEC6E2E8452BDE22FE157 /* KevesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KevesApp.swift; sourceTree = "<group>"; };
+		3342120A03334BCA8AE3DA67 /* KevesWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KevesWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		376554869E7FEDD10F317A58 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		37BBB38ABFAD7889CE3FBEC6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		48D8E3D3EBEB780D4915B646 /* KevesWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KevesWidgets.entitlements; sourceTree = "<group>"; };
+		4BA503193AE090E9F22440CC /* KevesTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KevesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JewishCalendar.swift; sourceTree = "<group>"; };
+		752CB6FA1A58ED219309C92A /* Habit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Habit.swift; sourceTree = "<group>"; };
+		754B92FE335D3DCB5F9ED282 /* Day.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Day.swift; sourceTree = "<group>"; };
+		7AC9EBC852542BB92F96F1C9 /* KevesWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KevesWidgets.swift; sourceTree = "<group>"; };
+		7C802C61382DB0A3764A54B9 /* RoutineActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineActivity.swift; sourceTree = "<group>"; };
+		7F8C2F5574ACFD23983A20A1 /* Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Actions.swift; sourceTree = "<group>"; };
+		84F973A65A79492435842B07 /* WidgetGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGallery.swift; sourceTree = "<group>"; };
+		8D8909EA4D51380A46604904 /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
+		8DFDBD0B34C7E7D5464E7D48 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		92A0C7D47BEB7B9F63C2DCC8 /* Keves.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Keves.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		96BF260F9FFA55ACACD85B06 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		9A53B7C6C2D584EE357F0185 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
+		9D2A607050D9C8D28D1699E0 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		A2F7DF1B820E7BCBB84FB68E /* HabitIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitIntents.swift; sourceTree = "<group>"; };
+		B0CDD0F142F309031BE726E2 /* Scoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scoring.swift; sourceTree = "<group>"; };
+		B34665D1CFAAD2872D6CAC3B /* ProgressScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressScreen.swift; sourceTree = "<group>"; };
+		C5B15DC32DF130FB8A3E338C /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
+		D72EC0ACC63E9BB160BEDC05 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		D98FE082FDC17AFE463AC38A /* HabitEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitEditor.swift; sourceTree = "<group>"; };
+		E02B9F23635EFFF9DEC9142A /* Keves.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keves.entitlements; sourceTree = "<group>"; };
+		E8A709BAEA4853FD493E1488 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F0BE20FB0B09BCEA16C2FABF /* KevesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KevesTests.swift; sourceTree = "<group>"; };
+		F45433A1BEB19325A2B13A2A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0473EFFAEAEA08C3CDCC20C1 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				376554869E7FEDD10F317A58 /* Localizable.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		0D33E888CF1FF1490A5D3066 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				37BBB38ABFAD7889CE3FBEC6 /* Assets.xcassets */,
+				F45433A1BEB19325A2B13A2A /* Info.plist */,
+				48D8E3D3EBEB780D4915B646 /* KevesWidgets.entitlements */,
+				7AC9EBC852542BB92F96F1C9 /* KevesWidgets.swift */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		121C56F895E618CBABDD61AA = {
+			isa = PBXGroup;
+			children = (
+				D37C4A5A422C03E96493FB9A /* Config */,
+				3AA485A6CB9F2618B93010A5 /* Keves */,
+				74A10A342FA85CAACE458654 /* Shared */,
+				EE17EBC1ABC935D6E29BE43A /* Tests */,
+				0D33E888CF1FF1490A5D3066 /* Widgets */,
+				EE116D3BAB61F391A5D4DEFB /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		320DB4DC605DA93236CFD69D /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				22EED013C248EC3054436F48 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		3A1457E52CC0BCE66E5F47D6 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				A2F7DF1B820E7BCBB84FB68E /* HabitIntents.swift */,
+				7C802C61382DB0A3764A54B9 /* RoutineActivity.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		3AA485A6CB9F2618B93010A5 /* Keves */ = {
+			isa = PBXGroup;
+			children = (
+				C5B15DC32DF130FB8A3E338C /* AppShortcuts.swift */,
+				8DFDBD0B34C7E7D5464E7D48 /* Info.plist */,
+				E02B9F23635EFFF9DEC9142A /* Keves.entitlements */,
+				26CFEC6E2E8452BDE22FE157 /* KevesApp.swift */,
+				320DB4DC605DA93236CFD69D /* Resources */,
+				58C5267CBCEAC32A1834573B /* Views */,
+			);
+			path = Keves;
+			sourceTree = "<group>";
+		};
+		550DA02D2E38339A826DC1F9 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				D72EC0ACC63E9BB160BEDC05 /* Components.swift */,
+				9A53B7C6C2D584EE357F0185 /* WidgetViews.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		58C5267CBCEAC32A1834573B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D98FE082FDC17AFE463AC38A /* HabitEditor.swift */,
+				B34665D1CFAAD2872D6CAC3B /* ProgressScreen.swift */,
+				E8A709BAEA4853FD493E1488 /* SettingsView.swift */,
+				0F3DCE41B2DD1FDC7C6359BC /* TemplatesView.swift */,
+				207FFBC98F975D7DC65B163B /* TodayView.swift */,
+				84F973A65A79492435842B07 /* WidgetGallery.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		72AE7842AC158EB1A73804B8 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				7F8C2F5574ACFD23983A20A1 /* Actions.swift */,
+				754B92FE335D3DCB5F9ED282 /* Day.swift */,
+				752CB6FA1A58ED219309C92A /* Habit.swift */,
+				55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */,
+				8D8909EA4D51380A46604904 /* Reminders.swift */,
+				B0CDD0F142F309031BE726E2 /* Scoring.swift */,
+				9D2A607050D9C8D28D1699E0 /* Store.swift */,
+				1E13D3C91BA01639D3522474 /* Templates.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		74A10A342FA85CAACE458654 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				3A1457E52CC0BCE66E5F47D6 /* Intents */,
+				72AE7842AC158EB1A73804B8 /* Model */,
+				0473EFFAEAEA08C3CDCC20C1 /* Resources */,
+				550DA02D2E38339A826DC1F9 /* UI */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		D37C4A5A422C03E96493FB9A /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				96BF260F9FFA55ACACD85B06 /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		EE116D3BAB61F391A5D4DEFB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				92A0C7D47BEB7B9F63C2DCC8 /* Keves.app */,
+				4BA503193AE090E9F22440CC /* KevesTests.xctest */,
+				3342120A03334BCA8AE3DA67 /* KevesWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		EE17EBC1ABC935D6E29BE43A /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				F0BE20FB0B09BCEA16C2FABF /* KevesTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		36377EBE68B3560412EFFC45 /* KevesWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5E224D6DDC6F44AA5C79C07 /* Build configuration list for PBXNativeTarget "KevesWidgets" */;
+			buildPhases = (
+				F73B3A97E4CC76704F1047E9 /* Sources */,
+				E85F9F4C987CD8C6D928C631 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KevesWidgets;
+			packageProductDependencies = (
+			);
+			productName = KevesWidgets;
+			productReference = 3342120A03334BCA8AE3DA67 /* KevesWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		3D065989923D936937AFF4CA /* Keves */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C2AF31AFA0BCC6939BED3B07 /* Build configuration list for PBXNativeTarget "Keves" */;
+			buildPhases = (
+				C0B9B8BABD775B8F7AE7E8A6 /* Sources */,
+				FFDAB98DF53F573F3A4FF595 /* Resources */,
+				67AD54382F07FFC8BAD4B353 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E5AA3A42C1DBF0FC9AD1A660 /* PBXTargetDependency */,
+			);
+			name = Keves;
+			packageProductDependencies = (
+			);
+			productName = Keves;
+			productReference = 92A0C7D47BEB7B9F63C2DCC8 /* Keves.app */;
+			productType = "com.apple.product-type.application";
+		};
+		617ABE8AF9D1A59F6EC0AE4B /* KevesTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9F2DB22570C86A8FA78E4B61 /* Build configuration list for PBXNativeTarget "KevesTests" */;
+			buildPhases = (
+				08B08BBEC68BA5A1955E5070 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7A3F707DC67AFE638DAEAAC1 /* PBXTargetDependency */,
+			);
+			name = KevesTests;
+			packageProductDependencies = (
+			);
+			productName = KevesTests;
+			productReference = 4BA503193AE090E9F22440CC /* KevesTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8CBE41EF47A70BA7E831D115 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					36377EBE68B3560412EFFC45 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					3D065989923D936937AFF4CA = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					617ABE8AF9D1A59F6EC0AE4B = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 1C72A0FF96CB2B0803594190 /* Build configuration list for PBXProject "Keves" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				es,
+			);
+			mainGroup = 121C56F895E618CBABDD61AA;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = EE116D3BAB61F391A5D4DEFB /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3D065989923D936937AFF4CA /* Keves */,
+				36377EBE68B3560412EFFC45 /* KevesWidgets */,
+				617ABE8AF9D1A59F6EC0AE4B /* KevesTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E85F9F4C987CD8C6D928C631 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C361EFCFAFD43F94F1ED82A6 /* Assets.xcassets in Resources */,
+				655BFE84FC7811FFBC4A203C /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFDAB98DF53F573F3A4FF595 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				80A1D65C060495D89BDFFAD0 /* Assets.xcassets in Resources */,
+				74B18A0663B903A9EAD86347 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		08B08BBEC68BA5A1955E5070 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				74B42103C7EBEF22FE0A6176 /* KevesTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0B9B8BABD775B8F7AE7E8A6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				60271A17D021B8349CF05DCF /* Actions.swift in Sources */,
+				2BFEA89F4620D7F2F84928FF /* AppShortcuts.swift in Sources */,
+				C90DD3AF0BE12D176F49161A /* Components.swift in Sources */,
+				E9321EFCD531A39C39FC9735 /* Day.swift in Sources */,
+				2EC1923D8B8D64D3E309787D /* Habit.swift in Sources */,
+				719AF72AC2BEE6EE4046EC3E /* HabitEditor.swift in Sources */,
+				5A9822B739096A640E08B454 /* HabitIntents.swift in Sources */,
+				C95ABF90306ED2E8E15B40EA /* JewishCalendar.swift in Sources */,
+				6784B800EBA4BF90844CF944 /* KevesApp.swift in Sources */,
+				49EA42E99F3981399400AC44 /* ProgressScreen.swift in Sources */,
+				073D0F6E187B887D30D49BDC /* Reminders.swift in Sources */,
+				769038369FA248A369BCDE10 /* RoutineActivity.swift in Sources */,
+				9839D7545F4E52FE1523445F /* Scoring.swift in Sources */,
+				E62FEA16DC37B9FFB7D304FC /* SettingsView.swift in Sources */,
+				ADA9A398F3F3E79C8D814519 /* Store.swift in Sources */,
+				19D284CC66C2B400357BCA66 /* Templates.swift in Sources */,
+				1DFC0EBB07C9140CE704AF99 /* TemplatesView.swift in Sources */,
+				E7C5469633C974835A5E5B52 /* TodayView.swift in Sources */,
+				A221BE984A461D15E195CD03 /* WidgetGallery.swift in Sources */,
+				833526DE3FB29CC82CBE3F4A /* WidgetViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F73B3A97E4CC76704F1047E9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5DC7837E7441FBC7520248AF /* Actions.swift in Sources */,
+				DF972FF1B4D5D650B361D40B /* Components.swift in Sources */,
+				9C96801C3DCA1B4076E161BB /* Day.swift in Sources */,
+				CA0B191FF6C4A2B33B7916BD /* Habit.swift in Sources */,
+				CBB12D24B84AB701F377EFD8 /* HabitIntents.swift in Sources */,
+				9D220E6CCB4E9310A31A9D73 /* JewishCalendar.swift in Sources */,
+				45F8FDC8AC5A6A9637DEE9B8 /* KevesWidgets.swift in Sources */,
+				646B0316F11D9442F369276A /* Reminders.swift in Sources */,
+				5407A6150459A7EC7BF1AF5B /* RoutineActivity.swift in Sources */,
+				4BA17EFA432685806FBB5A4F /* Scoring.swift in Sources */,
+				D687AD687621065B0A1F5B87 /* Store.swift in Sources */,
+				B67DBF45179920A461B649A0 /* Templates.swift in Sources */,
+				7B035CA3D17DE0355DF8C802 /* WidgetViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7A3F707DC67AFE638DAEAAC1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3D065989923D936937AFF4CA /* Keves */;
+			targetProxy = 7520027441581A5D47E34ACA /* PBXContainerItemProxy */;
+		};
+		E5AA3A42C1DBF0FC9AD1A660 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 36377EBE68B3560412EFFC45 /* KevesWidgets */;
+			targetProxy = 90228548B845860B07ADE820 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		149FE8386B49168DB2999D37 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KEVES_BUNDLE_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Keves.app/Keves";
+			};
+			name = Release;
+		};
+		22382A02FEA92E5963C7EE2C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KEVES_BUNDLE_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Keves.app/Keves";
+			};
+			name = Debug;
+		};
+		2BA0DD8570DFD1AF1B5D4464 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = Widgets/KevesWidgets.entitlements;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KEVES_BUNDLE_ID).widgets";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		5B41FD659A006C783C50F92C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Keves/Keves.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = Keves/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KEVES_BUNDLE_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6969C7FFC0E6244775AC4331 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 96BF260F9FFA55ACACD85B06 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		710B9D8FFCB81463F86D2E80 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = Widgets/KevesWidgets.entitlements;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KEVES_BUNDLE_ID).widgets";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D163E34D692640BEF170E750 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Keves/Keves.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = Keves/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KEVES_BUNDLE_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FB4FDA37DC31FE87FED248F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 96BF260F9FFA55ACACD85B06 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1C72A0FF96CB2B0803594190 /* Build configuration list for PBXProject "Keves" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6969C7FFC0E6244775AC4331 /* Debug */,
+				FB4FDA37DC31FE87FED248F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9F2DB22570C86A8FA78E4B61 /* Build configuration list for PBXNativeTarget "KevesTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				22382A02FEA92E5963C7EE2C /* Debug */,
+				149FE8386B49168DB2999D37 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A5E224D6DDC6F44AA5C79C07 /* Build configuration list for PBXNativeTarget "KevesWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				710B9D8FFCB81463F86D2E80 /* Debug */,
+				2BA0DD8570DFD1AF1B5D4464 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C2AF31AFA0BCC6939BED3B07 /* Build configuration list for PBXNativeTarget "Keves" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D163E34D692640BEF170E750 /* Debug */,
+				5B41FD659A006C783C50F92C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8CBE41EF47A70BA7E831D115 /* Project object */;
+}

@@ -1,0 +1,103 @@
+name: Keves
+options:
+  bundleIdPrefix: io.github.jfridzon
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Keves:
+    type: application
+    platform: iOS
+    sources:
+      - Keves
+      - Shared
+    info:
+      path: Keves/Info.plist
+      properties:
+        CFBundleDisplayName: Keves
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, es]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
+        KevesAppGroup: $(KEVES_APP_GROUP)
+        UIApplicationSupportsIndirectInputEvents: true
+    entitlements:
+      path: Keves/Keves.entitlements
+      properties:
+        com.apple.security.application-groups: [$(KEVES_APP_GROUP)]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KEVES_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+    dependencies:
+      - target: KevesWidgets
+  KevesWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Shared
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Keves
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        KevesAppGroup: $(KEVES_APP_GROUP)
+    entitlements:
+      path: Widgets/KevesWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [$(KEVES_APP_GROUP)]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KEVES_BUNDLE_ID).widgets
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: WidgetBackground
+        SKIP_INSTALL: YES
+  KevesTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+    dependencies:
+      - target: Keves
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KEVES_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Keves:
+    build:
+      targets:
+        Keves: all
+    test:
+      targets:
+        - KevesTests
+    run:
+      config: Debug
+    archive:
+      config: Release

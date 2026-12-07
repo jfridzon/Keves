@@ -1,0 +1,11 @@
+// Identifiers for your copy of Keves. Free Apple accounts need identifiers
+// no one else has registered, so forks should change KEVES_ID_PREFIX
+// in Config/Local.xcconfig (ignored by git) rather than here.
+KEVES_ID_PREFIX = io.github.jfridzon
+KEVES_BUNDLE_ID = $(KEVES_ID_PREFIX).keves
+KEVES_APP_GROUP = group.$(KEVES_ID_PREFIX).keves
+
+// Set DEVELOPMENT_TEAM in Config/Local.xcconfig. scripts/install.sh writes it for you.
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

@@ -1,0 +1,446 @@
+import SwiftUI
+
+/// Creates or edits a habit or a group. Simple by default: name, icon and color.
+/// Everything else has a sensible default and sits below.
+struct HabitEditor: View {
+    @Environment(HabitStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var draft: Habit
+    @State private var children: [Habit] = []
+    @State private var loaded = false
+    @State private var editingChild: Habit?
+    @State private var addingChild = false
+    @State private var confirmsDelete = false
+    @State private var pausing = false
+    @State private var pauseHasEnd = true
+    @State private var pauseEnd = Date.now.addingTimeInterval(7 * 86400)
+
+    private let isNew: Bool
+    /// Set when editing a habit inside a group that is itself being edited.
+    private let parent: Habit?
+    private let onSave: ((Habit) -> Void)?
+    private let onDelete: (() -> Void)?
+
+    init(target: EditTarget) {
+        switch target {
+        case .new(let isGroup):
+            _draft = State(initialValue: Habit(name: "", symbol: isGroup ? "square.stack" : "checkmark",
+                                               color: .blue, isGroup: isGroup, created: Day(ordinal: 0)))
+            isNew = true
+        case .existing(let habit):
+            _draft = State(initialValue: habit)
+            isNew = false
+        }
+        parent = nil
+        onSave = nil
+        onDelete = nil
+    }
+
+    init(child: Habit, parent: Habit, isNew: Bool, onSave: @escaping (Habit) -> Void, onDelete: (() -> Void)? = nil) {
+        _draft = State(initialValue: child)
+        self.isNew = isNew
+        self.parent = parent
+        self.onSave = onSave
+        self.onDelete = onDelete
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                basics
+                if !draft.isGroup { kindSection }
+                if draft.isGroup { childrenSection }
+                if parent != nil { weightSection }
+                if parent == nil { scheduleSection }
+                reminderSection
+                if parent == nil && !isNew { pauseSection }
+                if !isNew {
+                    Section {
+                        Button(draft.isGroup ? "Delete Group" : "Delete Habit", role: .destructive) { confirmsDelete = true }
+                    }
+                }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(role: .confirm) { save() }
+                        .disabled(trimmedName.isEmpty)
+                }
+            }
+            .confirmationDialog("Delete \(draft.name)?", isPresented: $confirmsDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) { delete() }
+            } message: {
+                Text("Its history is deleted too.")
+            }
+            .sheet(item: $editingChild) { child in
+                HabitEditor(child: child, parent: draft, isNew: false) { updated in
+                    if let i = children.firstIndex(where: { $0.id == updated.id }) { children[i] = updated }
+                } onDelete: {
+                    children.removeAll { $0.id == child.id }
+                }
+            }
+            .sheet(isPresented: $addingChild) {
+                HabitEditor(child: Habit(name: "", color: draft.color, parentID: draft.id, created: store.today),
+                            parent: draft, isNew: true) { children.append($0) }
+            }
+            .onAppear(perform: load)
+        }
+    }
+
+    private var title: String {
+        if isNew { return draft.isGroup ? String(localized: "New Group") : String(localized: "New Habit") }
+        return draft.isGroup ? String(localized: "Edit Group") : String(localized: "Edit Habit")
+    }
+
+    private var trimmedName: String { draft.name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    // MARK: Sections
+
+    private var basics: some View {
+        Section {
+            TextField(draft.isGroup ? "Group name, like Morning" : "Name", text: $draft.name)
+                .font(.headline)
+                .submitLabel(.done)
+            NavigationLink {
+                SymbolPicker(symbol: $draft.symbol, color: draft.tint)
+            } label: {
+                HStack {
+                    Text("Icon")
+                    Spacer()
+                    HabitIcon(symbol: draft.symbol, color: draft.tint, size: 28)
+                }
+            }
+            if parent == nil {
+                ColorChoice(color: $draft.color)
+            }
+        }
+    }
+
+    private var kindSection: some View {
+        Section {
+            Picker("Type", selection: $draft.kind) {
+                Label("Do", systemImage: "checkmark.circle").tag(HabitKind.check)
+                Label("Avoid", systemImage: "nosign").tag(HabitKind.avoid)
+                Label("Count", systemImage: "number").tag(HabitKind.count)
+                Label("Amount", systemImage: "plusminus").tag(HabitKind.amount)
+                Label("By a Time", systemImage: "clock").tag(HabitKind.time)
+            }
+            .pickerStyle(.menu)
+            switch draft.kind {
+            case .count:
+                Stepper(value: $draft.target, in: 1...50) {
+                    LabeledContent("Goal", value: "\(draft.target)")
+                }
+            case .time:
+                DatePicker("Done by", selection: clockBinding($draft.deadline), displayedComponents: .hourAndMinute)
+            case .amount:
+                LabeledContent("Unit") {
+                    TextField("hours", text: $draft.unit)
+                        .multilineTextAlignment(.trailing)
+                }
+                Stepper(value: $draft.goal, in: 0...1000, step: draft.step) {
+                    LabeledContent("Goal", value: draft.goal > 0 ? Format.amount(draft.goal, unit: draft.unit) : String(localized: "Any"))
+                }
+                Picker("Widget tap adds", selection: $draft.step) {
+                    ForEach([0.25, 0.5, 1, 5, 10, 15, 30], id: \.self) { step in
+                        Text(Format.amount(step, unit: draft.unit)).tag(step)
+                    }
+                }
+            default:
+                EmptyView()
+            }
+        } header: {
+            Text("Type")
+        } footer: {
+            Text(kindFooter)
+        }
+    }
+
+    private var kindFooter: LocalizedStringKey {
+        switch draft.kind {
+        case .check: "Tap once when it’s done."
+        case .avoid: "Counts as kept unless you mark a slip. Nothing to tap on a good day."
+        case .count: "Tap once each time. Done when you reach the goal."
+        case .time: "Done on time if marked before the deadline. Later counts as half."
+        case .amount: "Tap to type how much, like hours studied. With no goal, any amount counts as done."
+        }
+    }
+
+    private var childrenSection: some View {
+        Section {
+            ForEach(children) { child in
+                Button {
+                    editingChild = child
+                } label: {
+                    HStack(spacing: 12) {
+                        HabitIcon(symbol: child.symbol, color: draft.tint, size: 28)
+                        Text(child.name).foregroundStyle(.primary)
+                        Spacer()
+                        Text(Format.percent(share(of: child)))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .tint(.primary)
+            }
+            .onMove { children.move(fromOffsets: $0, toOffset: $1) }
+            .onDelete { children.remove(atOffsets: $0) }
+            Button("Add Habit", systemImage: "plus") { addingChild = true }
+        } header: {
+            Text("In this group")
+        } footer: {
+            Text("The percentage is how much each one adds to the group. Change it with the weight inside each habit.")
+        }
+    }
+
+    private func share(of child: Habit) -> Double {
+        let total = children.reduce(0) { $0 + max($1.weight, 1) }
+        return total > 0 ? Double(max(child.weight, 1)) / Double(total) : 0
+    }
+
+    private var weightSection: some View {
+        Section {
+            Stepper(value: $draft.weight, in: 1...5) {
+                LabeledContent("Weight", value: "\(draft.weight)")
+            }
+        } footer: {
+            if let parent {
+                Text("A habit with weight 2 counts twice as much as one with weight 1 in \(parent.name).")
+            }
+        }
+    }
+
+    private var scheduleSection: some View {
+        Section {
+            Picker("Repeat", selection: $draft.schedule.mode) {
+                Text("Every Day").tag(Schedule.Mode.daily)
+                Text("Certain Days").tag(Schedule.Mode.weekdays)
+                Text("Times a Week").tag(Schedule.Mode.perWeek)
+            }
+            switch draft.schedule.mode {
+            case .weekdays:
+                WeekdayChoice(days: $draft.schedule.weekdays, color: draft.tint)
+            case .perWeek:
+                Stepper(value: $draft.schedule.perWeek, in: 1...6) {
+                    LabeledContent("Times a week", value: "\(draft.schedule.perWeek)")
+                }
+            case .daily:
+                EmptyView()
+            }
+            if store.data.settings.jewishCalendar {
+                Toggle("Pause on Shabbat and Yom Tov", isOn: $draft.pausesOnRestDays)
+            }
+        } header: {
+            Text("Schedule")
+        } footer: {
+            if store.data.settings.jewishCalendar {
+                Text(draft.pausesOnRestDays
+                     ? "Those days are left out instead of counting as missed."
+                     : "You can fill in Shabbat after it ends. Tap a day at the top of Today.")
+            }
+        }
+    }
+
+    /// Pausing keeps the habit and its history, and paused days don't count as missed.
+    private var pauseSection: some View {
+        Section {
+            if let pause = draft.pauses.active(on: store.today) {
+                LabeledContent("Paused", value: pause.untilText)
+                Button("Resume") { withAnimation(.keves) { draft.pauses.resume(on: store.today) } }
+            } else {
+                Toggle("Pause", isOn: $pausing)
+                if pausing {
+                    Toggle("Until a date", isOn: $pauseHasEnd)
+                    if pauseHasEnd {
+                        DatePicker("Resume on", selection: $pauseEnd, in: Date.now..., displayedComponents: .date)
+                    }
+                }
+            }
+        } footer: {
+            Text("For a trip or a break. The habit and its history stay, and paused days don’t count as missed.")
+        }
+    }
+
+    private var reminderSection: some View {
+        Section {
+            Toggle("Reminder", isOn: Binding(
+                get: { draft.reminder != nil },
+                set: { draft.reminder = $0 ? (draft.kind == .time ? max(draft.deadline - 30, 0) : 8 * 60) : nil }
+            ))
+            if draft.reminder != nil {
+                DatePicker("Time", selection: clockBinding(Binding(get: { draft.reminder ?? 480 }, set: { draft.reminder = $0 })),
+                           displayedComponents: .hourAndMinute)
+            }
+        } footer: {
+            Text("Only sent if it isn’t done yet. Never on Shabbat or Yom Tov.")
+        }
+    }
+
+    // MARK: Actions
+
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        if draft.isGroup && !isNew { children = store.data.children(of: draft.id) }
+    }
+
+    private func save() {
+        draft.name = trimmedName
+        if isNew && draft.created.ordinal == 0 { draft.created = store.today }
+        if pausing {
+            let end = pauseHasEnd ? Day(pauseEnd, dayStart: 0) : nil
+            draft.pauses.pause(from: store.today, until: end)
+        }
+        if let onSave {
+            onSave(draft)
+            dismiss()
+            return
+        }
+        let group = draft
+        let kids = children
+        store.change { data in
+            if group.isGroup {
+                let keep = Set(kids.map(\.id))
+                for old in data.children(of: group.id) where !keep.contains(old.id) { data.delete(old.id) }
+            }
+            data.upsert(group)
+            for (index, var kid) in kids.enumerated() {
+                kid.parentID = group.id
+                kid.color = group.color
+                kid.order = index
+                if kid.created.ordinal == 0 { kid.created = group.created }
+                data.upsert(kid)
+                data.reorder(parent: group.id, ids: kids.map(\.id))
+            }
+        }
+        dismiss()
+    }
+
+    private func delete() {
+        if let onDelete {
+            onDelete()
+        } else {
+            let id = draft.id
+            store.change { $0.delete(id) }
+        }
+        dismiss()
+    }
+
+    private func clockBinding(_ minutes: Binding<Int>) -> Binding<Date> {
+        Binding {
+            Calendar.current.date(from: DateComponents(hour: minutes.wrappedValue / 60, minute: minutes.wrappedValue % 60)) ?? .now
+        } set: { date in
+            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            minutes.wrappedValue = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        }
+    }
+}
+
+// MARK: Pieces
+
+private struct ColorChoice: View {
+    @Binding var color: HabitColor
+    @ScaledMetric private var size = 30
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 12) {
+            ForEach(HabitColor.allCases) { option in
+                Button {
+                    withAnimation(.keves) { color = option }
+                } label: {
+                    Circle()
+                        .fill(option.color)
+                        .frame(width: size, height: size)
+                        .padding(4)
+                        .overlay {
+                            if option == color {
+                                Circle().strokeBorder(option.color, lineWidth: 2)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(option.label))
+                .accessibilityAddTraits(option == color ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 6)
+    }
+}
+
+private struct WeekdayChoice: View {
+    @Binding var days: Set<Int>
+    var color: Color
+
+    var body: some View {
+        let symbols = Calendar.current.veryShortStandaloneWeekdaySymbols
+        let first = Calendar.current.firstWeekday
+        HStack {
+            ForEach(0..<7, id: \.self) { i in
+                let weekday = (first - 1 + i) % 7 + 1
+                let on = days.contains(weekday)
+                Button {
+                    withAnimation(.keves) {
+                        if on { if days.count > 1 { days.remove(weekday) } } else { days.insert(weekday) }
+                    }
+                } label: {
+                    Text(symbols[weekday - 1])
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(on ? .white : .primary)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(on ? color : Color.primary.opacity(0.07), in: .circle)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Calendar.current.standaloneWeekdaySymbols[weekday - 1])
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+struct SymbolPicker: View {
+    @Binding var symbol: String
+    var color: Color
+    @Environment(\.dismiss) private var dismiss
+
+    static let symbols = [
+        "checkmark", "sunrise", "sunset", "sun.max", "moon", "moon.zzz", "alarm", "clock",
+        "book", "book.closed", "book.pages", "books.vertical", "text.book.closed", "bookmark", "pencil.line", "graduationcap",
+        "building.columns", "hands.clap", "heart", "star", "flame", "sparkles", "leaf", "tree",
+        "eye", "eye.slash", "mouth", "ear", "brain.head.profile", "hand.raised", "figure.walk", "figure.run",
+        "dumbbell", "bicycle", "drop", "cup.and.saucer", "fork.knife", "fork.knife.circle", "carrot", "pills",
+        "bed.double", "iphone.slash", "iphone", "laptopcomputer", "tv", "music.note", "headphones", "phone",
+        "envelope", "person.2", "figure.2.and.child.holdinghands", "house", "car", "cart", "dollarsign.circle", "gift",
+        "shower", "sink", "toothbrush", "broom", "washer", "list.bullet", "calendar", "target",
+    ]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 10)], spacing: 10) {
+                ForEach(Self.symbols, id: \.self) { name in
+                    Button {
+                        symbol = name
+                        dismiss()
+                    } label: {
+                        Image(systemName: name)
+                            .font(.title3)
+                            .foregroundStyle(name == symbol ? .white : color)
+                            .frame(width: 52, height: 52)
+                            .background(name == symbol ? color : color.opacity(0.12),
+                                        in: .rect(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(name.replacingOccurrences(of: ".", with: " "))
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("Icon")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

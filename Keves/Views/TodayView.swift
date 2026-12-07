@@ -1,0 +1,556 @@
+import SwiftUI
+
+/// Screens can be opened directly with `-screen <name>` for screenshots.
+enum LaunchScreen {
+    static let name = UserDefaults.standard.string(forKey: "screen") ?? ""
+}
+
+struct RootView: View {
+    @State private var tab = ["progress", "detail"].contains(LaunchScreen.name) ? 1 : 0
+
+    var body: some View {
+        if ProcessInfo.processInfo.arguments.contains("-gallery") {
+            WidgetGallery()
+        } else {
+            TabView(selection: $tab) {
+                Tab("Today", systemImage: "checkmark.circle", value: 0) { TodayView() }
+                Tab("Progress", systemImage: "square.grid.3x3.square", value: 1) { ProgressScreen() }
+            }
+        }
+    }
+}
+
+/// What the editor sheet is editing.
+enum EditTarget: Identifiable {
+    case new(isGroup: Bool)
+    case existing(Habit)
+
+    var id: String {
+        switch self {
+        case .new(let isGroup): isGroup ? "new-group" : "new"
+        case .existing(let habit): habit.id.uuidString
+        }
+    }
+}
+
+struct TodayView: View {
+    @Environment(HabitStore.self) private var store
+    @State private var selected: Day?
+    @State private var editing: EditTarget?
+    @State private var showsTemplates = false
+    @State private var showsSettings = false
+
+    private var day: Day { selected ?? store.today }
+    private var isToday: Bool { day == store.today }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if store.data.active.isEmpty {
+                    emptyState
+                } else {
+                    list
+                }
+            }
+            .navigationTitle(title)
+            .navigationSubtitle(subtitle)
+            .toolbar { toolbar }
+            .sheet(item: $editing) { target in
+                HabitEditor(target: target)
+            }
+            .sheet(isPresented: $showsTemplates) { TemplatesView() }
+            .sheet(isPresented: $showsSettings) { SettingsView() }
+            .task {
+                switch LaunchScreen.name {
+                case "settings": showsSettings = true
+                case "templates": showsTemplates = true
+                case "editor": if let group = store.data.groups.first { editing = .existing(group) }
+                case "new": editing = .new(isGroup: false)
+                default: break
+                }
+            }
+        }
+    }
+
+    // MARK: List
+
+    private var list: some View {
+        List {
+            Section {
+                WeekStrip(selected: Binding(get: { day }, set: { selected = $0 == store.today ? nil : $0 }))
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowBackground(Color.clear)
+            }
+            .listSectionSpacing(8)
+
+            if let away = store.data.settings.pauses.active(on: day) {
+                Section {
+                    PausedBanner(pause: away) {
+                        store.change { $0.resumeAll(on: store.today) }
+                    }
+                }
+            }
+
+            ForEach(sections, id: \.id) { section in
+                Section {
+                    ForEach(section.habits) { habit in
+                        HabitRow(habit: habit, day: day, isChild: habit.parentID != nil,
+                                 edit: { editing = .existing(store.data.habit(habit.parentID ?? habit.id) ?? habit) })
+                    }
+                } footer: {
+                    if let footer = section.footer { Text(footer) }
+                }
+            }
+
+            if !pausedHabits.isEmpty {
+                Section("Paused") {
+                    ForEach(pausedHabits) { habit in
+                        PausedRow(habit: habit, pause: habit.pauses.active(on: day)) {
+                            store.change { $0.resume(habit.id, on: store.today) }
+                        }
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .animation(.keves, value: day)
+    }
+
+    private struct ListSection {
+        let id: String
+        let habits: [Habit]
+        var footer: String?
+    }
+
+    /// Each group gets its own section with its habits under it. Single habits in a row
+    /// share a section.
+    private var sections: [ListSection] {
+        var result: [ListSection] = []
+        var loose: [Habit] = []
+        func flush() {
+            if !loose.isEmpty { result.append(ListSection(id: loose[0].id.uuidString, habits: loose)) }
+            loose = []
+        }
+        for habit in store.data.topLevel where store.data.isScheduled(habit, on: day) {
+            if habit.isGroup {
+                flush()
+                let kids = store.data.children(of: habit.id).filter { store.data.isScheduled($0, on: day) }
+                result.append(ListSection(id: habit.id.uuidString, habits: [habit] + kids))
+            } else {
+                loose.append(habit)
+            }
+        }
+        flush()
+        return result
+    }
+
+    /// Habits paused on their own (not by "pause everything"), so they stay findable.
+    private var pausedHabits: [Habit] {
+        guard store.data.settings.pauses.active(on: day) == nil else { return [] }
+        return store.data.topLevel.filter { $0.pauses.contains(day) && day >= $0.created }
+    }
+
+    // MARK: Header
+
+    private var title: String {
+        if isToday { return String(localized: "Today") }
+        if day == store.today.advanced(by: -1) { return String(localized: "Yesterday") }
+        return day.noon().formatted(.dateTime.weekday(.wide))
+    }
+
+    private var subtitle: String {
+        var parts = [day.noon().formatted(.dateTime.month(.wide).day())]
+        let settings = store.data.settings
+        if settings.jewishCalendar {
+            if settings.showsHebrewDate { parts.append(JewishCalendar.hebrewDate(day)) }
+            if day.isShabbat {
+                parts.append(String(localized: "Shabbat"))
+            } else if JewishCalendar.isYomTov(day, diaspora: settings.diaspora) {
+                parts.append(String(localized: "Yom Tov"))
+            }
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Settings", systemImage: "gearshape") { showsSettings = true }
+        }
+        if !isToday {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Today") { withAnimation(.keves) { selected = nil } }
+            }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu("Add", systemImage: "plus") {
+                Button("New Habit", systemImage: "checkmark.circle") { editing = .new(isGroup: false) }
+                Button("New Group", systemImage: "square.stack") { editing = .new(isGroup: true) }
+                Divider()
+                Button("Suggestions", systemImage: "sparkles.rectangle.stack") { showsTemplates = true }
+            }
+        }
+    }
+
+    private var emptyState: some View {
+        ContentUnavailableView {
+            Label("No habits yet", systemImage: "square.grid.2x2")
+        } description: {
+            Text("Start with suggestions or make your own.")
+        } actions: {
+            Button("Choose Suggestions") { showsTemplates = true }
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
+            Button("New Habit") { editing = .new(isGroup: false) }
+                .buttonStyle(.glass)
+        }
+    }
+}
+
+// MARK: Row
+
+struct HabitRow: View {
+    @Environment(HabitStore.self) private var store
+    let habit: Habit
+    let day: Day
+    let isChild: Bool
+    let edit: () -> Void
+
+    @ScaledMetric(relativeTo: .body) private var iconSize = 30
+    @ScaledMetric(relativeTo: .body) private var checkSize = 30
+    @State private var settingTime = false
+    @State private var enteringAmount = false
+
+    private var data: KevesData { store.data }
+    private var progress: Double { data.progress(habit, on: day, today: store.today) ?? 0 }
+
+    var body: some View {
+        Button {
+            if habit.kind == .amount && !habit.isGroup {
+                enteringAmount = true
+            } else {
+                store.tap(habit, on: day)
+            }
+        } label: {
+            HStack(spacing: 12) {
+                HabitIcon(symbol: habit.symbol, color: habit.tint, size: isChild ? iconSize * 0.86 : iconSize)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(habit.name)
+                        .font(habit.isGroup ? .headline : .body)
+                        .foregroundStyle(.primary)
+                    if let detail = data.detail(habit, on: day, today: store.today) {
+                        Text(detail)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .contentTransition(.numericText())
+                    }
+                }
+                Spacer(minLength: 8)
+                CheckMark(progress: progress, color: habit.tint, label: data.checkLabel(habit, on: day), size: checkSize)
+            }
+            .padding(.leading, isChild ? 10 : 0)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(trigger: progress) { old, new in
+            new >= 1 && old < 1 ? .success : .selection
+        }
+        .contextMenu { menu }
+        .swipeActions(edge: .trailing) {
+            Button("Edit", systemImage: "pencil", action: edit).tint(.gray)
+        }
+        .sheet(isPresented: $settingTime) {
+            TimeSheet(habit: habit, day: day)
+                .presentationDetents([.height(320)])
+        }
+        .sheet(isPresented: $enteringAmount) {
+            AmountSheet(habit: habit, day: day)
+                .presentationDetents([.height(300)])
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(habit.name)
+        .accessibilityValue(accessibilityValue)
+        .accessibilityHint(habit.kind == .count ? "Adds one" : habit.kind == .amount ? "Enter an amount" : "Toggles done")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: "Edit", edit)
+    }
+
+    private var accessibilityValue: String {
+        let state = data.isComplete(habit, on: day, today: store.today) ? String(localized: "Done") : String(localized: "Not done")
+        return [state, data.detail(habit, on: day, today: store.today)].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    @ViewBuilder
+    private var menu: some View {
+        if habit.kind == .count && !habit.isGroup {
+            let n = Int(data.entry(habit.id, on: day)?.value ?? 0)
+            Button("Add One", systemImage: "plus") { store.change(on: day) { $0.setCount(habit.id, on: day, to: n + 1) } }
+            Button("Remove One", systemImage: "minus") { store.change(on: day) { $0.setCount(habit.id, on: day, to: max(n - 1, 0)) } }
+                .disabled(n == 0)
+        }
+        if habit.kind == .time && !habit.isGroup {
+            Button("Set Time", systemImage: "clock") { settingTime = true }
+        }
+        if habit.isGroup && day == store.today {
+            Button("Show on Lock Screen", systemImage: "rectangle.badge.checkmark") {
+                try? RoutineActivity.start(groupID: habit.id, data: data)
+            }
+        }
+        Button("Edit", systemImage: "pencil", action: edit)
+        if habit.parentID == nil && day == store.today {
+            Menu("Pause", systemImage: "pause.circle") {
+                Button("For a Week") { store.change { $0.pause(habit.id, from: day, until: day.advanced(by: 6)) } }
+                Button("For Two Weeks") { store.change { $0.pause(habit.id, from: day, until: day.advanced(by: 13)) } }
+                Button("Until I Resume") { store.change { $0.pause(habit.id, from: day, until: nil) } }
+            }
+        }
+        if data.entry(habit.id, on: day) != nil || (habit.isGroup && progress > 0) {
+            Button("Clear", systemImage: "arrow.uturn.backward", role: .destructive) {
+                store.change(on: day) { $0.setDone(habit.id, on: day, done: habit.kind == .avoid) }
+            }
+        }
+    }
+}
+
+/// Type a number for an amount habit, like hours studied.
+private struct AmountSheet: View {
+    @Environment(HabitStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let habit: Habit
+    let day: Day
+    @State private var value = 0.0
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    TextField("0", value: $value, format: .number.precision(.fractionLength(0...2)))
+                        .keyboardType(.decimalPad)
+                        .focused($focused)
+                        .font(.system(size: 56, weight: .semibold, design: .rounded))
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize()
+                    if !habit.unit.isEmpty {
+                        Text(habit.unit)
+                            .font(.title2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                HStack(spacing: 12) {
+                    Button("−\(Format.amount(habit.step, unit: ""))") { value = max(value - habit.step, 0) }
+                    Button("+\(Format.amount(habit.step, unit: ""))") { value += habit.step }
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+                if habit.goal > 0 {
+                    Text("Goal: \(Format.amount(habit.goal, unit: habit.unit))")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .navigationTitle(habit.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(role: .cancel) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(role: .confirm) {
+                        store.change(on: day) { $0.setAmount(habit.id, on: day, to: value) }
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .onAppear {
+            value = store.data.entry(habit.id, on: day)?.value ?? 0
+            focused = value == 0
+        }
+    }
+}
+
+/// Shown when everything is paused.
+private struct PausedBanner: View {
+    let pause: Pause
+    let resume: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "pause.circle.fill")
+                .font(.title2)
+                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("All habits paused")
+                    .font(.headline)
+                Text(pause.untilText)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Resume", action: resume)
+                .buttonStyle(.glass)
+        }
+    }
+}
+
+private struct PausedRow: View {
+    let habit: Habit
+    let pause: Pause?
+    let resume: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            HabitIcon(symbol: habit.symbol, color: .secondary, size: 30)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(habit.name)
+                    .foregroundStyle(.secondary)
+                if let pause {
+                    Text(pause.untilText)
+                        .font(.subheadline)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            Spacer()
+            Button("Resume", action: resume)
+                .buttonStyle(.borderless)
+        }
+    }
+}
+
+extension Pause {
+    var untilText: String {
+        guard let end else { return String(localized: "Until you resume") }
+        return String(localized: "Until \(end.noon().formatted(.dateTime.month(.abbreviated).day()))")
+    }
+}
+
+/// Pick the exact time for a habit like "wake up by 6:30".
+private struct TimeSheet: View {
+    @Environment(HabitStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let habit: Habit
+    let day: Day
+    @State private var time = Date.now
+
+    var body: some View {
+        NavigationStack {
+            DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .frame(maxWidth: .infinity)
+                .navigationTitle(habit.name)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(role: .cancel) { dismiss() } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(role: .confirm) {
+                            store.change(on: day) { $0.setTime(habit.id, on: day, to: resolved) }
+                            dismiss()
+                        }
+                    }
+                }
+        }
+        .onAppear {
+            if let logged = store.data.entry(habit.id, on: day)?.time { time = logged }
+        }
+    }
+
+    /// Places the chosen clock time on the right calendar date for this day.
+    private var resolved: Date {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: time)
+        let minutes = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        let dayStart = store.data.settings.dayStart
+        return day.start(dayStart: dayStart).addingTimeInterval(TimeInterval(Day.offset(ofClock: minutes, dayStart: dayStart) * 60))
+    }
+}
+
+// MARK: Week strip
+
+/// The week around the selected day. Swipe for earlier weeks; tap a day to fill it in.
+struct WeekStrip: View {
+    @Environment(HabitStore.self) private var store
+    @Binding var selected: Day
+    @State private var week: Int?
+
+    private let weeksBack = 52
+    private var firstWeekday: Int { Calendar.current.firstWeekday }
+    private var currentWeek: Day { store.today.startOfWeek(firstWeekday: firstWeekday) }
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 0) {
+                ForEach(-weeksBack...0, id: \.self) { offset in
+                    let start = currentWeek.advanced(by: offset * 7)
+                    HStack(spacing: 0) {
+                        ForEach(0..<7, id: \.self) { i in
+                            DayButton(day: start.advanced(by: i), selected: $selected)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .containerRelativeFrame(.horizontal)
+                    .id(offset)
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollIndicators(.hidden)
+        .scrollPosition(id: $week)
+        .onAppear { week = weekOffset(of: selected) }
+        .onChange(of: selected) { _, day in
+            let target = weekOffset(of: day)
+            if week != target { withAnimation(.keves) { week = target } }
+        }
+    }
+
+    private func weekOffset(of day: Day) -> Int {
+        currentWeek.distance(to: day.startOfWeek(firstWeekday: firstWeekday)) / 7
+    }
+}
+
+private struct DayButton: View {
+    @Environment(HabitStore.self) private var store
+    let day: Day
+    @Binding var selected: Day
+    @ScaledMetric(relativeTo: .body) private var size = 36
+
+    private var isFuture: Bool { day > store.today }
+    private var isSelected: Bool { day == selected }
+
+    var body: some View {
+        Button {
+            withAnimation(.keves) { selected = day }
+        } label: {
+            VStack(spacing: 6) {
+                Text(day.noon().formatted(.dateTime.weekday(.narrow)))
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(isSelected ? .primary : .secondary)
+                ZStack {
+                    if !isFuture, let p = store.data.dayProgress(day, today: store.today) {
+                        ProgressRing(progress: p, color: .accentColor, lineWidth: 2.5)
+                    }
+                    Text(day.components.day, format: .number)
+                        .font(.subheadline.weight(day == store.today ? .bold : .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(isFuture ? .tertiary : .primary)
+                }
+                .frame(width: size, height: size)
+            }
+            .padding(.vertical, 6)
+            .padding(.horizontal, 4)
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.primary.opacity(0.07))
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(isFuture)
+        .accessibilityLabel(day.noon().formatted(date: .complete, time: .omitted))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
