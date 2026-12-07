@@ -28,7 +28,7 @@ You need a Mac with Xcode 26 or newer and an iPhone on iOS 26 or newer.
    scripts/auto-renew.sh on
    ```
 
-From now on the Mac checks every 30 minutes. When the signature has less than 3 days left, or there is a new version on GitHub, it rebuilds and installs over Wi-Fi. It needs the Mac awake and the iPhone on the same Wi-Fi at least once every few days. See what it did with `scripts/auto-renew.sh log`.
+From now on the Mac checks every 30 minutes. Once a day has passed since the last install, or there is a new version on GitHub, it rebuilds and installs over Wi-Fi. It needs the Mac awake and the iPhone on the same Wi-Fi at least once a week, and warns you two days before the signature runs out. See what it did with `scripts/auto-renew.sh log`.
 
 ## Widgets and controls
 

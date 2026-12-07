@@ -14,6 +14,8 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 STATE="$REPO/.renew"
 mkdir -p "$STATE"
 FORCE=0; [[ "${1:-}" == "--force" ]] && FORCE=1
+# Renew as soon as a day has passed, so any day the Mac and the iPhone meet restarts the 7 days.
+RENEW_BELOW=$(( 6 * 86400 ))
 
 log() { print -r -- "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
 notify() { osascript -e "display notification \"$1\" with title \"Keves\"" 2>/dev/null || true; }
@@ -66,21 +68,28 @@ PY
 rm -f "$DEVICES"
 if [[ -z "${DEVICE_ID:-}" ]]; then
   log "iPhone not reachable. It needs to be on the same Wi-Fi, or plugged in."
+  EXPIRES=$(cat "$STATE/expires" 2>/dev/null || echo 0)
+  LEFT=$(( EXPIRES - $(date +%s) ))
+  # Warn once a day when the signature is close to running out.
+  if (( EXPIRES > 0 && LEFT < 2 * 86400 )) && [[ "$(cat "$STATE/warned" 2>/dev/null)" != "$(date +%F)" ]]; then
+    notify "Keves needs to renew. Bring your iPhone near this Mac, on the same Wi-Fi."
+    date +%F > "$STATE/warned"
+  fi
   exit 0
 fi
 
-# 3. Decide: new code, or less than 3 days left on the signature.
+# 3. Decide: new code, or a day has passed since the last signature.
 HEAD=$(git rev-parse HEAD 2>/dev/null || echo none)
 NOW=$(date +%s)
 EXPIRES=$(cat "$STATE/expires" 2>/dev/null || echo 0)
 INSTALLED=$(cat "$STATE/commit" 2>/dev/null || echo "")
-if (( FORCE == 0 )) && [[ "$INSTALLED" == "$HEAD" ]] && (( EXPIRES - NOW > 3 * 86400 )); then
+if (( FORCE == 0 )) && [[ "$INSTALLED" == "$HEAD" ]] && (( EXPIRES - NOW > RENEW_BELOW )); then
   exit 0
 fi
 log "Installing $HEAD on $DEVICE_ID (signature expires $(date -r $EXPIRES '+%b %d' 2>/dev/null || echo never))"
 
 # A fresh profile restarts the 7 days. Xcode makes a new one when the old is gone.
-if (( EXPIRES - NOW < 3 * 86400 )); then
+if (( EXPIRES - NOW < RENEW_BELOW )); then
   BUNDLE=$( (cat Config/Base.xcconfig Config/Local.xcconfig 2>/dev/null || true) | sed -nE 's/^KEVES_ID_PREFIX *= *(.*)$/\1/p' | tail -1).keves
   for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
     [[ -d "$dir" ]] || continue
