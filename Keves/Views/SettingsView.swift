@@ -10,10 +10,22 @@ struct SettingsView: View {
     @State private var importing = false
     @State private var pendingImport: KevesData?
     @State private var importFailed = false
+    @State private var pausing = false
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    VStack(spacing: 10) {
+                        KevesIcon(size: 84, animated: true)
+                        Text("Keves").font(.title3.weight(.semibold))
+                        Text("Version \(version)").font(.footnote).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                }
+                .listSectionSpacing(4)
+
                 Section {
                     DatePicker("New day starts at", selection: dayStartBinding, displayedComponents: .hourAndMinute)
                 } footer: {
@@ -24,19 +36,13 @@ struct SettingsView: View {
                     if let pause = store.data.settings.pauses.active(on: store.today) {
                         LabeledContent("All habits paused", value: pause.untilText)
                         Button("Resume") { store.change { $0.resumeAll(on: store.today) } }
-                    } else {
-                        Menu {
-                            Button("For a Week") { pauseAll(days: 7) }
-                            Button("For Two Weeks") { pauseAll(days: 14) }
-                            Button("Until I Resume") { pauseAll(days: nil) }
-                        } label: {
-                            Label("Pause All Habits", systemImage: "pause.circle")
-                        }
                     }
+                    Button("Pause Habits", systemImage: "pause.circle") { pausing = true }
+                    Toggle("Order Today by Time", isOn: setting(\.ordersByTime))
                 } header: {
-                    Text("Away")
+                    Text("Today")
                 } footer: {
-                    Text("For a trip or a sick week. Nothing is deleted, no reminders are sent, and those days don’t count as missed.")
+                    Text("Pause habits for a trip or a break: nothing is deleted and paused days don’t count as missed. Ordered by time, habits follow their reminder or planned time.")
                 }
 
                 Section {
@@ -87,8 +93,6 @@ struct SettingsView: View {
                     Link(destination: URL(string: "https://github.com/jfridzon/keves")!) {
                         Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
                     }
-                } footer: {
-                    Text("Keves \(version)")
                 }
             }
             .navigationTitle("Settings")
@@ -97,6 +101,7 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button(role: .close) { dismiss() } }
             }
             .task { await refreshStatus() }
+            .sheet(isPresented: $pausing) { PauseSheet() }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                 guard case .success(let url) = result else { return }
                 let access = url.startAccessingSecurityScopedResource()
@@ -118,11 +123,6 @@ struct SettingsView: View {
             }
             .alert("This file isn’t a Keves backup.", isPresented: $importFailed) {}
         }
-    }
-
-    private func pauseAll(days: Int?) {
-        let today = store.today
-        store.change { $0.pauseAll(from: today, until: days.map { today.advanced(by: $0 - 1) }) }
     }
 
     private var version: String {

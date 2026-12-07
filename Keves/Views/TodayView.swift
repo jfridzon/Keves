@@ -39,6 +39,7 @@ struct TodayView: View {
     @State private var editing: EditTarget?
     @State private var showsTemplates = false
     @State private var showsSettings = false
+    @State private var showsPause = false
 
     private var day: Day { selected ?? store.today }
     private var isToday: Bool { day == store.today }
@@ -60,6 +61,7 @@ struct TodayView: View {
             }
             .sheet(isPresented: $showsTemplates) { TemplatesView() }
             .sheet(isPresented: $showsSettings) { SettingsView() }
+            .sheet(isPresented: $showsPause) { PauseSheet() }
             .task {
                 switch LaunchScreen.name {
                 case "settings": showsSettings = true
@@ -131,7 +133,7 @@ struct TodayView: View {
             if !loose.isEmpty { result.append(ListSection(id: loose[0].id.uuidString, habits: loose)) }
             loose = []
         }
-        for habit in store.data.topLevel where store.data.isScheduled(habit, on: day) {
+        for habit in store.data.todayOrder(on: day) where store.data.isScheduled(habit, on: day) {
             if habit.isGroup {
                 flush()
                 let kids = store.data.children(of: habit.id).filter { store.data.isScheduled($0, on: day) }
@@ -189,13 +191,18 @@ struct TodayView: View {
                 Button("New Group", systemImage: "square.stack") { editing = .new(isGroup: true) }
                 Divider()
                 Button("Suggestions", systemImage: "sparkles.rectangle.stack") { showsTemplates = true }
+                Divider()
+                Button("Pause Habits", systemImage: "pause.circle") { showsPause = true }
             }
         }
     }
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label("No habits yet", systemImage: "square.grid.2x2")
+            VStack(spacing: 16) {
+                KevesIcon(size: 88, animated: true)
+                Text("No habits yet")
+            }
         } description: {
             Text("Start with suggestions or make your own.")
         } actions: {
@@ -221,6 +228,7 @@ struct HabitRow: View {
     @ScaledMetric(relativeTo: .body) private var checkSize = 30
     @State private var settingTime = false
     @State private var enteringAmount = false
+    @State private var pausing = false
 
     private var data: KevesData { store.data }
     private var progress: Double { data.progress(habit, on: day, today: store.today) ?? 0 }
@@ -239,14 +247,29 @@ struct HabitRow: View {
                     Text(habit.name)
                         .font(habit.isGroup ? .headline : .body)
                         .foregroundStyle(.primary)
-                    if let detail = data.detail(habit, on: day, today: store.today) {
+                    if let start = timerStart {
+                        HStack(spacing: 4) {
+                            Image(systemName: "timer")
+                            Text(start, style: .timer).monospacedDigit()
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(habit.tint)
+                    } else if let detail = data.detail(habit, on: day, today: store.today) {
                         Text(detail)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .contentTransition(.numericText())
                     }
+                    if let quiet = quietUntil {
+                        Label("Muted until \(quiet.formatted(date: .omitted, time: .shortened))", systemImage: "bell.slash")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Spacer(minLength: 8)
+                if habit.isTimed && day == store.today {
+                    timerButton
+                }
                 CheckMark(progress: progress, color: habit.tint, label: data.checkLabel(habit, on: day), size: checkSize)
             }
             .padding(.leading, isChild ? 10 : 0)
@@ -268,12 +291,39 @@ struct HabitRow: View {
             AmountSheet(habit: habit, day: day)
                 .presentationDetents([.height(300)])
         }
+        .sheet(isPresented: $pausing) { PauseSheet(selected: [habit.id]) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(habit.name)
         .accessibilityValue(accessibilityValue)
         .accessibilityHint(habit.kind == .count ? "Adds one" : habit.kind == .amount ? "Enter an amount" : "Toggles done")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Edit", edit)
+    }
+
+    private var timerStart: Date? { day == store.today ? data.timerStart(habit.id) : nil }
+
+    private var quietUntil: Date? {
+        guard let q = data.habit(habit.id)?.quietUntil, q > store.now, day == store.today else { return nil }
+        return q
+    }
+
+    /// Start, or stop and add the time.
+    private var timerButton: some View {
+        let running = timerStart != nil
+        return Button {
+            store.change { data in
+                if running { data.stopTimer(habit.id) } else { data.startTimer(habit.id) }
+            }
+        } label: {
+            Image(systemName: running ? "stop.fill" : "play.fill")
+                .font(.system(size: checkSize * 0.36, weight: .semibold))
+                .foregroundStyle(running ? .white : habit.tint)
+                .frame(width: checkSize, height: checkSize)
+                .background(Circle().fill(running ? habit.tint : habit.tint.opacity(0.14)))
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(running ? "Stop Timer" : "Start Timer")
     }
 
     private var accessibilityValue: String {
@@ -292,6 +342,20 @@ struct HabitRow: View {
         if habit.kind == .time && !habit.isGroup {
             Button("Set Time", systemImage: "clock") { settingTime = true }
         }
+        if habit.kind == .check && !habit.isGroup {
+            let partial = data.isPartial(habit.id, on: day)
+            Button(partial ? "Not Partly Done" : "Partly Done", systemImage: "circle.lefthalf.filled") {
+                store.change(on: day) { $0.setPartial(habit.id, on: day, !partial) }
+            }
+        }
+        if habit.isTimed && day == store.today {
+            if timerStart != nil {
+                Button("Stop Timer", systemImage: "stop") { store.change { $0.stopTimer(habit.id) } }
+                Button("Discard Timer", systemImage: "xmark", role: .destructive) { store.change { $0.cancelTimer(habit.id) } }
+            } else {
+                Button("Start Timer", systemImage: "play") { store.change { $0.startTimer(habit.id) } }
+            }
+        }
         if habit.isGroup && day == store.today {
             Button("Show on Lock Screen", systemImage: "rectangle.badge.checkmark") {
                 try? RoutineActivity.start(groupID: habit.id, data: data)
@@ -299,11 +363,10 @@ struct HabitRow: View {
         }
         Button("Edit", systemImage: "pencil", action: edit)
         if habit.parentID == nil && day == store.today {
-            Menu("Pause", systemImage: "pause.circle") {
-                Button("For a Week") { store.change { $0.pause(habit.id, from: day, until: day.advanced(by: 6)) } }
-                Button("For Two Weeks") { store.change { $0.pause(habit.id, from: day, until: day.advanced(by: 13)) } }
-                Button("Until I Resume") { store.change { $0.pause(habit.id, from: day, until: nil) } }
+            if quietUntil != nil {
+                Button("Unmute", systemImage: "bell") { store.change { $0.resumeNow(habit.id) } }
             }
+            Button("Pause…", systemImage: "pause.circle") { pausing = true }
         }
         if data.entry(habit.id, on: day) != nil || (habit.isGroup && progress > 0) {
             Button("Clear", systemImage: "arrow.uturn.backward", role: .destructive) {

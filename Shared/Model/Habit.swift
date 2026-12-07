@@ -45,6 +45,23 @@ struct Schedule: Codable, Hashable, Sendable {
     }
 }
 
+/// A planned stretch of time for a timed habit, like work from 5:45 to 6:45 PM on Mondays.
+/// A reminder to start the timer comes at `start`, and one to stop it at `end`.
+struct Session: Codable, Hashable, Sendable, Identifiable {
+    var id = UUID()
+    /// Calendar weekdays, 1 = Sunday.
+    var weekdays: Set<Int> = [2, 3, 4, 5, 6]
+    /// Minutes after midnight.
+    var start: Int = 9 * 60
+    var end: Int = 10 * 60
+
+    init(weekdays: Set<Int> = [2, 3, 4, 5, 6], start: Int = 9 * 60, end: Int = 10 * 60) {
+        self.weekdays = weekdays
+        self.start = start
+        self.end = end
+    }
+}
+
 /// A stretch of days when a habit, or everything, is paused, like a trip.
 /// Paused days are left out instead of counting as missed. `end` nil means until resumed.
 struct Pause: Codable, Hashable, Sendable {
@@ -106,6 +123,12 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
     /// Minutes after midnight, or nil for no reminder.
     var reminder: Int?
     var pauses: [Pause] = []
+    /// No reminders before this moment. Set by a pause of a few hours.
+    var quietUntil: Date?
+    /// For `.amount`: log the amount with a start/stop timer.
+    var timer = false
+    /// For timed habits: when it usually happens. Reminders to start and stop the timer.
+    var sessions: [Session] = []
     var order: Int = 0
     var archived = false
     var created: Day
@@ -150,15 +173,24 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
         pausesOnRestDays = try c.decodeIfPresent(Bool.self, forKey: .pausesOnRestDays) ?? false
         reminder = try c.decodeIfPresent(Int.self, forKey: .reminder)
         pauses = try c.decodeIfPresent([Pause].self, forKey: .pauses) ?? []
+        quietUntil = try c.decodeIfPresent(Date.self, forKey: .quietUntil)
+        timer = try c.decodeIfPresent(Bool.self, forKey: .timer) ?? false
+        sessions = try c.decodeIfPresent([Session].self, forKey: .sessions) ?? []
         order = try c.decodeIfPresent(Int.self, forKey: .order) ?? 0
         archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         created = try c.decodeIfPresent(Day.self, forKey: .created) ?? Day(ordinal: 0)
     }
 }
 
+extension Habit {
+    /// A timer adds minutes when the unit is minutes, hours otherwise.
+    var timerCountsMinutes: Bool { unit.lowercased().hasPrefix("m") }
+    var isTimed: Bool { kind == .amount && timer && !isGroup }
+}
+
 /// What was logged for one habit on one day.
 struct Entry: Codable, Hashable, Sendable {
-    /// check: 1 when done. avoid: 1 when slipped. count: how many. time: 1 when logged.
+    /// check: 1 when done, 0.5 when partly done. avoid: 1 when slipped. count: how many. time: 1 when logged.
     var value: Double = 0
     /// For `.time`: when it was done.
     var time: Date?
@@ -174,6 +206,8 @@ struct Settings: Codable, Hashable, Sendable {
     var diaspora = true
     /// "Pause everything", for a trip or a sick week.
     var pauses: [Pause] = []
+    /// Today lists habits by the time they happen.
+    var ordersByTime = true
 
     init() {}
 
@@ -184,6 +218,7 @@ struct Settings: Codable, Hashable, Sendable {
         pauses = try c.decodeIfPresent([Pause].self, forKey: .pauses) ?? []
         showsHebrewDate = try c.decodeIfPresent(Bool.self, forKey: .showsHebrewDate) ?? true
         diaspora = try c.decodeIfPresent(Bool.self, forKey: .diaspora) ?? true
+        ordersByTime = try c.decodeIfPresent(Bool.self, forKey: .ordersByTime) ?? true
     }
 }
 
@@ -195,6 +230,8 @@ struct KevesData: Codable, Hashable, Sendable {
     /// Day key → habit id → entry.
     var log: [String: [String: Entry]] = [:]
     var settings = Settings()
+    /// Running timers: habit id → when it started.
+    var timers: [String: Date] = [:]
 
     init(habits: [Habit] = [], log: [String: [String: Entry]] = [:], settings: Settings = Settings()) {
         self.habits = habits
@@ -208,6 +245,7 @@ struct KevesData: Codable, Hashable, Sendable {
         habits = try c.decodeIfPresent([Habit].self, forKey: .habits) ?? []
         log = try c.decodeIfPresent([String: [String: Entry]].self, forKey: .log) ?? [:]
         settings = try c.decodeIfPresent(Settings.self, forKey: .settings) ?? Settings()
+        timers = try c.decodeIfPresent([String: Date].self, forKey: .timers) ?? [:]
     }
 
     func entry(_ id: UUID, on day: Day) -> Entry? {

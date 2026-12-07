@@ -59,7 +59,9 @@ extension KevesData {
         let e = entry(habit.id, on: day)
         switch habit.kind {
         case .check:
-            return (e?.value ?? 0) >= 1 ? 1 : 0
+            // Partly done counts half: something instead of nothing.
+            let v = e?.value ?? 0
+            return v >= 1 ? 1 : v > 0 ? 0.5 : 0
         case .avoid:
             return (e?.value ?? 0) >= 1 ? 0 : 1
         case .count:
@@ -77,6 +79,37 @@ extension KevesData {
     func isOnTime(_ habit: Habit, time: Date, day: Day) -> Bool {
         let done = day.minutes(from: time, dayStart: settings.dayStart)
         return done <= Day.offset(ofClock: habit.deadline, dayStart: settings.dayStart)
+    }
+
+    /// When a habit happens on a day, in minutes after the day start: its reminder,
+    /// its first planned time, or its deadline. A group takes its earliest habit.
+    func timeOfDay(_ habit: Habit, on day: Day) -> Int? {
+        let start = settings.dayStart
+        var times: [Int] = []
+        if let r = habit.reminder { times.append(Day.offset(ofClock: r, dayStart: start)) }
+        if habit.isTimed, let s = habit.sessions.filter({ $0.weekdays.contains(day.weekday) }).map(\.start).min() {
+            times.append(Day.offset(ofClock: s, dayStart: start))
+        }
+        if habit.kind == .time && !habit.isGroup { times.append(Day.offset(ofClock: habit.deadline, dayStart: start)) }
+        if habit.isGroup { times += children(of: habit.id).compactMap { timeOfDay($0, on: day) } }
+        return times.min()
+    }
+
+    /// Top-level habits in the order Today shows them: by time of day when that is on,
+    /// with habits that have no time after, in your order.
+    func todayOrder(on day: Day) -> [Habit] {
+        let list = topLevel
+        guard settings.ordersByTime else { return list }
+        return list.enumerated().sorted { a, b in
+            let ta = timeOfDay(a.element, on: day) ?? .max, tb = timeOfDay(b.element, on: day) ?? .max
+            return ta != tb ? ta < tb : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// No reminders right now: muted for a few hours, directly or through its group.
+    func isQuiet(_ habit: Habit, at date: Date) -> Bool {
+        let current = self.habit(habit.id) ?? habit
+        return [current.quietUntil, governing(current).quietUntil].contains { ($0 ?? .distantPast) > date }
     }
 
     func isComplete(_ habit: Habit, on day: Day, today: Day) -> Bool {

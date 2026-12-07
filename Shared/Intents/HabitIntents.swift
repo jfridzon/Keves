@@ -57,6 +57,7 @@ enum Sync {
     /// Work shared by every place that logs a habit.
     static func afterChange(_ data: KevesData, day: Day) async {
         Reminders.clearIfDone(data, day: day)
+        await Reminders.syncTimers(data)
         await RoutineActivity.refresh(data)
     }
 }

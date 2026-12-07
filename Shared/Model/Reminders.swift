@@ -7,13 +7,55 @@ import UserNotifications
 enum Reminders {
     static let category = "habit"
     static let doneAction = "done"
+    static let startCategory = "timer-start"
+    static let startAction = "start"
+    static let stopCategory = "timer-stop"
+    static let stopAction = "stop"
     private static let prefix = "r."
+    private static let startPrefix = "t."
+    private static let stopPrefix = "x."
     private static let daysAhead = 7
 
     static func registerCategory() {
         let done = UNNotificationAction(identifier: doneAction, title: String(localized: "Done"), options: [])
-        let category = UNNotificationCategory(identifier: category, actions: [done], intentIdentifiers: [], options: [])
-        UNUserNotificationCenter.current().setNotificationCategories([category])
+        let start = UNNotificationAction(identifier: startAction, title: String(localized: "Start Timer"), options: [])
+        let stop = UNNotificationAction(identifier: stopAction, title: String(localized: "Stop Timer"), options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: category, actions: [done], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: startCategory, actions: [start], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: stopCategory, actions: [stop], intentIdentifiers: [], options: []),
+        ])
+    }
+
+    /// The habit a timer notification is about.
+    static func timerHabit(_ identifier: String) -> UUID? {
+        for p in [startPrefix, stopPrefix] where identifier.hasPrefix(p) {
+            return UUID(uuidString: String(identifier.dropFirst(p.count).prefix(36)))
+        }
+        return nil
+    }
+
+    /// Keeps the "stop the timer" reminder in step with running timers: one at the end of
+    /// the planned session a timer started in, none for a timer started at another time.
+    static func syncTimers(_ data: KevesData, now: Date = .now) async {
+        let center = UNUserNotificationCenter.current()
+        for habit in data.active where habit.isTimed || data.timerStart(habit.id) != nil {
+            let id = stopPrefix + habit.id.uuidString
+            guard let start = data.timerStart(habit.id), let (_, end) = data.session(of: habit, startedAt: start), end > now else {
+                center.removePendingNotificationRequests(withIdentifiers: [id])
+                if data.timerStart(habit.id) == nil { center.removeDeliveredNotifications(withIdentifiers: [id]) }
+                continue
+            }
+            if await center.pendingNotificationRequests().contains(where: { $0.identifier == id }) { continue }
+            let content = UNMutableNotificationContent()
+            content.title = habit.name
+            content.body = String(localized: "Done? Tap to stop the timer.")
+            content.sound = .default
+            content.categoryIdentifier = stopCategory
+            content.threadIdentifier = habit.id.uuidString
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(end.timeIntervalSince(now), 1), repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        }
     }
 
     static func requestPermission() async -> Bool {
@@ -45,7 +87,8 @@ enum Reminders {
     /// Rebuilds the next week of reminders from scratch.
     static func reschedule(_ data: KevesData, now: Date = .now) async {
         let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        let pending = await center.pendingNotificationRequests().map(\.identifier)
+            .filter { $0.hasPrefix(prefix) || $0.hasPrefix(startPrefix) }
         center.removePendingNotificationRequests(withIdentifiers: pending)
 
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
@@ -61,8 +104,21 @@ enum Reminders {
                 // A clock time before the day start belongs to the next calendar date.
                 let offsetMinutes = Day.offset(ofClock: minutes, dayStart: data.settings.dayStart)
                 let fire = day.start(dayStart: data.settings.dayStart).addingTimeInterval(TimeInterval(offsetMinutes * 60))
-                guard fire > now else { continue }
+                guard fire > now, !data.isQuiet(habit, at: fire) else { continue }
                 requests.append(request(for: habit, day: day, fire: fire, data: data, today: today))
+            }
+        }
+        // Timed habits: a reminder to start the timer when each planned session begins.
+        for habit in data.active where habit.isTimed {
+            for offset in 0..<daysAhead {
+                let day = today.advanced(by: offset)
+                guard data.isScheduled(habit, on: day), !data.isRestDay(day) else { continue }
+                let midnight = day.midnight()
+                for session in habit.sessions where session.weekdays.contains(day.weekday) {
+                    let fire = midnight.addingTimeInterval(TimeInterval(session.start * 60))
+                    guard fire > now, !data.isQuiet(habit, at: fire), data.timerStart(habit.id) == nil || offset > 0 else { continue }
+                    requests.append(startRequest(for: habit, session: session, fire: fire))
+                }
             }
         }
         // iOS keeps at most 64 pending notifications per app.
@@ -87,6 +143,20 @@ enum Reminders {
         let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         return UNNotificationRequest(identifier: identifier(habit.id, day), content: content, trigger: trigger)
+    }
+
+    private static func startRequest(for habit: Habit, session: Session, fire: Date) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = habit.name
+        content.body = String(localized: "Tap to start the timer.")
+        content.sound = .default
+        content.categoryIdentifier = startCategory
+        content.threadIdentifier = habit.id.uuidString
+        content.interruptionLevel = .active
+        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        let id = "\(startPrefix)\(habit.id.uuidString).\(Int(fire.timeIntervalSince1970))"
+        return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
     }
 
     private static func fireDate(_ request: UNNotificationRequest) -> Date {

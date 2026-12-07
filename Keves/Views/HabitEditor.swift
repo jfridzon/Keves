@@ -15,6 +15,7 @@ struct HabitEditor: View {
     @State private var pausing = false
     @State private var pauseHasEnd = true
     @State private var pauseEnd = Date.now.addingTimeInterval(7 * 86400)
+    @State private var editingSession: Session?
 
     private let isNew: Bool
     /// Set when editing a habit inside a group that is itself being edited.
@@ -53,7 +54,8 @@ struct HabitEditor: View {
                 if draft.isGroup { childrenSection }
                 if parent != nil { weightSection }
                 if parent == nil { scheduleSection }
-                reminderSection
+                if draft.isTimed { sessionsSection }
+                if !draft.isTimed { reminderSection }
                 if parent == nil && !isNew { pauseSection }
                 if !isNew {
                     Section {
@@ -139,9 +141,20 @@ struct HabitEditor: View {
             case .time:
                 DatePicker("Done by", selection: clockBinding($draft.deadline), displayedComponents: .hourAndMinute)
             case .amount:
-                LabeledContent("Unit") {
-                    TextField("hours", text: $draft.unit)
-                        .multilineTextAlignment(.trailing)
+                Toggle("Timer", isOn: Binding(get: { draft.timer }, set: { on in
+                    draft.timer = on
+                    if on && !draft.timerCountsMinutes { draft.unit = "h" }
+                }))
+                if draft.timer {
+                    Picker("Measure in", selection: $draft.unit) {
+                        Text("Hours").tag("h")
+                        Text("Minutes").tag("min")
+                    }
+                } else {
+                    LabeledContent("Unit") {
+                        TextField("hours", text: $draft.unit)
+                            .multilineTextAlignment(.trailing)
+                    }
                 }
                 Stepper(value: $draft.goal, in: 0...1000, step: draft.step) {
                     LabeledContent("Goal", value: draft.goal > 0 ? Format.amount(draft.goal, unit: draft.unit) : String(localized: "Any"))
@@ -167,7 +180,47 @@ struct HabitEditor: View {
         case .avoid: "Counts as kept unless you mark a slip. Nothing to tap on a good day."
         case .count: "Tap once each time. Done when you reach the goal."
         case .time: "Done on time if marked before the deadline. Later counts as half."
-        case .amount: "Tap to type how much, like hours studied. With no goal, any amount counts as done."
+        case .amount: draft.timer
+            ? "Start and stop the timer in Today and the time is added for you. You can still type an amount."
+            : "Tap to type how much, like hours studied. With no goal, any amount counts as done."
+        }
+    }
+
+    /// Planned times for a timed habit: a reminder to start when each begins, and to stop when it ends.
+    private var sessionsSection: some View {
+        Section {
+            ForEach(draft.sessions) { session in
+                Button {
+                    editingSession = session
+                } label: {
+                    LabeledContent {
+                        Text(verbatim: "\(Format.clock(session.start)) – \(Format.clock(session.end))")
+                            .monospacedDigit()
+                    } label: {
+                        Text(Format.weekdays(session.weekdays))
+                    }
+                }
+                .tint(.primary)
+            }
+            .onDelete { draft.sessions.remove(atOffsets: $0) }
+            Button("Add Time", systemImage: "plus") {
+                editingSession = Session()
+            }
+        } header: {
+            Text("Planned Times")
+        } footer: {
+            Text("When each one starts, a notification asks to start the timer. Tap it and the timer runs in the app, with nothing on the Lock Screen. When it ends, another asks to stop it. At other times, start the timer yourself.")
+        }
+        .sheet(item: $editingSession) { session in
+            SessionEditor(session: session, color: draft.tint) { saved in
+                if let i = draft.sessions.firstIndex(where: { $0.id == saved.id }) {
+                    draft.sessions[i] = saved
+                } else {
+                    draft.sessions.append(saved)
+                }
+                draft.sessions.sort { ($0.weekdays.min() ?? 0, $0.start) < ($1.weekdays.min() ?? 0, $1.start) }
+            }
+            .presentationDetents([.medium])
         }
     }
 
@@ -442,5 +495,47 @@ struct SymbolPicker: View {
         }
         .navigationTitle("Icon")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// One planned time: days of the week, start and end.
+private struct SessionEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var session: Session
+    let color: Color
+    let onSave: (Session) -> Void
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    WeekdayChoice(days: $session.weekdays, color: color)
+                    DatePicker("Starts", selection: clock(\.start), displayedComponents: .hourAndMinute)
+                    DatePicker("Ends", selection: clock(\.end), displayedComponents: .hourAndMinute)
+                }
+            }
+            .navigationTitle("Planned Time")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(role: .cancel) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(role: .confirm) {
+                        onSave(session)
+                        dismiss()
+                    }
+                    .disabled(session.weekdays.isEmpty || session.end <= session.start)
+                }
+            }
+        }
+    }
+
+    private func clock(_ keyPath: WritableKeyPath<Session, Int>) -> Binding<Date> {
+        Binding {
+            let m = session[keyPath: keyPath]
+            return Calendar.current.date(from: DateComponents(hour: m / 60, minute: m % 60)) ?? .now
+        } set: { date in
+            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            session[keyPath: keyPath] = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        }
     }
 }

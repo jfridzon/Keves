@@ -220,6 +220,102 @@ struct AmountAndPauseTests {
     }
 }
 
+struct TimerPartialOrderTests {
+    let today = Day(year: 2026, month: 12, day: 7)   // a Monday
+
+    func at(_ hour: Int, _ minute: Int, _ day: Day? = nil) -> Date {
+        (day ?? today).midnight().addingTimeInterval(TimeInterval(hour * 3600 + minute * 60))
+    }
+
+    @Test func partlyDoneCountsHalf() {
+        var data = KevesData()
+        let habit = Habit(name: "Read", created: today)
+        data.habits = [habit]
+        data.setPartial(habit.id, on: today, true)
+        #expect(data.progress(habit, on: today, today: today) == 0.5)
+        #expect(!data.isComplete(habit, on: today, today: today))
+        data.tap(habit.id, on: today)
+        #expect(data.progress(habit, on: today, today: today) == 1)
+    }
+
+    @Test func timerAddsHoursToTheDayItStarted() {
+        var data = KevesData()
+        var habit = Habit(name: "Work", kind: .amount, created: today)
+        habit.timer = true
+        habit.unit = "h"
+        data.habits = [habit]
+        data.setAmount(habit.id, on: today, to: 1)
+        data.startTimer(habit.id, at: at(10, 0))
+        #expect(data.timerStart(habit.id) != nil)
+        let added = data.stopTimer(habit.id, at: at(11, 15))
+        #expect(added == 1.25)
+        #expect(data.entry(habit.id, on: today)?.value == 2.25)
+        #expect(data.timerStart(habit.id) == nil)
+    }
+
+    @Test func timerInMinutes() {
+        var data = KevesData()
+        var habit = Habit(name: "Practice", kind: .amount, created: today)
+        habit.timer = true
+        habit.unit = "min"
+        data.habits = [habit]
+        data.startTimer(habit.id, at: at(9, 0))
+        data.stopTimer(habit.id, at: at(9, 40))
+        #expect(data.entry(habit.id, on: today)?.value == 40)
+    }
+
+    @Test func timerFindsItsPlannedTime() {
+        var data = KevesData()
+        var habit = Habit(name: "Work", kind: .amount, created: today)
+        habit.timer = true
+        habit.sessions = [Session(weekdays: [2, 3, 4, 5, 6], start: 9 * 60, end: 12 * 60),
+                          Session(weekdays: [2], start: 14 * 60, end: 16 * 60)]
+        data.habits = [habit]
+        // Started a little early for the afternoon session.
+        let match = data.session(of: habit, startedAt: at(13, 50))
+        #expect(match?.session.start == 14 * 60)
+        #expect(match?.end == at(16, 0))
+        // A Saturday has no planned time, so no reminder to stop.
+        #expect(data.session(of: habit, startedAt: at(14, 0, Day(year: 2026, month: 12, day: 12))) == nil)
+    }
+
+    @Test func pauseForAFewHoursOnlyMutes() {
+        var data = KevesData()
+        let habit = Habit(name: "Run", created: today.advanced(by: -5))
+        data.habits = [habit]
+        let now = at(10, 0)
+        data.pause([habit.id], for: .hours(3), now: now)
+        #expect(data.isQuiet(habit, at: at(12, 0)))
+        #expect(!data.isQuiet(habit, at: at(13, 30)))
+        #expect(data.progress(habit, on: today, today: today) == 0)
+    }
+
+    @Test func pauseForWeeksAndMonths() {
+        var data = KevesData()
+        let a = Habit(name: "A", created: today.advanced(by: -5))
+        let b = Habit(name: "B", created: today.advanced(by: -5))
+        data.habits = [a, b]
+        data.pause([a.id], for: .weeks(2), now: at(10, 0))
+        data.pause([b.id], for: .months(1), now: at(10, 0))
+        #expect(data.habits[0].pauses.last?.end == today.advanced(by: 13))
+        #expect(data.habits[1].pauses.last?.end == Day(year: 2027, month: 1, day: 6))
+        data.resumeNow(a.id, now: at(11, 0))
+        #expect(data.progress(a, on: today, today: today) == 0)
+    }
+
+    @Test func todayIsOrderedByTime() {
+        var data = KevesData()
+        var evening = Habit(name: "Evening", order: 0, created: today)
+        evening.reminder = 21 * 60
+        let anytime = Habit(name: "Water", order: 1, created: today)
+        let morning = Habit(name: "Wake", kind: .time, deadline: 7 * 60, order: 2, created: today)
+        data.habits = [evening, anytime, morning]
+        #expect(data.todayOrder(on: today).map(\.name) == ["Wake", "Evening", "Water"])
+        data.settings.ordersByTime = false
+        #expect(data.todayOrder(on: today).map(\.name) == ["Evening", "Water", "Wake"])
+    }
+}
+
 struct ReminderTests {
     @Test func identifiersRoundTrip() {
         let id = UUID()

@@ -12,7 +12,7 @@ reminder   ─┘                                               ├─▶ remind
                                                             └─▶ Live Activity updated
 ```
 
-The actions themselves (`tap`, `setDone`, `setCount`, `setAmount`, `setTime`, `pause`, `resume`) live in `Shared/Model/Actions.swift`, so a tap means the same thing everywhere.
+The actions themselves (`tap`, `setDone`, `setPartial`, `setCount`, `setAmount`, `setTime`, `startTimer`, `stopTimer`, `pause`, `resume`) live in `Shared/Model/Actions.swift`, so a tap means the same thing everywhere.
 
 ## Days
 
@@ -24,14 +24,14 @@ The actions themselves (`tap`, `setDone`, `setCount`, `setAmount`, `setTime`, `p
 
 | Kind | Score |
 | --- | --- |
-| Do | 1 if done |
+| Do | 1 if done, 0.5 if partly done |
 | Avoid | 1 unless a slip was logged |
 | Count | count ÷ goal, up to 1 |
 | Amount | amount ÷ goal, up to 1; with no goal, 1 if anything was logged |
 | By a time | 1 on time, 0.5 late |
 | Group | weighted average of the habits inside it that count that day |
 
-A day "does not count" (nil) when it is before the habit existed, in the future, not on the habit's schedule, inside a pause (the habit's, its group's, or "pause all"), a resting Shabbat or Yom Tov when the Jewish calendar is on, or a skipped day of an "X times a week" habit. Those days are drawn pale, not as misses, and are left out of averages.
+A day "does not count" (nil) when it is before the habit existed, in the future, not on the habit's schedule, inside a pause (the habit's, its group's, or an older "pause all"), a resting Shabbat or Yom Tov when the Jewish calendar is on, or a skipped day of an "X times a week" habit. Those days are drawn pale, not as misses, and are left out of averages.
 
 The grid color is the habit's color at an opacity of `0.28 + 0.72 × score`, so a half-done routine is visibly lighter than a full one.
 
@@ -41,7 +41,11 @@ Off by default. `JewishCalendar` uses Foundation's Hebrew calendar. Yom Tov is R
 
 ## Reminders
 
-Local notifications only, no server. `Reminders.reschedule` rebuilds the next 7 days whenever the app opens or data changes, skipping days that are done, not scheduled, or Shabbat and Yom Tov. Marking a habit done removes that day's reminder. A notification's **Done** button marks the habit without opening the app.
+Local notifications only, no server. `Reminders.reschedule` rebuilds the next 7 days whenever the app opens or data changes, skipping days that are done, not scheduled, or Shabbat and Yom Tov. Marking a habit done removes that day's reminder. A notification's **Done** button marks the habit without opening the app. A pause of a few hours sets `quietUntil`, which silences reminders without changing the score.
+
+## Timers
+
+An amount habit can run on a timer, measured in hours or minutes. The running timer is a start date in `KevesData.timers`, so it survives the app closing; stopping it adds the elapsed time to the day it started. Planned times (`Habit.sessions`) add a reminder at each start (`t.` identifiers, rebuilt with the others). Tapping it, or its Start button, starts the timer in the background. While a timer runs inside a planned time, `Reminders.syncTimers` keeps one reminder at that time's end (`x.`), which stops it. Days with no planned time get no notifications. There is no Live Activity for timers by design.
 
 ## Widgets, controls and the Live Activity
 

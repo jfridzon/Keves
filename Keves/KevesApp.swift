@@ -33,11 +33,30 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     /// "Done" on a reminder marks the habit without opening the app.
+    /// A timer reminder starts or stops the timer, from its button or by tapping it.
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard response.actionIdentifier == Reminders.doneAction,
-              let (id, day) = Reminders.parse(response.notification.request.identifier) else { return }
+        let request = response.notification.request
+        let action = response.actionIdentifier
+        let tapped = action == UNNotificationDefaultActionIdentifier
+        if let id = Reminders.timerHabit(request.identifier) {
+            let now = Date.now
+            let data: KevesData
+            switch request.content.categoryIdentifier {
+            case Reminders.startCategory where tapped || action == Reminders.startAction:
+                data = StoreFile.update { $0.startTimer(id, at: now) }
+            case Reminders.stopCategory where tapped || action == Reminders.stopAction:
+                data = StoreFile.update { $0.stopTimer(id, at: now) }
+            default: return
+            }
+            await Sync.afterChange(data, day: Day(now, dayStart: data.settings.dayStart))
+            await Reminders.reschedule(data)
+            return
+        }
+        guard action == Reminders.doneAction,
+              let (id, day) = Reminders.parse(request.identifier) else { return }
         let data = StoreFile.update { $0.setDone(id, on: day, done: true) }
         await Sync.afterChange(data, day: day)
+        await Reminders.reschedule(data)
     }
 }
 

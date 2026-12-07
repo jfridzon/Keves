@@ -47,6 +47,32 @@
         }
       }
     },
+    "%lld h %lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld h %2$lld min"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h %lld min"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "localizations": {
         "en": {
@@ -159,6 +185,16 @@
         }
       }
     },
+    "Add Time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir horario"
+          }
+        }
+      }
+    },
     "Add a habit in Keves": {
       "localizations": {
         "es": {
@@ -265,16 +301,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Evitar"
-          }
-        }
-      }
-    },
-    "Away": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausente"
           }
         }
       }
@@ -439,6 +465,16 @@
         }
       }
     },
+    "Days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días"
+          }
+        }
+      }
+    },
     "Delete": {
       "localizations": {
         "es": {
@@ -475,6 +511,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminar hábito"
+          }
+        }
+      }
+    },
+    "Discard Timer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar temporizador"
           }
         }
       }
@@ -519,6 +565,16 @@
         }
       }
     },
+    "Done? Tap to stop the timer.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Terminaste? Toca para parar el temporizador."
+          }
+        }
+      }
+    },
     "Edit": {
       "localizations": {
         "es": {
@@ -549,6 +605,16 @@
         }
       }
     },
+    "Ends": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina"
+          }
+        }
+      }
+    },
     "Enter an amount": {
       "localizations": {
         "es": {
@@ -570,6 +636,16 @@
       }
     },
     "Every Day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los días"
+          }
+        }
+      }
+    },
+    "Every day": {
       "localizations": {
         "es": {
           "stringUnit": {
@@ -609,42 +685,12 @@
         }
       }
     },
-    "For Two Weeks": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Por dos semanas"
-          }
-        }
-      }
-    },
-    "For a Week": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Por una semana"
-          }
-        }
-      }
-    },
     "For a trip or a break. The habit and its history stay, and paused days don’t count as missed.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Para un viaje o un descanso. El hábito y su historial se quedan, y los días en pausa no cuentan como fallados."
-          }
-        }
-      }
-    },
-    "For a trip or a sick week. Nothing is deleted, no reminders are sent, and those days don’t count as missed.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para un viaje o una semana enfermo. No se borra nada, no llegan recordatorios y esos días no cuentan como fallados."
           }
         }
       }
@@ -739,6 +785,16 @@
         }
       }
     },
+    "Hours": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas"
+          }
+        }
+      }
+    },
     "Icon": {
       "localizations": {
         "es": {
@@ -809,12 +865,12 @@
         }
       }
     },
-    "Keves %@": {
+    "Keves": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keves %@"
+            "value": "Keves"
           }
         }
       }
@@ -845,6 +901,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Últimos 30 días"
+          }
+        }
+      }
+    },
+    "Last day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último día"
           }
         }
       }
@@ -949,6 +1015,16 @@
         }
       }
     },
+    "Measure in": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir en"
+          }
+        }
+      }
+    },
     "Meditate": {
       "localizations": {
         "es": {
@@ -969,6 +1045,26 @@
         }
       }
     },
+    "Minutes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutos"
+          }
+        }
+      }
+    },
+    "Months": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meses"
+          }
+        }
+      }
+    },
     "More": {
       "localizations": {
         "es": {
@@ -985,6 +1081,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mañana"
+          }
+        }
+      }
+    },
+    "Muted until %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenciado hasta %@"
           }
         }
       }
@@ -1059,12 +1165,32 @@
         }
       }
     },
+    "No reminders until %@. The habits still count today.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin recordatorios hasta las %@. Los hábitos cuentan igual hoy."
+          }
+        }
+      }
+    },
     "No social media": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Sin redes sociales"
+          }
+        }
+      }
+    },
+    "Not Partly Done": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar «En parte»"
           }
         }
       }
@@ -1139,6 +1265,36 @@
         }
       }
     },
+    "Order Today by Time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar Hoy por hora"
+          }
+        }
+      }
+    },
+    "Partly Done": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho en parte"
+          }
+        }
+      }
+    },
+    "Partly done": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho en parte"
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "es": {
@@ -1149,12 +1305,32 @@
         }
       }
     },
-    "Pause All Habits": {
+    "Pause Habits": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pausar todos los hábitos"
+            "value": "Pausar hábitos"
+          }
+        }
+      }
+    },
+    "Pause for": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar por"
+          }
+        }
+      }
+    },
+    "Pause habits for a trip or a break: nothing is deleted and paused days don’t count as missed. Ordered by time, habits follow their reminder or planned time.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa hábitos durante un viaje o un descanso: no se borra nada y los días en pausa no cuentan como fallados. Ordenados por hora, los hábitos siguen su recordatorio u horario."
           }
         }
       }
@@ -1175,6 +1351,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "En pausa"
+          }
+        }
+      }
+    },
+    "Pause…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar…"
           }
         }
       }
@@ -1205,6 +1391,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planear el día"
+          }
+        }
+      }
+    },
+    "Planned Time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horario"
+          }
+        }
+      }
+    },
+    "Planned Times": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horarios"
           }
         }
       }
@@ -1349,6 +1555,26 @@
         }
       }
     },
+    "Select All": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir todos"
+          }
+        }
+      }
+    },
+    "Select None": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar todos"
+          }
+        }
+      }
+    },
     "Set Habit Done": {
       "localizations": {
         "es": {
@@ -1469,12 +1695,52 @@
         }
       }
     },
+    "Start Timer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar temporizador"
+          }
+        }
+      }
+    },
+    "Start and stop the timer in Today and the time is added for you. You can still type an amount.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia y para el temporizador en Hoy y el tiempo se suma solo. También puedes escribir una cantidad."
+          }
+        }
+      }
+    },
     "Start with suggestions or make your own.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Empieza con sugerencias o crea los tuyos."
+          }
+        }
+      }
+    },
+    "Starts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza"
+          }
+        }
+      }
+    },
+    "Stop Timer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar temporizador"
           }
         }
       }
@@ -1525,6 +1791,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toca una vez cuando esté hecho."
+          }
+        }
+      }
+    },
+    "Tap to start the timer.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca para iniciar el temporizador."
           }
         }
       }
@@ -1589,12 +1865,32 @@
         }
       }
     },
+    "Through %@. Those days don’t count as missed, and no reminders are sent.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta el %@. Esos días no cuentan como fallados y no se envían recordatorios."
+          }
+        }
+      }
+    },
     "Time": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Hora"
+          }
+        }
+      }
+    },
+    "Timer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporizador"
           }
         }
       }
@@ -1689,6 +1985,16 @@
         }
       }
     },
+    "Unmute": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactivar"
+          }
+        }
+      }
+    },
     "Until %@": {
       "localizations": {
         "es": {
@@ -1705,6 +2011,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hasta que reanude"
+          }
+        }
+      }
+    },
+    "Until a Date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta una fecha"
           }
         }
       }
@@ -1729,6 +2045,26 @@
         }
       }
     },
+    "Until you resume them. Paused days don’t count as missed, and no reminders are sent.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta que los reanudes. Los días en pausa no cuentan como fallados y no se envían recordatorios."
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión %@"
+          }
+        }
+      }
+    },
     "Wake up by 7": {
       "localizations": {
         "es": {
@@ -1749,6 +2085,26 @@
         }
       }
     },
+    "Weekdays": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre semana"
+          }
+        }
+      }
+    },
+    "Weeks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas"
+          }
+        }
+      }
+    },
     "Weight": {
       "localizations": {
         "es": {
@@ -1765,6 +2121,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peso %@"
+          }
+        }
+      }
+    },
+    "When each one starts, a notification asks to start the timer. Tap it and the timer runs in the app, with nothing on the Lock Screen. When it ends, another asks to stop it. At other times, start the timer yourself.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al empezar cada uno, una notificación te pide iniciar el temporizador. Tócala y corre dentro de la app, sin nada en la pantalla bloqueada. Al terminar, otra te pide pararlo. En otros momentos, inícialo tú."
           }
         }
       }

@@ -278,10 +278,25 @@ enum Format {
         return date.formatted(date: .omitted, time: .shortened)
     }
 
-    /// "3.5 h", or "3.5" with no unit.
+    /// "3.5 km", "1 h 15 min", or "3.5" with no unit.
     static func amount(_ value: Double, unit: String) -> String {
+        if unit == "h" && value != value.rounded() {
+            let total = Int((value * 60).rounded())
+            let h = total / 60, m = total % 60
+            return h > 0 ? String(localized: "\(h) h \(m) min") : String(localized: "\(m) min")
+        }
         let number = value.formatted(.number.precision(.fractionLength(0...2)))
         return unit.isEmpty ? number : "\(number) \(unit)"
+    }
+
+    /// "Mon, Wed", "Weekdays" or "Every day".
+    static func weekdays(_ days: Set<Int>) -> String {
+        if days.count == 7 { return String(localized: "Every day") }
+        if days == [2, 3, 4, 5, 6] { return String(localized: "Weekdays") }
+        let symbols = Calendar.current.shortWeekdaySymbols
+        let first = Calendar.current.firstWeekday
+        let ordered = (0..<7).map { (first - 1 + $0) % 7 + 1 }.filter(days.contains)
+        return ordered.map { symbols[$0 - 1] }.formatted(.list(type: .and, width: .narrow))
     }
 
     static func percent(_ value: Double?) -> String {
@@ -300,6 +315,7 @@ extension KevesData {
         }
         switch habit.kind {
         case .check:
+            if leafValue(habit, on: day) == 0.5 { return String(localized: "Partly done") }
             if governing(habit).schedule.mode == .perWeek {
                 let count = weekCount(habit, containing: day, firstWeekday: Calendar.current.firstWeekday)
                 return String(localized: "\(count) of \(governing(habit).schedule.perWeek) this week")

@@ -27,17 +27,23 @@ Weighted groups, widgets you can tap, and a grid of how each day went. Native Sw
 
 | Kind | Example | A day counts as |
 |---|---|---|
-| Do | Journal | done when you tap it |
+| Do | Journal | done when you tap it, or half if you did part of it |
 | Avoid | No social media | kept unless you log a slip, so a good day needs no tap |
 | Count | 8 glasses of water | the share of the goal you reached |
-| Amount | 2 hours of study | the amount you typed against an optional goal |
+| Amount | 2 hours of study | the amount you logged, typed or timed, against an optional goal |
 | By a time | Wake up by 7 | done on time, or half if late |
 
 **One tap, anywhere.** Mark a habit in the app, on a Home Screen widget, from Control Center or from the reminder itself. A Live Activity keeps a routine on the Lock Screen and in the Dynamic Island while you go through it.
 
 **A grid that shows effort.** Every day is a square whose color gets stronger the more you did. Days that don't count, like a day off in a "3 times a week" habit, stay pale instead of showing as misses.
 
-**Pause instead of delete.** Pause one habit, or everything at once, for a trip or a sick week. Paused days aren't counted and no reminders go out. The habit and its history stay.
+**Some is better than none.** Mark a habit as partly done and the day counts half, so a short version still shows up in the grid.
+
+**A timer for time-based habits.** Study, practice or work can run on a timer in Today, and the time is added for you. Give the habit planned times and a notification at the start starts the timer with a tap, and one at the end stops it. Nothing stays on the Lock Screen.
+
+**Pause instead of delete.** Pick the habits to pause and for how long: hours, days, weeks, months, a date or until you resume. A few hours only quiets reminders. Longer pauses leave those days out of the score. The habits and their history stay.
+
+**In the order of your day.** Today lists habits by their reminder or planned time, so the next one is near the top.
 
 **Reminders only when needed.** A reminder is sent only if the habit isn't done yet, with a Done button in the notification.
 
@@ -77,14 +83,15 @@ Step by step, including Developer Mode and trusting the app: [docs/INSTALL.md](d
 - **One file.** The whole state is a single JSON file in the app group container. Every writer, from the app to a widget tap, does a coordinated read-modify-write through the same small set of actions, so a tap means the same thing everywhere.
 - **Days as numbers.** A `Day` is a day count with no time zone, so scoring, grids and streaks are integer math. The day start setting decides which day a late-night tap belongs to.
 - **Scoring in one place.** `Scoring.swift` turns a habit and a day into a score from 0 to 1, or "doesn't count". Groups are weighted averages of their habits. The app, widgets and reminders all read from it.
-- **Tested.** The model has no SwiftUI and is covered by Swift Testing: weights, deadlines past midnight, pauses, schedules, rest days and file round-trips.
+- **Tested.** The model has no SwiftUI and is covered by Swift Testing: weights, deadlines past midnight, partial credit, timers, pauses, schedules, rest days and file round-trips.
+- **One logo, drawn in code.** The lamb's fleece is a week of days, each as bright as it went. `KevesMark.swift` draws it for the app icon, Settings and the empty state, where the days fill in once.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```text
 Shared/Model     Days, habits, scoring and actions. Pure Swift, unit tested
 Shared/Intents   App Intents for widgets, controls, Shortcuts and the Live Activity
-Shared/UI        Grid cells, rings and widget views, shared by the app and the widgets
+Shared/UI        Grid cells, rings, the logo and widget views, shared by the app and the widgets
 Keves/           The app: Today, Progress, editor, settings
 Widgets/         Widget, control and Live Activity configurations
 Tests/           Swift Testing suite
@@ -101,7 +108,7 @@ open Keves.xcodeproj                 # run on a simulator, no signing needed
 xcodebuild test -scheme Keves -destination 'platform=iOS Simulator,name=iPhone 17'
 scripts/screenshots.sh               # README images from sample data
 scripts/sync-strings.sh              # add new strings to the catalog and fill in Spanish
-swift tools/make-icon.swift          # redraw the app icon
+scripts/make-icon.sh                 # redraw the app icon from KevesMark.swift
 ```
 
 Run with `-demo` for sample data that is never saved. Screenshots use it.

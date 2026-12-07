@@ -74,6 +74,17 @@ extension KevesData {
         return day.start(dayStart: settings.dayStart).addingTimeInterval(TimeInterval(offset * 60))
     }
 
+    /// Marks a "do" habit as partly done, which counts half. Setting it again clears it.
+    mutating func setPartial(_ id: UUID, on day: Day, _ partial: Bool) {
+        guard let habit = habit(id), habit.kind == .check, !habit.isGroup else { return }
+        setEntry(partial ? Entry(value: 0.5) : nil, for: id, on: day)
+    }
+
+    func isPartial(_ id: UUID, on day: Day) -> Bool {
+        guard let habit = habit(id), habit.kind == .check else { return false }
+        return entry(id, on: day).map { $0.value > 0 && $0.value < 1 } ?? false
+    }
+
     mutating func setCount(_ id: UUID, on day: Day, to value: Int) {
         setEntry(value > 0 ? Entry(value: Double(value)) : nil, for: id, on: day)
     }
@@ -87,7 +98,78 @@ extension KevesData {
         setEntry(time.map { Entry(value: 1, time: $0) }, for: id, on: day)
     }
 
+    // MARK: Timers
+
+    func timerStart(_ id: UUID) -> Date? { timers[id.uuidString] }
+
+    mutating func startTimer(_ id: UUID, at now: Date = .now) {
+        guard let habit = habit(id), habit.isTimed, timers[id.uuidString] == nil else { return }
+        timers[id.uuidString] = now
+    }
+
+    /// Stops the timer and adds the time to the day it started on. Returns what was added.
+    @discardableResult
+    mutating func stopTimer(_ id: UUID, at now: Date = .now) -> Double? {
+        guard let habit = habit(id), let start = timers.removeValue(forKey: id.uuidString) else { return nil }
+        let seconds = max(now.timeIntervalSince(start), 0)
+        let added = habit.timerCountsMinutes ? seconds / 60 : seconds / 3600
+        let day = Day(start, dayStart: settings.dayStart)
+        setAmount(id, on: day, to: (entry(id, on: day)?.value ?? 0) + added)
+        return added
+    }
+
+    mutating func cancelTimer(_ id: UUID) {
+        timers[id.uuidString] = nil
+    }
+
+    /// The session a timer started at `start` belongs to: one that is planned that day
+    /// and that it started within, or up to an hour before.
+    func session(of habit: Habit, startedAt start: Date) -> (session: Session, end: Date)? {
+        let calendar = Calendar.current
+        let midnight = calendar.startOfDay(for: start)
+        let minutes = calendar.dateComponents([.hour, .minute], from: start)
+        let now = (minutes.hour ?? 0) * 60 + (minutes.minute ?? 0)
+        let weekday = calendar.component(.weekday, from: start)
+        let candidates = habit.sessions.filter { $0.weekdays.contains(weekday) && now >= $0.start - 60 && now < $0.end }
+        guard let session = candidates.min(by: { abs($0.start - now) < abs($1.start - now) }) else { return nil }
+        return (session, midnight.addingTimeInterval(TimeInterval(session.end * 60)))
+    }
+
     // MARK: Pausing
+
+    enum PauseLength: Hashable, Sendable {
+        case hours(Int), days(Int), weeks(Int), months(Int), until(Day), untilResumed
+    }
+
+    /// Pauses several habits at once. A few hours only mutes reminders; days or more
+    /// leave those days out of the score too.
+    mutating func pause(_ ids: [UUID], for length: PauseLength, now: Date = .now, calendar: Calendar = .current) {
+        let today = Day(now, dayStart: settings.dayStart)
+        let end: Day?
+        switch length {
+        case .hours(let n):
+            for id in ids {
+                if let i = habits.firstIndex(where: { $0.id == id }) {
+                    habits[i].quietUntil = now.addingTimeInterval(TimeInterval(max(n, 1) * 3600))
+                }
+            }
+            return
+        case .days(let n): end = today.advanced(by: max(n, 1) - 1)
+        case .weeks(let n): end = today.advanced(by: max(n, 1) * 7 - 1)
+        case .months(let n):
+            let date = calendar.date(byAdding: .month, value: max(n, 1), to: today.noon(calendar: calendar)) ?? .now
+            end = Day(date, dayStart: 0, calendar: calendar).advanced(by: -1)
+        case .until(let day): end = max(day, today)
+        case .untilResumed: end = nil
+        }
+        for id in ids { pause(id, from: today, until: end) }
+    }
+
+    /// Ends a pause or a mute today.
+    mutating func resumeNow(_ id: UUID, now: Date = .now) {
+        resume(id, on: Day(now, dayStart: settings.dayStart))
+        if let i = habits.firstIndex(where: { $0.id == id }) { habits[i].quietUntil = nil }
+    }
 
     /// Pauses a habit (or a group) from `day`, until `end` or until resumed. History is kept.
     mutating func pause(_ id: UUID, from day: Day, until end: Day?) {
@@ -98,6 +180,7 @@ extension KevesData {
     mutating func resume(_ id: UUID, on day: Day) {
         guard let i = habits.firstIndex(where: { $0.id == id }) else { return }
         habits[i].pauses.resume(on: day)
+        habits[i].quietUntil = nil
     }
 
     mutating func pauseAll(from day: Day, until end: Day?) {
@@ -116,6 +199,7 @@ extension KevesData {
         habit.target = max(habit.target, 1)
         habit.goal = max(habit.goal, 0)
         habit.step = max(habit.step, 0.25)
+        if !habit.isTimed { timers[habit.id.uuidString] = nil }
         if let i = habits.firstIndex(where: { $0.id == habit.id }) {
             habits[i] = habit
         } else {
@@ -129,6 +213,7 @@ extension KevesData {
     mutating func delete(_ id: UUID) {
         let ids = Set([id] + habits.filter { $0.parentID == id }.map(\.id))
         habits.removeAll { ids.contains($0.id) }
+        for id in ids { timers[id.uuidString] = nil }
         let keys = Set(ids.map(\.uuidString))
         for (day, entries) in log {
             let kept = entries.filter { !keys.contains($0.key) }

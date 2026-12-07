@@ -135,7 +135,14 @@ enum DemoData {
             if let h = byID[id] { data.setDone(h.id, on: today, done: true, now: now) }
         }
         if let h = byID["water"] { data.setCount(h.id, on: today, to: 5) }
-        if let h = byID["study"] { data.setAmount(h.id, on: today, to: 1.5) }
+        if var h = byID["study"], let i = data.habits.firstIndex(where: { $0.id == h.id }) {
+            // Study runs on a timer, with planned times on weekday evenings; one is under way.
+            h.timer = true
+            h.sessions = [Session(weekdays: [2, 3, 4, 5, 6], start: 19 * 60, end: 21 * 60)]
+            data.habits[i] = h
+            data.setAmount(h.id, on: today, to: 1.5)
+            data.startTimer(h.id, at: now.addingTimeInterval(-25 * 60))
+        }
         return data
     }
 }
