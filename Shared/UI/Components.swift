@@ -45,7 +45,7 @@ extension Habit {
     var tint: Color { color.color }
 }
 
-/// Calm, damped motion used everywhere. No bounce.
+/// Smooth, damped motion used everywhere. No bounce.
 extension Animation {
     static let keves = Animation.smooth(duration: 0.32)
 }
