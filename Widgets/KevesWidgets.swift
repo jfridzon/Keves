@@ -10,6 +10,7 @@ struct KevesWidgets: WidgetBundle {
         GridWidget()
         HabitControl()
         RoutineLiveActivity()
+        TimerLiveActivity()
     }
 }
 
@@ -76,7 +77,7 @@ struct TodayWidget: Widget {
         }
         .configurationDisplayName("Today")
         .description("Mark habits without opening the app.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
     }
 }
 
@@ -103,7 +104,7 @@ struct GridWidget: Widget {
         }
         .configurationDisplayName("Progress")
         .description("Recent days at a glance. Stronger color means more done.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+        .supportedFamilies([.systemSmall, .systemMedium,
                             .accessoryRectangular, .accessoryCircular, .accessoryInline])
     }
 }
@@ -121,6 +122,55 @@ private struct GridEntryView: View {
             }
         }
         .kevesBackground()
+    }
+}
+
+struct TimerLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: TimerAttributes.self) { context in
+            TimerLockScreenView(attributes: context.attributes)
+                .activityBackgroundTint(nil)
+        } dynamicIsland: { context in
+            let color = context.attributes.color.color
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    HStack(spacing: 6) {
+                        SymbolGlyph(symbol: context.attributes.symbol, size: 14, weight: .semibold)
+                        Text(context.attributes.name)
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundStyle(color)
+                    .padding(.leading, 4)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(context.attributes.start, style: .timer)
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundStyle(color)
+                        .padding(.trailing, 4)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    Button(intent: StopTimerIntent(habitID: context.attributes.habitID)) {
+                        Label("Stop Timer", systemImage: "stop.fill")
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(color)
+                }
+            } compactLeading: {
+                SymbolGlyph(symbol: context.attributes.symbol, size: 13, weight: .semibold)
+                    .foregroundStyle(color)
+            } compactTrailing: {
+                Text(context.attributes.start, style: .timer)
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(color)
+            } minimal: {
+                Image(systemName: "timer")
+                    .foregroundStyle(color)
+            }
+            .keylineTint(color)
+        }
     }
 }
 
@@ -174,24 +224,27 @@ struct RoutineLiveActivity: Widget {
             let color = context.attributes.color.color
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(context.attributes.name, systemImage: context.attributes.symbol)
-                        .font(.headline)
-                        .foregroundStyle(color)
-                        .padding(.leading, 4)
+                    HStack(spacing: 5) {
+                        SymbolGlyph(symbol: context.attributes.symbol, size: 13, weight: .semibold)
+                        Text(context.attributes.name)
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundStyle(color)
+                    .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text("\(context.state.doneCount) of \(context.state.steps.count)")
-                        .font(.subheadline.weight(.medium))
+                    Text("\(context.state.doneCount)/\(context.state.steps.count)")
+                        .font(.caption.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                         .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     RoutineSteps(attributes: context.attributes, state: context.state)
-                        .padding(.top, 6)
+                        .padding(.top, 2)
                 }
             } compactLeading: {
-                Image(systemName: context.attributes.symbol)
+                SymbolGlyph(symbol: context.attributes.symbol, size: 13, weight: .semibold)
                     .foregroundStyle(color)
             } compactTrailing: {
                 ProgressRing(progress: context.state.progress, color: color, lineWidth: 2.5)

@@ -26,8 +26,7 @@ private struct WidgetTitle: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: habit?.symbol ?? "square.grid.2x2.fill")
-                .font(.caption.weight(.semibold))
+            SymbolGlyph(symbol: habit?.symbol ?? "square.grid.2x2.fill", size: 12, weight: .semibold)
                 .foregroundStyle(habit?.tint ?? .accentColor)
                 .widgetAccentable()
             Text(habit?.name ?? String(localized: "All habits"))
@@ -56,11 +55,33 @@ struct GridWidgetView: View {
         data.average(habit, days: today.advanced(by: -29)...today, today: today)
     }
 
+    private var streak: KevesData.StreakSummary {
+        data.streakSummary(for: habit, today: today)
+    }
+
+    private var flameColor: Color {
+        if streak.extendedToday { return .orange }
+        if streak.atRisk { return .yellow }
+        return .secondary
+    }
+
     var body: some View {
         switch family {
         case .systemSmall:
             VStack(alignment: .leading, spacing: 8) {
-                WidgetTitle(habit: habit)
+                HStack(spacing: 4) {
+                    WidgetTitle(habit: habit)
+                    if streak.current > 0 {
+                        HStack(spacing: 2) {
+                            Image(systemName: "flame.fill")
+                            Text("\(streak.current)")
+                                .monospacedDigit()
+                        }
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(flameColor)
+                        .widgetAccentable()
+                    }
+                }
                 Spacer(minLength: 0)
                 CalendarGrid(data: data, habit: habit, today: today, weeks: 5, spacing: 3.5)
             }
@@ -69,6 +90,15 @@ struct GridWidgetView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     WidgetTitle(habit: habit)
                     Spacer(minLength: 0)
+                    HStack(spacing: 4) {
+                        Image(systemName: streak.current > 0 ? "flame.fill" : "flame")
+                            .foregroundStyle(flameColor)
+                        Text("\(streak.current)d")
+                            .monospacedDigit()
+                            .foregroundStyle(streak.extendedToday ? flameColor : .primary)
+                    }
+                    .font(.caption.weight(.bold))
+                    .padding(.bottom, 2)
                     Text(Format.percent(monthAverage))
                         .font(.system(.title, design: .rounded).weight(.semibold))
                         .monospacedDigit()
@@ -77,7 +107,7 @@ struct GridWidgetView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
-                .frame(width: 92, alignment: .leading)
+                .frame(width: 96, alignment: .leading)
                 WeeksGrid(data: data, habit: habit, today: today, weeks: 13, spacing: 3)
             }
         case .systemLarge, .systemExtraLarge:
@@ -91,12 +121,12 @@ struct GridWidgetView: View {
             }
         case .accessoryCircular:
             Gauge(value: data.progressLabel(habit, on: today, today: today)) {
-                Image(systemName: habit?.symbol ?? "checkmark")
+                Image(systemName: CustomSymbol.sfSymbolName(for: habit?.symbol ?? "checkmark"))
             }
             .gaugeStyle(.accessoryCircularCapacity)
         case .accessoryInline:
             let tally = inlineTally
-            Label("\(tally.done) of \(tally.total)", systemImage: habit?.symbol ?? "checkmark.circle")
+            Label("\(tally.done) of \(tally.total)", systemImage: CustomSymbol.sfSymbolName(for: habit?.symbol ?? "checkmark.circle"))
         default:
             EmptyView()
         }
@@ -135,8 +165,7 @@ private struct LargeGridView: View {
                 VStack(spacing: 7) {
                     ForEach(rows.prefix(6)) { row in
                         HStack(spacing: 8) {
-                            Image(systemName: row.symbol)
-                                .font(.caption)
+                            SymbolGlyph(symbol: row.symbol, size: 12, weight: .regular)
                                 .foregroundStyle(row.tint)
                                 .frame(width: 16)
                                 .widgetAccentable()
@@ -229,7 +258,7 @@ struct TodayWidgetView: View {
             if let target {
                 Button(intent: ToggleHabitIntent(habitID: target.id)) {
                     Gauge(value: data.progress(target, on: today, today: today) ?? 0) {
-                        Image(systemName: target.symbol)
+                        Image(systemName: CustomSymbol.sfSymbolName(for: target.symbol))
                     }
                     .gaugeStyle(.accessoryCircularCapacity)
                 }
@@ -320,22 +349,25 @@ struct RoutineLockScreenView: View {
     let state: RoutineAttributes.ContentState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                HabitIcon(symbol: attributes.symbol, color: attributes.color.color, size: 26)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                SymbolGlyph(symbol: attributes.symbol, size: 12, weight: .semibold)
+                    .foregroundStyle(attributes.color.color)
                 Text(attributes.name)
-                    .font(.headline)
-                Spacer()
-                Text("\(state.doneCount) of \(state.steps.count)")
-                    .font(.subheadline.weight(.medium))
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                Spacer(minLength: 6)
+                Text("\(state.doneCount)/\(state.steps.count)")
+                    .font(.caption2.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
-                ProgressRing(progress: state.progress, color: attributes.color.color, lineWidth: 3)
-                    .frame(width: 20, height: 20)
+                ProgressRing(progress: state.progress, color: attributes.color.color, lineWidth: 2)
+                    .frame(width: 13, height: 13)
             }
             RoutineSteps(attributes: attributes, state: state)
         }
-        .padding(16)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 }
 
@@ -344,27 +376,172 @@ struct RoutineSteps: View {
     let state: RoutineAttributes.ContentState
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 5) {
             ForEach(state.steps) { step in
                 Button(intent: ToggleHabitIntent(habitID: step.id)) {
-                    VStack(spacing: 4) {
-                        Image(systemName: step.done ? "checkmark" : step.symbol)
-                            .font(.system(size: 15, weight: .semibold))
-                            .frame(height: 18)
+                    HStack(spacing: 4) {
+                        SymbolGlyph(symbol: step.done ? "checkmark" : step.symbol, size: 10, weight: .bold)
+                            .frame(width: 11, height: 11)
                         Text(step.name)
-                            .font(.caption2.weight(.medium))
+                            .font(.caption2.weight(.semibold))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .padding(.horizontal, 4)
+                            .minimumScaleFactor(0.68)
                     }
                     .foregroundStyle(step.done ? Color.white : Color.primary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 5)
                     .background(step.done ? attributes.color.color : Color.primary.opacity(0.08),
-                                in: .rect(cornerRadius: 12, style: .continuous))
+                                in: .capsule)
                 }
                 .buttonStyle(.plain)
             }
+        }
+    }
+}
+
+// MARK: Ultra-Thin Timer Live Activity
+
+struct TimerLockScreenView: View {
+    let attributes: TimerAttributes
+
+    var body: some View {
+        HStack(spacing: 10) {
+            SymbolGlyph(symbol: attributes.symbol, size: 14, weight: .semibold)
+                .foregroundStyle(attributes.color.color)
+            Text(attributes.name)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+            Spacer(minLength: 6)
+            Text(attributes.start, style: .timer)
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .foregroundStyle(attributes.color.color)
+            Button(intent: StopTimerIntent(habitID: attributes.habitID)) {
+                Image(systemName: "stop.fill")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 26, height: 26)
+                    .background(attributes.color.color, in: .circle)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+    }
+}
+
+// MARK: Duolingo-Style Streak Widget
+
+struct StreakWidgetView: View {
+    let data: KevesData
+    let habit: Habit?
+    let today: Day
+    let family: WidgetFamily
+
+    private var summary: KevesData.StreakSummary {
+        data.streakSummary(for: habit, today: today)
+    }
+
+    private var flameColor: Color {
+        if summary.extendedToday { return .orange }
+        if summary.atRisk { return .yellow }
+        return .secondary
+    }
+
+    private var statusText: LocalizedStringKey {
+        if summary.extendedToday { return "Extended today" }
+        if summary.atRisk { return "Keep it alive" }
+        return "Start a streak"
+    }
+
+    var body: some View {
+        switch family {
+        case .systemSmall:
+            VStack(alignment: .leading, spacing: 6) {
+                WidgetTitle(habit: habit)
+                Spacer(minLength: 0)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: summary.current > 0 ? "flame.fill" : "flame")
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(flameColor)
+                        .widgetAccentable()
+                    Text("\(summary.current)")
+                        .font(.system(size: 38, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                }
+                Text(statusText)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(summary.extendedToday ? flameColor : .secondary)
+            }
+        case .systemMedium:
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    WidgetTitle(habit: habit)
+                    Spacer(minLength: 0)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Image(systemName: summary.current > 0 ? "flame.fill" : "flame")
+                            .font(.title2.weight(.semibold))
+                            .foregroundStyle(flameColor)
+                            .widgetAccentable()
+                        Text("\(summary.current)")
+                            .font(.system(size: 36, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                    }
+                    Text(statusText)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(summary.extendedToday ? flameColor : .secondary)
+                    Text("Best \(summary.best)d")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+                .frame(width: 118, alignment: .leading)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 6) {
+                        ForEach(summary.weekDays, id: \.day) { item in
+                            let hit = (item.score ?? 0) >= 1 - 1e-9
+                            let isToday = item.day == today
+                            VStack(spacing: 5) {
+                                Text(item.day.noon().formatted(.dateTime.weekday(.narrow)))
+                                    .font(.caption2.weight(isToday ? .bold : .medium))
+                                    .foregroundStyle(isToday ? Color.primary : Color.secondary)
+                                ZStack {
+                                    Circle()
+                                        .fill(hit ? flameColor : Color.primary.opacity(item.day <= today ? 0.08 : 0.03))
+                                    if hit {
+                                        Image(systemName: "flame.fill")
+                                            .font(.system(size: 11, weight: .bold))
+                                            .foregroundStyle(.white)
+                                    } else if isToday {
+                                        Circle().strokeBorder(flameColor.opacity(0.6), lineWidth: 1.5)
+                                    }
+                                }
+                                .frame(width: 24, height: 24)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    HStack {
+                        Text("Today")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text(Format.percent(data.progressLabel(habit, on: today, today: today)))
+                            .font(.caption.weight(.semibold))
+                            .monospacedDigit()
+                    }
+                }
+            }
+        case .accessoryCircular:
+            VStack(spacing: 1) {
+                Image(systemName: summary.current > 0 ? "flame.fill" : "flame")
+                    .font(.caption)
+                Text("\(summary.current)")
+                    .font(.system(.headline, design: .rounded).weight(.bold))
+                    .monospacedDigit()
+            }
+        default:
+            EmptyView()
         }
     }
 }

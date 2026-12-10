@@ -31,9 +31,9 @@ The actions themselves (`tap`, `setDone`, `setPartial`, `setCount`, `setAmount`,
 | By a time | 1 on time, 0.5 late |
 | Group | weighted average of the habits inside it that count that day |
 
-A day "does not count" (nil) when it is before the habit existed, in the future, not on the habit's schedule, inside a pause (the habit's, its group's, or an older "pause all"), a resting Shabbat or Yom Tov when the Jewish calendar is on, or a skipped day of an "X times a week" habit. Those days are drawn pale, not as misses, and are left out of averages.
+A day's overall score is the weighted average of its top-level habits and groups (`weight` 1 to 10). A day "does not count" (nil) when it is before the habit existed, in the future, not on the habit's schedule, inside a pause (the habit's, its group's, or an older "pause all"), a resting Shabbat or Yom Tov when the Jewish calendar is on, or a skipped day of an "X times a week" habit. Those days are drawn pale, not as misses, and are left out of averages.
 
-The grid color is the habit's color at an opacity of `0.28 + 0.72 × score`, so a half-done routine is visibly lighter than a full one.
+The grid color uses a non-linear opacity curve (`0.15 + 0.45 × score^1.85` for partial scores, jumping to `1.0` at 100%) so partial days stay visibly lighter than a complete day.
 
 ## Jewish calendar
 

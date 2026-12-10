@@ -19,6 +19,14 @@ extension HabitColor {
         case .cyan: .cyan
         case .brown: .brown
         case .gray: .gray
+        case .coral: Color(red: 0.96, green: 0.43, blue: 0.36)
+        case .amber: Color(red: 0.92, green: 0.64, blue: 0.14)
+        case .emerald: Color(red: 0.11, green: 0.67, blue: 0.45)
+        case .sage: Color(red: 0.44, green: 0.64, blue: 0.50)
+        case .navy: Color(red: 0.16, green: 0.32, blue: 0.66)
+        case .lavender: Color(red: 0.62, green: 0.49, blue: 0.92)
+        case .crimson: Color(red: 0.78, green: 0.16, blue: 0.28)
+        case .slate: Color(red: 0.38, green: 0.47, blue: 0.56)
         }
     }
 
@@ -37,6 +45,14 @@ extension HabitColor {
         case .cyan: "Cyan"
         case .brown: "Brown"
         case .gray: "Graphite"
+        case .coral: "Coral"
+        case .amber: "Amber"
+        case .emerald: "Emerald"
+        case .sage: "Sage"
+        case .navy: "Navy"
+        case .lavender: "Lavender"
+        case .crimson: "Crimson"
+        case .slate: "Slate"
         }
     }
 }
@@ -74,17 +90,20 @@ enum CellValue: Hashable {
     case progress(Double)
 }
 
-/// One day. Color gets stronger with progress: a group half done is half as strong.
+/// One day. Color uses a non-linear ramp so partial days stay visibly lighter than 100%.
 struct DayCell: View {
     var value: CellValue
     var color: Color
     var isToday = false
+    var isSelected = false
 
     var body: some View {
         CellShape()
             .fill(fill)
             .overlay {
-                if isToday {
+                if isSelected {
+                    CellShape().strokeBorder(Color.primary, lineWidth: 1.75)
+                } else if isToday {
                     CellShape().strokeBorder(Color.primary.opacity(0.35), lineWidth: 1)
                 }
             }
@@ -100,8 +119,8 @@ struct DayCell: View {
         switch value {
         case .empty: AnyShapeStyle(Color.primary.opacity(0.025))
         case .off: AnyShapeStyle(Color.primary.opacity(0.045))
-        case .progress(let p) where p <= 0: AnyShapeStyle(Color.primary.opacity(0.09))
-        case .progress(let p): AnyShapeStyle(color.opacity(0.28 + 0.72 * min(p, 1)))
+        case .progress(let p) where p <= 0: AnyShapeStyle(Color.primary.opacity(0.08))
+        case .progress(let p): AnyShapeStyle(color.opacity(KevesData.visualIntensity(for: p)))
         }
     }
 }
@@ -125,6 +144,8 @@ struct WeeksGrid: View {
     let weeks: Int
     var spacing: CGFloat = 3
     var firstWeekday = Calendar.current.firstWeekday
+    var selectedDay: Day? = nil
+    var onSelectDay: ((Day) -> Void)? = nil
 
     var body: some View {
         let lastWeek = today.startOfWeek(firstWeekday: firstWeekday)
@@ -135,8 +156,17 @@ struct WeeksGrid: View {
                 VStack(spacing: spacing) {
                     ForEach(0..<7, id: \.self) { d in
                         let day = start.advanced(by: d)
-                        DayCell(value: data.cell(habit, on: day, today: today), color: color, isToday: day == today)
+                        let cell = DayCell(value: data.cell(habit, on: day, today: today),
+                                           color: color,
+                                           isToday: day == today,
+                                           isSelected: selectedDay == day)
                             .aspectRatio(1, contentMode: .fit)
+                        if let onSelectDay, day <= today {
+                            Button { onSelectDay(day) } label: { cell }
+                                .buttonStyle(.plain)
+                        } else {
+                            cell
+                        }
                     }
                 }
             }
@@ -261,8 +291,7 @@ struct HabitIcon: View {
     var size: CGFloat = 30
 
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.48, weight: .medium))
+        SymbolGlyph(symbol: symbol, size: size * 0.5, weight: .medium)
             .foregroundStyle(color)
             .frame(width: size, height: size)
             .background(color.opacity(0.14), in: .rect(cornerRadius: size * 0.3, style: .continuous))

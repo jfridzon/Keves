@@ -6,15 +6,26 @@ enum LaunchScreen {
 }
 
 struct RootView: View {
-    @State private var tab = ["progress", "detail"].contains(LaunchScreen.name) ? 1 : 0
+    @State private var tab = ["progress", "detail"].contains(LaunchScreen.name) ? 1 : (LaunchScreen.name == "charts" ? 2 : 0)
+    @State private var selectedDay: Day?
 
     var body: some View {
         if ProcessInfo.processInfo.arguments.contains("-gallery") {
             WidgetGallery()
         } else {
             TabView(selection: $tab) {
-                Tab("Today", systemImage: "checkmark.circle", value: 0) { TodayView() }
-                Tab("Progress", systemImage: "square.grid.3x3.square", value: 1) { ProgressScreen() }
+                Tab("Today", systemImage: "checkmark.circle", value: 0) {
+                    TodayView(selected: $selectedDay)
+                }
+                Tab("Progress", systemImage: "square.grid.3x3.square", value: 1) {
+                    ProgressScreen { day in
+                        selectedDay = day
+                        tab = 0
+                    }
+                }
+                Tab("Charts", systemImage: "chart.xyaxis.line", value: 2) {
+                    ChartsView()
+                }
             }
         }
     }
@@ -35,14 +46,35 @@ enum EditTarget: Identifiable {
 
 struct TodayView: View {
     @Environment(HabitStore.self) private var store
-    @State private var selected: Day?
+    @Binding var selected: Day?
     @State private var editing: EditTarget?
     @State private var showsTemplates = false
     @State private var showsSettings = false
     @State private var showsPause = false
+    @State private var showsReorder = false
+    @State private var toggledGroups: Set<UUID> = []
+
+    init(selected: Binding<Day?> = .constant(nil)) {
+        _selected = selected
+    }
 
     private var day: Day { selected ?? store.today }
     private var isToday: Bool { day == store.today }
+
+    private func isExpanded(_ groupID: UUID) -> Bool {
+        let defaultExpanded = !store.data.settings.groupsCollapsedByDefault
+        return toggledGroups.contains(groupID) ? !defaultExpanded : defaultExpanded
+    }
+
+    private func toggleGroup(_ groupID: UUID) {
+        withAnimation(.keves) {
+            if toggledGroups.contains(groupID) {
+                toggledGroups.remove(groupID)
+            } else {
+                toggledGroups.insert(groupID)
+            }
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -55,6 +87,7 @@ struct TodayView: View {
             }
             .navigationTitle(title)
             .navigationSubtitle(subtitle)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .sheet(item: $editing) { target in
                 HabitEditor(target: target)
@@ -62,6 +95,10 @@ struct TodayView: View {
             .sheet(isPresented: $showsTemplates) { TemplatesView() }
             .sheet(isPresented: $showsSettings) { SettingsView() }
             .sheet(isPresented: $showsPause) { PauseSheet() }
+            .sheet(isPresented: $showsReorder) { ReorderHabitsSheet() }
+            .onChange(of: store.data.settings.groupsCollapsedByDefault) { _, _ in
+                toggledGroups.removeAll()
+            }
             .task {
                 switch LaunchScreen.name {
                 case "settings": showsSettings = true
@@ -78,12 +115,44 @@ struct TodayView: View {
 
     private var list: some View {
         List {
+            if let dayScore = store.data.dayProgress(day, today: store.today) {
+                Section {
+                    TodaySummaryCard(
+                        score: dayScore,
+                        tally: store.data.dayTally(day, today: store.today),
+                        streak: store.data.currentStreak(for: nil, today: store.today),
+                        remainingShare: max(0, 1 - dayScore),
+                        isToday: isToday
+                    )
+                    .contentShape(.rect)
+                    .gesture(daySwipeGesture)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0))
+                    .listRowBackground(Color.clear)
+                }
+                .listSectionSpacing(8)
+            }
+
             Section {
                 WeekStrip(selected: Binding(get: { day }, set: { selected = $0 == store.today ? nil : $0 }))
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
                     .listRowBackground(Color.clear)
             }
             .listSectionSpacing(8)
+
+            if isToday, !activeTimerHabits.isEmpty {
+                Section {
+                    ForEach(activeTimerHabits) { item in
+                        if let start = store.data.timerStart(item.id) {
+                            ActiveTimerBanner(habit: item, start: start) {
+                                store.change { $0.stopTimer(item.id) }
+                            }
+                            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                            .listRowBackground(Color.clear)
+                        }
+                    }
+                }
+                .listSectionSpacing(10)
+            }
 
             if let away = store.data.settings.pauses.active(on: day) {
                 Section {
@@ -96,8 +165,15 @@ struct TodayView: View {
             ForEach(sections, id: \.id) { section in
                 Section {
                     ForEach(section.habits) { habit in
-                        HabitRow(habit: habit, day: day, isChild: habit.parentID != nil,
-                                 edit: { editing = .existing(store.data.habit(habit.parentID ?? habit.id) ?? habit) })
+                        let isGroup = habit.isGroup
+                        HabitRow(
+                            habit: habit,
+                            day: day,
+                            isChild: habit.parentID != nil,
+                            isExpanded: isGroup ? isExpanded(habit.id) : false,
+                            toggleExpand: isGroup ? { toggleGroup(habit.id) } : nil,
+                            edit: { editing = .existing(store.data.habit(habit.parentID ?? habit.id) ?? habit) }
+                        )
                     }
                 } footer: {
                     if let footer = section.footer { Text(footer) }
@@ -115,7 +191,46 @@ struct TodayView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .contentMargins(.top, 8, for: .scrollContent)
+        .safeAreaInset(edge: .bottom) {
+            DayScrubberBar(
+                day: day,
+                isToday: isToday,
+                onStep: { delta in
+                    let next = day.advanced(by: delta)
+                    guard next <= store.today else { return }
+                    withAnimation(.keves) {
+                        selected = (next == store.today) ? nil : next
+                    }
+                }
+            )
+            .padding(.horizontal, 20)
+            .padding(.bottom, 6)
+        }
+        .gesture(daySwipeGesture)
         .animation(.keves, value: day)
+        .animation(.keves, value: store.data.log[day.key])
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: day)
+    }
+
+    private var activeTimerHabits: [Habit] {
+        store.data.active.filter { store.data.timerStart($0.id) != nil }
+    }
+
+    /// Natural horizontal paging: swiping right-to-left (dx < 0) advances to the next day;
+    /// swiping left-to-right (dx > 0) goes back to the previous day.
+    private var daySwipeGesture: some Gesture {
+        DragGesture(minimumDistance: 28, coordinateSpace: .local)
+            .onEnded { value in
+                let dx = value.translation.width
+                let dy = value.translation.height
+                guard abs(dx) > abs(dy) * 1.35, abs(dx) > 48 else { return }
+                let next = day.advanced(by: dx < 0 ? 1 : -1)
+                guard next <= store.today else { return }
+                withAnimation(.keves) {
+                    selected = (next == store.today) ? nil : next
+                }
+            }
     }
 
     private struct ListSection {
@@ -124,21 +239,30 @@ struct TodayView: View {
         var footer: String?
     }
 
-    /// Each group gets its own section with its habits under it. Single habits in a row
-    /// share a section.
+    /// Each group gets its own section (collapsed or expanded with its sorted children).
+    /// Standalone habits in the same tier share a section.
     private var sections: [ListSection] {
         var result: [ListSection] = []
         var loose: [Habit] = []
+        var looseTier: Int?
         func flush() {
             if !loose.isEmpty { result.append(ListSection(id: loose[0].id.uuidString, habits: loose)) }
             loose = []
+            looseTier = nil
         }
-        for habit in store.data.todayOrder(on: day) where store.data.isScheduled(habit, on: day) {
+        for habit in store.data.todayDisplayOrder(on: day, today: store.today) {
             if habit.isGroup {
                 flush()
-                let kids = store.data.children(of: habit.id).filter { store.data.isScheduled($0, on: day) }
-                result.append(ListSection(id: habit.id.uuidString, habits: [habit] + kids))
+                if isExpanded(habit.id) {
+                    let kids = store.data.todayChildren(of: habit.id, on: day, today: store.today)
+                    result.append(ListSection(id: habit.id.uuidString, habits: [habit] + kids))
+                } else {
+                    result.append(ListSection(id: habit.id.uuidString, habits: [habit]))
+                }
             } else {
+                let tier = store.data.todayTier(habit, on: day, today: store.today)
+                if let current = looseTier, current != tier { flush() }
+                looseTier = tier
                 loose.append(habit)
             }
         }
@@ -192,6 +316,7 @@ struct TodayView: View {
                 Divider()
                 Button("Suggestions", systemImage: "sparkles.rectangle.stack") { showsTemplates = true }
                 Divider()
+                Button("Reorder", systemImage: "arrow.up.arrow.down") { showsReorder = true }
                 Button("Pause Habits", systemImage: "pause.circle") { showsPause = true }
             }
         }
@@ -222,6 +347,8 @@ struct HabitRow: View {
     let habit: Habit
     let day: Day
     let isChild: Bool
+    var isExpanded: Bool = false
+    var toggleExpand: (() -> Void)? = nil
     let edit: () -> Void
 
     @ScaledMetric(relativeTo: .body) private var iconSize = 30
@@ -234,53 +361,89 @@ struct HabitRow: View {
     private var progress: Double { data.progress(habit, on: day, today: store.today) ?? 0 }
 
     var body: some View {
-        Button {
-            if habit.kind == .amount && !habit.isGroup {
-                enteringAmount = true
-            } else {
-                store.tap(habit, on: day)
-            }
-        } label: {
-            HStack(spacing: 12) {
-                HabitIcon(symbol: habit.symbol, color: habit.tint, size: isChild ? iconSize * 0.86 : iconSize)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(habit.name)
-                        .font(habit.isGroup ? .headline : .body)
-                        .foregroundStyle(.primary)
-                    if let start = timerStart {
-                        HStack(spacing: 4) {
-                            Image(systemName: "timer")
-                            Text(start, style: .timer).monospacedDigit()
+        HStack(spacing: 12) {
+            Button {
+                if habit.isGroup, let toggleExpand {
+                    toggleExpand()
+                } else if habit.kind == .amount && !habit.isGroup {
+                    enteringAmount = true
+                } else {
+                    store.tap(habit, on: day)
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    HabitIcon(symbol: habit.symbol, color: habit.tint, size: isChild ? iconSize * 0.86 : iconSize)
+                    VStack(alignment: .leading, spacing: 1) {
+                        HStack(spacing: 6) {
+                            Text(habit.name)
+                                .font(habit.isGroup ? .headline : .body)
+                                .foregroundStyle(.primary)
+                            if habit.weight > 1 && habit.parentID == nil {
+                                Text("\(habit.weight)×")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(habit.tint)
+                                    .padding(.horizontal, 5)
+                                    .padding(.vertical, 1)
+                                    .background(habit.tint.opacity(0.14), in: .capsule)
+                            }
+                            if habit.isGroup {
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                                    .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                            }
                         }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(habit.tint)
-                    } else if let detail = data.detail(habit, on: day, today: store.today) {
-                        Text(detail)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .contentTransition(.numericText())
+                        if let start = timerStart {
+                            HStack(spacing: 4) {
+                                Image(systemName: "timer")
+                                Text(start, style: .timer).monospacedDigit()
+                            }
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(habit.tint)
+                        } else if let detail = data.detail(habit, on: day, today: store.today) {
+                            Text(detail)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .contentTransition(.numericText())
+                        }
+                        if let quiet = quietUntil {
+                            Label("Muted until \(quiet.formatted(date: .omitted, time: .shortened))", systemImage: "bell.slash")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
-                    if let quiet = quietUntil {
-                        Label("Muted until \(quiet.formatted(date: .omitted, time: .shortened))", systemImage: "bell.slash")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    Spacer(minLength: 8)
                 }
-                Spacer(minLength: 8)
-                if habit.isTimed && day == store.today {
-                    timerButton
-                }
-                CheckMark(progress: progress, color: habit.tint, label: data.checkLabel(habit, on: day), size: checkSize)
+                .contentShape(.rect)
             }
-            .padding(.leading, isChild ? 10 : 0)
-            .contentShape(.rect)
+            .buttonStyle(.plain)
+
+            if habit.isTimed && day == store.today {
+                timerButton
+            }
+
+            Button {
+                if habit.kind == .amount && !habit.isGroup {
+                    enteringAmount = true
+                } else {
+                    store.tap(habit, on: day)
+                }
+            } label: {
+                CheckMark(progress: progress, color: habit.tint, label: data.checkLabel(habit, on: day), size: checkSize)
+                    .contentShape(.circle)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(habit.isGroup ? "Toggle \(habit.name)" : "Mark \(habit.name)")
         }
-        .buttonStyle(.plain)
+        .padding(.leading, isChild ? 10 : 0)
         .sensoryFeedback(trigger: progress) { old, new in
             new >= 1 && old < 1 ? .success : .selection
         }
         .contextMenu { menu }
-        .swipeActions(edge: .trailing) {
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            leadingSwipeActions
+        }
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button("Edit", systemImage: "pencil", action: edit).tint(.gray)
         }
         .sheet(isPresented: $settingTime) {
@@ -295,9 +458,40 @@ struct HabitRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(habit.name)
         .accessibilityValue(accessibilityValue)
-        .accessibilityHint(habit.kind == .count ? "Adds one" : habit.kind == .amount ? "Enter an amount" : "Toggles done")
+        .accessibilityHint(habit.isGroup ? "Tap to expand or collapse" : habit.kind == .count ? "Adds one" : habit.kind == .amount ? "Enter an amount" : "Toggles done")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Edit", edit)
+    }
+
+    @ViewBuilder
+    private var leadingSwipeActions: some View {
+        if !habit.isGroup {
+            switch habit.kind {
+            case .check:
+                let partial = data.isPartial(habit.id, on: day)
+                Button(partial ? "Not Partly Done" : "Partly Done", systemImage: "circle.lefthalf.filled") {
+                    store.change(on: day) { $0.setPartial(habit.id, on: day, !partial) }
+                }
+                .tint(.orange)
+            case .count:
+                let n = Int(data.entry(habit.id, on: day)?.value ?? 0)
+                Button("Add One", systemImage: "plus") {
+                    store.change(on: day) { $0.setCount(habit.id, on: day, to: n + 1) }
+                }
+                .tint(habit.tint)
+            case .time:
+                Button("Set Time", systemImage: "clock") { settingTime = true }
+                    .tint(habit.tint)
+            case .amount:
+                Button("+\(Format.amount(habit.step, unit: ""))", systemImage: "plus") {
+                    let current = data.entry(habit.id, on: day)?.value ?? 0
+                    store.change(on: day) { $0.setAmount(habit.id, on: day, to: current + habit.step) }
+                }
+                .tint(habit.tint)
+            case .avoid:
+                EmptyView()
+            }
+        }
     }
 
     private var timerStart: Date? { day == store.today ? data.timerStart(habit.id) : nil }
@@ -588,16 +782,21 @@ private struct DayButton: View {
         } label: {
             VStack(spacing: 6) {
                 Text(day.noon().formatted(.dateTime.weekday(.narrow)))
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(isSelected ? .primary : .secondary)
+                    .font(.caption2.weight(isSelected ? .bold : .medium))
+                    .foregroundStyle(isSelected ? Color.accentColor : .secondary)
                 ZStack {
                     if !isFuture, let p = store.data.dayProgress(day, today: store.today) {
+                        if p >= 1 - 1e-9 {
+                            Circle()
+                                .fill(Color.accentColor.opacity(0.14))
+                                .padding(2)
+                        }
                         ProgressRing(progress: p, color: .accentColor, lineWidth: 2.5)
                     }
                     Text(day.components.day, format: .number)
-                        .font(.subheadline.weight(day == store.today ? .bold : .medium))
+                        .font(.subheadline.weight(isSelected || day == store.today ? .bold : .medium))
                         .monospacedDigit()
-                        .foregroundStyle(isFuture ? .tertiary : .primary)
+                        .foregroundStyle(isFuture ? AnyShapeStyle(.tertiary) : (isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary)))
                 }
                 .frame(width: size, height: size)
             }
@@ -606,7 +805,7 @@ private struct DayButton: View {
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.primary.opacity(0.07))
+                        .fill(Color.accentColor.opacity(0.20))
                 }
             }
             .contentShape(.rect)
@@ -615,5 +814,205 @@ private struct DayButton: View {
         .disabled(isFuture)
         .accessibilityLabel(day.noon().formatted(date: .complete, time: .omitted))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+// MARK: Summary, Active Timers & Reorder
+
+private struct TodaySummaryCard: View {
+    let score: Double
+    let tally: (done: Int, total: Int)
+    let streak: Int
+    let remainingShare: Double
+    let isToday: Bool
+
+    private var isPerfect: Bool { score >= 1 - 1e-9 }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            KevesIcon(size: 42, animated: true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(Format.percent(score))
+                        .font(.system(.title2, design: .rounded).weight(.bold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                    if isPerfect {
+                        Label("Perfect", systemImage: "checkmark.seal.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.accentColor)
+                    } else if remainingShare > 0.005 {
+                        Text("· \(Format.percent(remainingShare)) left")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                HStack(spacing: 6) {
+                    Text("\(tally.done) of \(tally.total) done")
+                        .foregroundStyle(.secondary)
+                    if isToday && streak > 0 {
+                        Text("·").foregroundStyle(.tertiary)
+                        Label("\(streak)d", systemImage: "flame.fill")
+                            .foregroundStyle(Color.accentColor)
+                    }
+                }
+                .font(.caption.weight(.medium))
+            }
+
+            Spacer(minLength: 8)
+
+            ProgressRing(progress: score, color: .accentColor, lineWidth: 4)
+                .frame(width: 34, height: 34)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
+        .sensoryFeedback(.success, trigger: isPerfect)
+    }
+}
+
+private struct ActiveTimerBanner: View {
+    let habit: Habit
+    let start: Date
+    let stop: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            HabitIcon(symbol: habit.symbol, color: habit.tint, size: 32)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(habit.name)
+                    .font(.subheadline.weight(.semibold))
+                HStack(spacing: 4) {
+                    Image(systemName: "timer")
+                    Text(start, style: .timer).monospacedDigit()
+                }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(habit.tint)
+            }
+            Spacer()
+            Button("Stop", systemImage: "stop.fill", action: stop)
+                .buttonStyle(.glassProminent)
+                .tint(habit.tint)
+                .controlSize(.small)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .glassEffect(.regular.tint(habit.tint.opacity(0.16)), in: .rect(cornerRadius: 18, style: .continuous))
+    }
+}
+
+private struct ReorderHabitsSheet: View {
+    @Environment(HabitStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var items: [Habit] = []
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if store.data.settings.ordersByTime {
+                    Section {
+                        Toggle("Order Today by Time", isOn: Binding(
+                            get: { store.data.settings.ordersByTime },
+                            set: { on in store.change { $0.settings.ordersByTime = on } }
+                        ))
+                    } footer: {
+                        Text("Turn off “Order Today by Time” so Today uses your custom order below.")
+                    }
+                }
+                Section("Order") {
+                    ForEach(items) { habit in
+                        HStack(spacing: 12) {
+                            HabitIcon(symbol: habit.symbol, color: habit.tint, size: 28)
+                            Text(habit.name)
+                            Spacer()
+                            if habit.weight > 1 {
+                                Text("\(habit.weight)×")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .onMove { from, to in
+                        items.move(fromOffsets: from, toOffset: to)
+                        let ids = items.map(\.id)
+                        store.change { $0.reorder(parent: nil, ids: ids) }
+                    }
+                }
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("Reorder")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(role: .close) { dismiss() }
+                }
+            }
+            .onAppear { items = store.data.topLevel }
+        }
+    }
+}
+
+/// Thumb-friendly bottom bar for swiping or tapping between days without hunting for gaps.
+private struct DayScrubberBar: View {
+    let day: Day
+    let isToday: Bool
+    let onStep: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button {
+                onStep(-1)
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 34, height: 34)
+                    .contentShape(.circle)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Previous day")
+
+            Spacer(minLength: 8)
+
+            Text(dayLabel)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+                .contentTransition(.numericText())
+
+            Spacer(minLength: 8)
+
+            Button {
+                onStep(1)
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 34, height: 34)
+                    .contentShape(.circle)
+            }
+            .buttonStyle(.plain)
+            .disabled(isToday)
+            .opacity(isToday ? 0.3 : 1)
+            .accessibilityLabel("Next day")
+        }
+        .frame(maxWidth: 272, minHeight: 44)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 4)
+        .glassEffect(.regular, in: .capsule)
+        .contentShape(.capsule)
+        .gesture(
+            DragGesture(minimumDistance: 20, coordinateSpace: .local)
+                .onEnded { value in
+                    let dx = value.translation.width
+                    guard abs(dx) > 30 else { return }
+                    onStep(dx < 0 ? 1 : -1)
+                }
+        )
+    }
+
+    private var dayLabel: String {
+        if isToday { return String(localized: "Today") }
+        return day.noon().formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 }

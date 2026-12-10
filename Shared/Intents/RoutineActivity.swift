@@ -77,3 +77,35 @@ enum RoutineActivity {
         Activity<RoutineAttributes>.activities.contains { $0.attributes.groupID == groupID && $0.activityState == .active }
     }
 }
+
+/// Ultra-thin Lock Screen / Dynamic Island Live Activity for a running amount timer.
+struct TimerAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var running: Bool = true
+    }
+
+    var habitID: UUID
+    var name: String
+    var symbol: String
+    var color: HabitColor
+    var start: Date
+}
+
+enum TimerActivity {
+    static func sync(_ data: KevesData) async {
+        // End activities whose timer is no longer running.
+        for activity in Activity<TimerAttributes>.activities {
+            if data.timerStart(activity.attributes.habitID) == nil {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+        // Start an activity for any running timer that doesn't have one yet.
+        for (idString, start) in data.timers {
+            guard let id = UUID(uuidString: idString),
+                  let habit = data.habit(id),
+                  !Activity<TimerAttributes>.activities.contains(where: { $0.attributes.habitID == id }) else { continue }
+            let attributes = TimerAttributes(habitID: id, name: habit.name, symbol: habit.symbol, color: habit.color, start: start)
+            _ = try? Activity.request(attributes: attributes, content: .init(state: .init(running: true), staleDate: nil))
+        }
+    }
+}

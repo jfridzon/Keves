@@ -19,7 +19,7 @@ struct HabitEntity: AppEntity, Identifiable {
     init(_ habit: Habit) {
         id = habit.id
         name = habit.name
-        symbol = habit.symbol
+        symbol = CustomSymbol.sfSymbolName(for: habit.symbol)
         isGroup = habit.isGroup
     }
 }
@@ -59,6 +59,7 @@ enum Sync {
         Reminders.clearIfDone(data, day: day)
         await Reminders.syncTimers(data)
         await RoutineActivity.refresh(data)
+        await TimerActivity.sync(data)
     }
 }
 
@@ -89,6 +90,27 @@ struct ToggleHabitIntent: LiveActivityIntent {
             let target = dayKey.flatMap(Day.init(key:)) ?? Day(.now, dayStart: data.settings.dayStart)
             day = target
             data.tap(id, on: target)
+        }
+        if let day { await Sync.afterChange(data, day: day) }
+        return .result()
+    }
+}
+
+struct StopTimerIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource { "Stop Timer" }
+    static var isDiscoverable: Bool { false }
+
+    @Parameter(title: "Habit") var habitID: String
+
+    init() {}
+    init(habitID: UUID) { self.habitID = habitID.uuidString }
+
+    func perform() async throws -> some IntentResult {
+        guard let id = UUID(uuidString: habitID) else { return .result() }
+        var day: Day?
+        let data = StoreFile.update { data in
+            day = Day(.now, dayStart: data.settings.dayStart)
+            _ = data.stopTimer(id)
         }
         if let day { await Sync.afterChange(data, day: day) }
         return .result()

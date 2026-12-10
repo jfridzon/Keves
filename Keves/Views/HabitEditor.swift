@@ -52,7 +52,7 @@ struct HabitEditor: View {
                 basics
                 if !draft.isGroup { kindSection }
                 if draft.isGroup { childrenSection }
-                if parent != nil { weightSection }
+                weightSection
                 if parent == nil { scheduleSection }
                 if draft.isTimed { sessionsSection }
                 if !draft.isTimed { reminderSection }
@@ -258,14 +258,36 @@ struct HabitEditor: View {
 
     private var weightSection: some View {
         Section {
-            Stepper(value: $draft.weight, in: 1...5) {
-                LabeledContent("Weight", value: "\(draft.weight)")
+            Stepper(value: $draft.weight, in: 1...10) {
+                LabeledContent("Weight", value: "\(draft.weight)×")
             }
+            HStack(spacing: 8) {
+                ForEach([1, 2, 3, 4, 5], id: \.self) { preset in
+                    let active = draft.weight == preset
+                    Button("\(preset)×") {
+                        withAnimation(.keves) { draft.weight = preset }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(active ? .white : .primary)
+                    .frame(maxWidth: .infinity, minHeight: 32)
+                    .background(active ? draft.tint : Color.primary.opacity(0.07), in: .capsule)
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.vertical, 2)
         } footer: {
             if let parent {
                 Text("A habit with weight 2 counts twice as much as one with weight 1 in \(parent.name).")
+            } else {
+                Text("Share of the day: \(Format.percent(topLevelPreviewShare)). Higher weights make a habit or group count for more of your daily score.")
             }
         }
+    }
+
+    private var topLevelPreviewShare: Double {
+        let others = store.data.topLevel.filter { $0.id != draft.id }.reduce(0) { $0 + max($1.weight, 1) }
+        let total = others + max(draft.weight, 1)
+        return total > 0 ? Double(max(draft.weight, 1)) / Double(total) : 1
     }
 
     private var scheduleSection: some View {
@@ -461,40 +483,65 @@ struct SymbolPicker: View {
     var color: Color
     @Environment(\.dismiss) private var dismiss
 
-    static let symbols = [
-        "checkmark", "sunrise", "sunset", "sun.max", "moon", "moon.zzz", "alarm", "clock",
-        "book", "book.closed", "book.pages", "books.vertical", "text.book.closed", "bookmark", "pencil.line", "graduationcap",
-        "building.columns", "hands.clap", "heart", "star", "flame", "sparkles", "leaf", "tree",
-        "eye", "eye.slash", "mouth", "ear", "brain.head.profile", "hand.raised", "figure.walk", "figure.run",
-        "dumbbell", "bicycle", "drop", "cup.and.saucer", "fork.knife", "fork.knife.circle", "carrot", "pills",
-        "bed.double", "iphone.slash", "iphone", "laptopcomputer", "tv", "music.note", "headphones", "phone",
-        "envelope", "person.2", "figure.2.and.child.holdinghands", "house", "car", "cart", "dollarsign.circle", "gift",
-        "shower", "sink", "toothbrush", "broom", "washer", "list.bullet", "calendar", "target",
+    static let categories: [(title: LocalizedStringKey, symbols: [String])] = [
+        ("Mind & Study", [
+            "book", "book.closed", "book.pages", "books.vertical", "text.book.closed",
+            "character.book.closed.he", "bookmark", "pencil.line", "graduationcap",
+            "building.columns", "lamp.desk", "brain.head.profile", "lightbulb",
+            "doc.text", "newspaper", "sparkles", "globe", "music.note",
+        ]),
+        ("Body & Health", [
+            "figure.walk", "figure.run", "figure.flexibility", "figure.mind.and.body",
+            "figure.strengthtraining.traditional", "dumbbell", "bicycle", "drop",
+            "cup.and.saucer", "fork.knife", "carrot", "pills", "heart", "lungs",
+            "bed.double", "shower", "sink",
+        ]),
+        ("Routine & Time", [
+            "checkmark", "sunrise", "sunset", "sun.max", "moon", "moon.stars", "moon.zzz",
+            "alarm", "clock", "timer", "calendar", "list.bullet", "checklist", "flame", "star", "target",
+        ]),
+        ("Focus & Life", [
+            "eye", "eye.slash", "mouth", "ear", "hand.raised", "hands.clap", "hands.and.sparkles",
+            "iphone.slash", "iphone", "laptopcomputer", "headphones", "phone", "envelope",
+            "person.2", "house", "car", "cart", "dollarsign.circle", "gift", "leaf", "tree", "broom",
+        ]),
     ]
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 10)], spacing: 10) {
-                ForEach(Self.symbols, id: \.self) { name in
-                    Button {
-                        symbol = name
-                        dismiss()
-                    } label: {
-                        Image(systemName: name)
-                            .font(.title3)
-                            .foregroundStyle(name == symbol ? .white : color)
-                            .frame(width: 52, height: 52)
-                            .background(name == symbol ? color : color.opacity(0.12),
-                                        in: .rect(cornerRadius: 14, style: .continuous))
+            VStack(alignment: .leading, spacing: 20) {
+                ForEach(Array(Self.categories.enumerated()), id: \.offset) { _, category in
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(category.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 10)], spacing: 10) {
+                            ForEach(category.symbols, id: \.self) { name in
+                                Button {
+                                    symbol = name
+                                    dismiss()
+                                } label: {
+                                    SymbolGlyph(symbol: name, size: 22, weight: .medium)
+                                        .foregroundStyle(name == symbol ? .white : color)
+                                        .frame(width: 52, height: 52)
+                                        .background(name == symbol ? color : color.opacity(0.12),
+                                                    in: .rect(cornerRadius: 14, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(symbolLabel(for: name))
+                            }
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(name.replacingOccurrences(of: ".", with: " "))
                 }
             }
             .padding()
         }
         .navigationTitle("Icon")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func symbolLabel(for name: String) -> Text {
+        Text(name.replacingOccurrences(of: ".", with: " "))
     }
 }
 

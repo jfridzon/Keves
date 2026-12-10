@@ -3,6 +3,8 @@ import SwiftUI
 struct ProgressScreen: View {
     @Environment(HabitStore.self) private var store
     @State private var path: [HabitLink] = []
+    @State private var showsSettings = false
+    var onOpenDay: (Day) -> Void = { _ in }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -26,20 +28,35 @@ struct ProgressScreen: View {
                     }
                 }
                 .padding(.horizontal, 16)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Progress")
+            .navigationSubtitle(subtitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Settings", systemImage: "gearshape") { showsSettings = true }
+                }
+            }
+            .sheet(isPresented: $showsSettings) { SettingsView() }
             .navigationDestination(for: HabitLink.self) { link in
                 switch link {
-                case .all: HabitDetailView(habitID: nil)
-                case .habit(let id): HabitDetailView(habitID: id)
+                case .all: HabitDetailView(habitID: nil, onOpenDay: onOpenDay)
+                case .habit(let id): HabitDetailView(habitID: id, onOpenDay: onOpenDay)
                 }
             }
             .task {
                 if LaunchScreen.name == "detail", let group = store.data.groups.first { path = [.habit(group.id)] }
             }
         }
+    }
+
+    private var subtitle: String {
+        let today = store.today
+        let avg = store.data.average(nil, days: today.advanced(by: -29)...today, today: today)
+        return String(localized: "Last 30 days · \(Format.percent(avg))")
     }
 }
 
@@ -67,11 +84,14 @@ struct FittedWeeksGrid: View {
     let today: Day
     var cell: CGFloat = 13
     var spacing: CGFloat = 3
+    var selectedDay: Day? = nil
+    var onSelectDay: ((Day) -> Void)? = nil
 
     var body: some View {
         GeometryReader { proxy in
             let weeks = max(Int((proxy.size.width + spacing) / (cell + spacing)), 4)
-            WeeksGrid(data: data, habit: habit, today: today, weeks: weeks, spacing: spacing)
+            WeeksGrid(data: data, habit: habit, today: today, weeks: weeks, spacing: spacing,
+                      selectedDay: selectedDay, onSelectDay: onSelectDay)
                 .frame(width: proxy.size.width, alignment: .trailing)
         }
         .frame(height: 7 * cell + 6 * spacing)
@@ -86,7 +106,8 @@ private struct OverviewCard: View {
         let today = store.today
         Card {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(spacing: 12) {
+                    KevesIcon(size: 36, animated: true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("All habits")
                             .font(.headline)
@@ -112,6 +133,7 @@ private struct HabitSummaryCard: View {
 
     var body: some View {
         let today = store.today
+        let streak = store.data.currentStreak(for: habit, today: today)
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
@@ -119,10 +141,25 @@ private struct HabitSummaryCard: View {
                     Text(habit.name)
                         .font(.headline)
                     Spacer()
-                    Text(Format.percent(store.data.average(habit, days: today.advanced(by: -29)...today, today: today)))
-                        .font(.headline)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if streak >= 2 {
+                            Label("\(streak)d", systemImage: "flame.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(habit.tint)
+                        }
+                        if habit.weight > 1 {
+                            Text("\(habit.weight)×")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(habit.tint)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(habit.tint.opacity(0.14), in: .capsule)
+                        }
+                        Text(Format.percent(store.data.average(habit, days: today.advanced(by: -29)...today, today: today)))
+                            .font(.headline)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 StripGrid(data: store.data, habit: habit, today: today, days: 21, spacing: 3)
             }
@@ -134,13 +171,17 @@ private struct HabitSummaryCard: View {
 struct HabitDetailView: View {
     @Environment(HabitStore.self) private var store
     let habitID: UUID?
+    var onOpenDay: (Day) -> Void = { _ in }
     @State private var editing: EditTarget?
+    @State private var selectedDay: Day?
 
     private var habit: Habit? { habitID.flatMap { store.data.habit($0) } }
 
     var body: some View {
         let today = store.today
         let data = store.data
+        let streak = data.currentStreak(for: habit, today: today)
+        let best = data.bestStreak(for: habit, today: today)
         ScrollView {
             VStack(spacing: 12) {
                 Card {
@@ -150,7 +191,28 @@ struct HabitDetailView: View {
                             stat("30 days", data.average(habit, days: today.advanced(by: -29)...today, today: today))
                             stat("Year", data.average(habit, days: today.advanced(by: -364)...today, today: today))
                         }
-                        FittedWeeksGrid(data: data, habit: habit, today: today, cell: 13)
+                        HStack(spacing: 10) {
+                            Label("\(streak)d streak", systemImage: "flame.fill")
+                                .foregroundStyle(streak > 0 ? (habit?.tint ?? .accentColor) : .secondary)
+                            Text("·").foregroundStyle(.tertiary)
+                            Text("Best \(best)d")
+                                .foregroundStyle(.secondary)
+                            if let habit {
+                                Text("·").foregroundStyle(.tertiary)
+                                Text("Day share \(Format.percent(data.share(of: habit)))")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .font(.caption.weight(.medium))
+                        FittedWeeksGrid(data: data, habit: habit, today: today, cell: 13,
+                                        selectedDay: selectedDay) { day in
+                            withAnimation(.keves) {
+                                selectedDay = (selectedDay == day) ? nil : day
+                            }
+                        }
+                        if let inspected = selectedDay {
+                            dayInspector(for: inspected, data: data, today: today)
+                        }
                         legend
                     }
                 }
@@ -162,7 +224,7 @@ struct HabitDetailView: View {
                             ForEach(data.children(of: habit.id)) { child in
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack {
-                                        Image(systemName: child.symbol)
+                                        SymbolGlyph(symbol: child.symbol, size: 14, weight: .medium)
                                             .foregroundStyle(habit.tint)
                                             .frame(width: 20)
                                         Text(child.name)
@@ -188,6 +250,7 @@ struct HabitDetailView: View {
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle(habit?.name ?? String(localized: "All habits"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let habit {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -196,6 +259,39 @@ struct HabitDetailView: View {
             }
         }
         .sheet(item: $editing) { HabitEditor(target: $0) }
+    }
+
+    private func dayInspector(for day: Day, data: KevesData, today: Day) -> some View {
+        let cell = data.cell(habit, on: day, today: today)
+        let statusText: String = switch cell {
+        case .progress(let p): Format.percent(p)
+        case .off: String(localized: "Off / Paused")
+        case .empty: "–"
+        }
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(day.noon().formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                    .font(.subheadline.weight(.semibold))
+                if data.settings.jewishCalendar && data.settings.showsHebrewDate {
+                    Text(JewishCalendar.hebrewDate(day))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            Text(statusText)
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(habit?.tint ?? .accentColor)
+            Button("Open") {
+                onOpenDay(day)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.small)
+        }
+        .padding(10)
+        .background(Color.primary.opacity(0.05), in: .rect(cornerRadius: 12, style: .continuous))
+        .transition(.opacity)
     }
 
     private func stat(_ title: LocalizedStringKey, _ value: Double?) -> some View {

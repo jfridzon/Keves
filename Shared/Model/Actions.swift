@@ -195,7 +195,7 @@ extension KevesData {
 
     mutating func upsert(_ habit: Habit) {
         var habit = habit
-        habit.weight = min(max(habit.weight, 1), 5)
+        habit.weight = min(max(habit.weight, 1), 10)
         habit.target = max(habit.target, 1)
         habit.goal = max(habit.goal, 0)
         habit.step = max(habit.step, 0.25)

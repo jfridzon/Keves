@@ -88,7 +88,26 @@ if (( FORCE == 0 )) && [[ "$INSTALLED" == "$HEAD" ]] && (( EXPIRES - NOW > RENEW
 fi
 log "Installing $HEAD on $DEVICE_ID (signature expires $(date -r $EXPIRES '+%b %d' 2>/dev/null || echo never))"
 
-# A fresh profile restarts the 7 days. Xcode makes a new one when the old is gone.
+# A fresh profile restarts the 7 days. Check Xcode still has an active Apple ID
+# session before deleting cached profiles or building with -allowProvisioningUpdates.
+HAS_ACCOUNT=$(defaults export com.apple.dt.Xcode - 2>/dev/null | python3 -c '
+import plistlib, sys
+try:
+    data = plistlib.loads(sys.stdin.buffer.read())
+    lists = data.get("DVTDeveloperAccountManagerAppleIDLists", {})
+    print("1" if any(isinstance(v, list) and len(v) > 0 for v in lists.values()) else "0")
+except Exception:
+    print("0")
+')
+if [[ "$HAS_ACCOUNT" != "1" ]]; then
+  log "Xcode has no active Apple ID session. Open Xcode > Settings > Accounts and sign in."
+  if (( EXPIRES > 0 && EXPIRES - NOW < 2 * 86400 )) && [[ "$(cat "$STATE/warned" 2>/dev/null)" != "$(date +%F)" ]]; then
+    notify "Keves needs Xcode sign-in to renew. Open Xcode > Settings > Accounts."
+    date +%F > "$STATE/warned"
+  fi
+  exit 1
+fi
+
 if (( EXPIRES - NOW < RENEW_BELOW )); then
   BUNDLE=$( (cat Config/Base.xcconfig Config/Local.xcconfig 2>/dev/null || true) | sed -nE 's/^KEVES_ID_PREFIX *= *(.*)$/\1/p' | tail -1).keves
   for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do

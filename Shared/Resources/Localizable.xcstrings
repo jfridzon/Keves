@@ -1,12 +1,42 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "  %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  %@"
+          }
+        }
+      }
+    },
     "%@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%@"
+          }
+        }
+      }
+    },
+    "%@ Timing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horario de %@"
+          }
+        }
+      }
+    },
+    "%@ Weekly": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ semanal"
           }
         }
       }
@@ -43,6 +73,32 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, tarde"
+          }
+        }
+      }
+    },
+    "%@: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
           }
         }
       }
@@ -89,6 +145,22 @@
         }
       }
     },
+    "%lld of %lld done": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld of %2$lld done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld listos"
+          }
+        }
+      }
+    },
     "%lld of %lld this week": {
       "localizations": {
         "en": {
@@ -115,6 +187,78 @@
         }
       }
     },
+    "%lld%%": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        }
+      }
+    },
+    "%lld/%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld/%2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld"
+          }
+        }
+      }
+    },
+    "%lldd": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d"
+          }
+        }
+      }
+    },
+    "%lldd streak": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Racha de %lld d"
+          }
+        }
+      }
+    },
+    "%lld×": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld×"
+          }
+        }
+      }
+    },
+    "%lld× · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld× · %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld× · %@"
+          }
+        }
+      }
+    },
     "+%@": {
       "localizations": {
         "es": {
@@ -135,12 +279,82 @@
         }
       }
     },
+    "100% days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días 100%"
+          }
+        }
+      }
+    },
+    "1Y": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1A"
+          }
+        }
+      }
+    },
     "30 days": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "30 días"
+          }
+        }
+      }
+    },
+    "30D": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30D"
+          }
+        }
+      }
+    },
+    "7-Day Avg": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prom. 7 días"
+          }
+        }
+      }
+    },
+    "7D": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7D"
+          }
+        }
+      }
+    },
+    "7d %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7d %@"
+          }
+        }
+      }
+    },
+    "90D": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90D"
           }
         }
       }
@@ -215,6 +429,16 @@
         }
       }
     },
+    "After Meal": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de comer"
+          }
+        }
+      }
+    },
     "All done": {
       "localizations": {
         "es": {
@@ -251,6 +475,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Permitir notificaciones"
+          }
+        }
+      }
+    },
+    "Amber": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ámbar"
           }
         }
       }
@@ -295,6 +529,26 @@
         }
       }
     },
+    "Average": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promedio"
+          }
+        }
+      }
+    },
+    "Average score across each weekday": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntaje promedio por día de la semana"
+          }
+        }
+      }
+    },
     "Avoid": {
       "localizations": {
         "es": {
@@ -305,12 +559,72 @@
         }
       }
     },
+    "Bedtime": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de dormir"
+          }
+        }
+      }
+    },
+    "Best": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor"
+          }
+        }
+      }
+    },
+    "Best %lldd": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor %lld d"
+          }
+        }
+      }
+    },
+    "Best: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor: %@"
+          }
+        }
+      }
+    },
+    "Blessing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bendición"
+          }
+        }
+      }
+    },
     "Blue": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Azul"
+          }
+        }
+      }
+    },
+    "Body & Health": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuerpo y salud"
           }
         }
       }
@@ -331,6 +645,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Antes de las %@"
+          }
+        }
+      }
+    },
+    "By Day of Week": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por día de la semana"
           }
         }
       }
@@ -361,6 +685,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Algunos días"
+          }
+        }
+      }
+    },
+    "Charity": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tzedaká"
+          }
+        }
+      }
+    },
+    "Charts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gráficos"
           }
         }
       }
@@ -405,6 +749,46 @@
         }
       }
     },
+    "Collapse Groups by Default": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colapsar grupos por defecto"
+          }
+        }
+      }
+    },
+    "Completion Trend": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendencia de cumplimiento"
+          }
+        }
+      }
+    },
+    "Completion rate and share of score": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porcentaje cumplido y peso en el puntaje"
+          }
+        }
+      }
+    },
+    "Coral": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coral"
+          }
+        }
+      }
+    },
     "Count": {
       "localizations": {
         "es": {
@@ -435,12 +819,62 @@
         }
       }
     },
+    "Crimson": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carmesí"
+          }
+        }
+      }
+    },
+    "Custom Icons": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Íconos personalizados"
+          }
+        }
+      }
+    },
     "Cyan": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Cian"
+          }
+        }
+      }
+    },
+    "Daily": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diario"
+          }
+        }
+      }
+    },
+    "Daily Page": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Página diaria"
+          }
+        }
+      }
+    },
+    "Daily score & 7-day rolling average": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntaje diario y promedio móvil de 7 días"
           }
         }
       }
@@ -465,12 +899,42 @@
         }
       }
     },
+    "Day share %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso en el día %@"
+          }
+        }
+      }
+    },
     "Days": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Días"
+          }
+        }
+      }
+    },
+    "Deadline": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora límite"
+          }
+        }
+      }
+    },
+    "Deep Work": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enfoque"
           }
         }
       }
@@ -511,6 +975,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminar hábito"
+          }
+        }
+      }
+    },
+    "Desk Study": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estudio"
           }
         }
       }
@@ -605,6 +1079,16 @@
         }
       }
     },
+    "Emerald": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esmeralda"
+          }
+        }
+      }
+    },
     "Ends": {
       "localizations": {
         "es": {
@@ -675,12 +1159,42 @@
         }
       }
     },
+    "Extended today": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extendida hoy"
+          }
+        }
+      }
+    },
     "Floss": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Hilo dental"
+          }
+        }
+      }
+    },
+    "Focus": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta"
+          }
+        }
+      }
+    },
+    "Focus & Life": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enfoque y vida"
           }
         }
       }
@@ -725,6 +1239,16 @@
         }
       }
     },
+    "Goal: by %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta: antes de las %@"
+          }
+        }
+      }
+    },
     "Graphite": {
       "localizations": {
         "es": {
@@ -765,6 +1289,16 @@
         }
       }
     },
+    "Guarded Gaze": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirada cuidada"
+          }
+        }
+      }
+    },
     "Habit": {
       "localizations": {
         "es": {
@@ -785,12 +1319,32 @@
         }
       }
     },
+    "Habits & Weight": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hábitos y peso"
+          }
+        }
+      }
+    },
     "Hours": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Horas"
+          }
+        }
+      }
+    },
+    "Hydration": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidratación"
           }
         }
       }
@@ -835,6 +1389,16 @@
         }
       }
     },
+    "Inside Group": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro del grupo"
+          }
+        }
+      }
+    },
     "Its history is deleted too.": {
       "localizations": {
         "es": {
@@ -851,6 +1415,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diario"
+          }
+        }
+      }
+    },
+    "Keep it alive": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantenla viva"
           }
         }
       }
@@ -905,12 +1479,42 @@
         }
       }
     },
+    "Last 30 days · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 30 días · %@"
+          }
+        }
+      }
+    },
+    "Last 8 weeks: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimas 8 semanas: %@"
+          }
+        }
+      }
+    },
     "Last day": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Último día"
+          }
+        }
+      }
+    },
+    "Lavender": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavanda"
           }
         }
       }
@@ -965,6 +1569,16 @@
         }
       }
     },
+    "Mark %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar %@"
+          }
+        }
+      }
+    },
     "Mark Habit Done": {
       "localizations": {
         "es": {
@@ -1015,6 +1629,16 @@
         }
       }
     },
+    "Meal Grace": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de comer"
+          }
+        }
+      }
+    },
     "Measure in": {
       "localizations": {
         "es": {
@@ -1031,6 +1655,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meditar"
+          }
+        }
+      }
+    },
+    "Mind & Study": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mente y estudio"
+          }
+        }
+      }
+    },
+    "Mindful Speech": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habla cuidada"
+          }
+        }
+      }
+    },
+    "Mindfulness": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calma"
           }
         }
       }
@@ -1105,6 +1759,16 @@
         }
       }
     },
+    "Navy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azul marino"
+          }
+        }
+      }
+    },
     "New Group": {
       "localizations": {
         "es": {
@@ -1145,12 +1809,32 @@
         }
       }
     },
+    "Next day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día siguiente"
+          }
+        }
+      }
+    },
     "No habits yet": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Todavía no hay hábitos"
+          }
+        }
+      }
+    },
+    "No logged times in this period yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay horas registradas en este período."
           }
         }
       }
@@ -1215,6 +1899,16 @@
         }
       }
     },
+    "Nothing to chart yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada que graficar todavía"
+          }
+        }
+      }
+    },
     "Nothing to show yet": {
       "localizations": {
         "es": {
@@ -1231,6 +1925,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notificaciones"
+          }
+        }
+      }
+    },
+    "Off / Paused": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libre / En pausa"
           }
         }
       }
@@ -1255,12 +1959,32 @@
         }
       }
     },
+    "Open": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir"
+          }
+        }
+      }
+    },
     "Orange": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Naranja"
+          }
+        }
+      }
+    },
+    "Order": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orden"
           }
         }
       }
@@ -1365,6 +2089,26 @@
         }
       }
     },
+    "Perfect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfecto"
+          }
+        }
+      }
+    },
+    "Phone Free": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin teléfono"
+          }
+        }
+      }
+    },
     "Phone away by 11": {
       "localizations": {
         "es": {
@@ -1415,6 +2159,26 @@
         }
       }
     },
+    "Prayer Book": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libro de rezo"
+          }
+        }
+      }
+    },
+    "Previous day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día anterior"
+          }
+        }
+      }
+    },
     "Progress": {
       "localizations": {
         "es": {
@@ -1435,12 +2199,32 @@
         }
       }
     },
+    "Range": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Período"
+          }
+        }
+      }
+    },
     "Read 20 minutes": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Leer 20 minutos"
+          }
+        }
+      }
+    },
+    "Reading": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura"
           }
         }
       }
@@ -1481,6 +2265,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restar uno"
+          }
+        }
+      }
+    },
+    "Reorder": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reordenar"
           }
         }
       }
@@ -1535,6 +2329,26 @@
         }
       }
     },
+    "Retainer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retenedor"
+          }
+        }
+      }
+    },
+    "Routine & Time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutina y tiempo"
+          }
+        }
+      }
+    },
     "Routines": {
       "localizations": {
         "es": {
@@ -1545,12 +2359,32 @@
         }
       }
     },
+    "Sage": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvia"
+          }
+        }
+      }
+    },
     "Schedule": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Frecuencia"
+          }
+        }
+      }
+    },
+    "Score": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntaje"
           }
         }
       }
@@ -1571,6 +2405,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quitar todos"
+          }
+        }
+      }
+    },
+    "Selected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionado"
+          }
+        }
+      }
+    },
+    "Series": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie"
           }
         }
       }
@@ -1625,6 +2479,16 @@
         }
       }
     },
+    "Share of the day: %@. Higher weights make a habit or group count for more of your daily score.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aporte al día: %@. Un peso mayor hace que un hábito o grupo valga más en tu puntaje diario."
+          }
+        }
+      }
+    },
     "Show Hebrew date": {
       "localizations": {
         "es": {
@@ -1645,12 +2509,32 @@
         }
       }
     },
+    "Showing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrando"
+          }
+        }
+      }
+    },
     "Shows a group's habits on the Lock Screen so you can mark each one as you go.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Muestra los hábitos de un grupo en la pantalla bloqueada para marcarlos uno por uno."
+          }
+        }
+      }
+    },
+    "Slate": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pizarra"
           }
         }
       }
@@ -1705,6 +2589,16 @@
         }
       }
     },
+    "Start a streak": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza una racha"
+          }
+        }
+      }
+    },
     "Start and stop the timer in Today and the time is added for you. You can still type an amount.": {
       "localizations": {
         "es": {
@@ -1735,12 +2629,42 @@
         }
       }
     },
+    "Stop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar"
+          }
+        }
+      }
+    },
     "Stop Timer": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Parar temporizador"
+          }
+        }
+      }
+    },
+    "Streak": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Racha"
+          }
+        }
+      }
+    },
+    "Strength": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza"
           }
         }
       }
@@ -1765,12 +2689,32 @@
         }
       }
     },
+    "Study Light": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luz de estudio"
+          }
+        }
+      }
+    },
     "Suggestions": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Sugerencias"
+          }
+        }
+      }
+    },
+    "Sunrise": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amanecer"
           }
         }
       }
@@ -1791,6 +2735,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toca una vez cuando esté hecho."
+          }
+        }
+      }
+    },
+    "Tap to expand or collapse": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca para expandir o colapsar"
           }
         }
       }
@@ -1925,6 +2879,16 @@
         }
       }
     },
+    "Toggle %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar %@"
+          }
+        }
+      }
+    },
     "Toggles done": {
       "localizations": {
         "es": {
@@ -1935,12 +2899,42 @@
         }
       }
     },
+    "Total": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
+    "Track habits for a few days to see trends and breakdowns.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra hábitos por unos días para ver tendencias y detalles."
+          }
+        }
+      }
+    },
     "Turn On in Settings": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Activar en Ajustes"
+          }
+        }
+      }
+    },
+    "Turn off “Order Today by Time” so Today uses your custom order below.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva «Ordenar Hoy por hora» para que Hoy use el orden de abajo."
           }
         }
       }
@@ -2085,6 +3079,26 @@
         }
       }
     },
+    "Week": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana"
+          }
+        }
+      }
+    },
+    "Weekday": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día"
+          }
+        }
+      }
+    },
     "Weekdays": {
       "localizations": {
         "es": {
@@ -2141,6 +3155,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un toque en el widget suma"
+          }
+        }
+      }
+    },
+    "Writing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escritura"
           }
         }
       }
@@ -2241,6 +3265,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "horas"
+          }
+        }
+      }
+    },
+    "·": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        }
+      }
+    },
+    "· %@ left": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· falta %@"
           }
         }
       }

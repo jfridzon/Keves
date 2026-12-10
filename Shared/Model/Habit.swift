@@ -17,6 +17,7 @@ enum HabitKind: String, Codable, CaseIterable, Identifiable, Sendable {
 
 enum HabitColor: String, Codable, CaseIterable, Identifiable, Sendable {
     case blue, indigo, purple, pink, red, orange, yellow, green, mint, teal, cyan, brown, gray
+    case coral, amber, emerald, sage, navy, lavender, crimson, slate
     var id: String { rawValue }
 }
 
@@ -114,7 +115,7 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
     /// A group holds other habits and has no value of its own.
     var isGroup = false
     var parentID: UUID?
-    /// Share of the group, 1 to 5. A habit with weight 2 counts twice as much as one with weight 1.
+    /// Importance weight, 1 to 10. A habit or group with weight 2 counts twice as much as one with weight 1.
     var weight: Int = 1
     /// Ignored for habits inside a group: they follow the group.
     var schedule = Schedule()
@@ -208,6 +209,8 @@ struct Settings: Codable, Hashable, Sendable {
     var pauses: [Pause] = []
     /// Today lists habits by the time they happen.
     var ordersByTime = true
+    /// Groups in Today start collapsed unless expanded by the user.
+    var groupsCollapsedByDefault = true
 
     init() {}
 
@@ -219,6 +222,7 @@ struct Settings: Codable, Hashable, Sendable {
         showsHebrewDate = try c.decodeIfPresent(Bool.self, forKey: .showsHebrewDate) ?? true
         diaspora = try c.decodeIfPresent(Bool.self, forKey: .diaspora) ?? true
         ordersByTime = try c.decodeIfPresent(Bool.self, forKey: .ordersByTime) ?? true
+        groupsCollapsedByDefault = try c.decodeIfPresent(Bool.self, forKey: .groupsCollapsedByDefault) ?? true
     }
 }
 

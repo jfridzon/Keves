@@ -39,6 +39,7 @@ struct SettingsView: View {
                     }
                     Button("Pause Habits", systemImage: "pause.circle") { pausing = true }
                     Toggle("Order Today by Time", isOn: setting(\.ordersByTime))
+                    Toggle("Collapse Groups by Default", isOn: setting(\.groupsCollapsedByDefault))
                 } header: {
                     Text("Today")
                 } footer: {

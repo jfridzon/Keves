@@ -82,7 +82,10 @@ final class HabitStore {
         now = .now
         reloadFromDisk()
         scheduleReminders()
-        Task { await RoutineActivity.refresh(data) }
+        Task {
+            await RoutineActivity.refresh(data)
+            await TimerActivity.sync(data)
+        }
     }
 
     private func reloadFromDisk() {

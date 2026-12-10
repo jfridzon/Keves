@@ -23,7 +23,7 @@ Never type the user's Apple ID password or verification codes. Never commit `Con
 - Every change to data goes through an action in `Shared/Model/Actions.swift` and `StoreFile.update`. Never write the file another way.
 - New fields need a default in the type's `init(from:)`, so older files still open.
 - User-facing text is in English in code. Run `scripts/sync-strings.sh` and add the Spanish to `tools/translations-es.json`; the script lists anything missing.
-- Motion uses `Animation.keves` (smooth, no bounce). No springy or looping effects.
+- Motion uses `Animation.keves` (smooth, no bounce). Continuous motion is limited to the seamless periodic wave on `KevesIcon` (respecting `accessibilityReduceMotion`).
 - The logo lives in `Shared/UI/KevesMark.swift`. After changing it, run `scripts/make-icon.sh` to redraw the app icon.
 - Copy is short and plain.
 - Check light and dark mode and large Dynamic Type sizes. `scripts/screenshots.sh` renders the main screens with sample data.

@@ -325,3 +325,104 @@ struct ReminderTests {
         #expect(parsed?.1 == day)
     }
 }
+
+struct WeightedAndAnalyticsTests {
+    let today = Day(year: 2026, month: 12, day: 7)
+
+    @Test func legacyDataDecodesWithNewDefaults() throws {
+        let json = """
+        {
+          "version": 1,
+          "habits": [
+            {
+              "id": "65A35411-B98F-49FA-B307-EFE7BDE89E1B",
+              "name": "Morning",
+              "symbol": "sunrise",
+              "color": "orange",
+              "kind": "check",
+              "isGroup": true,
+              "weight": 1,
+              "created": "2026-12-07"
+            }
+          ],
+          "log": {},
+          "settings": {
+            "dayStart": 180,
+            "jewishCalendar": true
+          }
+        }
+        """
+        let data = try #require(StoreFile.decode(Data(json.utf8)))
+        #expect(data.settings.groupsCollapsedByDefault == true)
+        #expect(data.settings.ordersByTime == true)
+        #expect(data.habits.first?.weight == 1)
+    }
+
+    @Test func topLevelWeightsAffectDayProgress() {
+        var data = KevesData()
+        let big = Habit(name: "Morning", weight: 9, created: today)
+        let small = Habit(name: "Water", weight: 1, created: today)
+        data.upsert(big)
+        data.upsert(small)
+        data.setDone(big.id, on: today, done: true)
+        #expect(abs((data.dayProgress(today, today: today) ?? 0) - 0.9) < 0.0001)
+        #expect(abs(data.share(of: big) - 0.9) < 0.0001)
+        #expect(abs(data.share(of: small) - 0.1) < 0.0001)
+    }
+
+    @Test func todayDisplayOrderPutsAvoidInMiddleAndCompletedLast() {
+        var data = KevesData()
+        let morning = Habit(name: "Morning", kind: .check, order: 0, created: today)
+        let avoid = Habit(name: "Avoid 1", kind: .avoid, order: 1, created: today)
+        let night = Habit(name: "Night", kind: .check, order: 2, created: today)
+        data.habits = [morning, avoid, night]
+        data.settings.ordersByTime = false
+
+        #expect(data.todayDisplayOrder(on: today, today: today).map(\.name) == ["Morning", "Night", "Avoid 1"])
+
+        data.setDone(morning.id, on: today, done: true)
+        #expect(data.todayDisplayOrder(on: today, today: today).map(\.name) == ["Night", "Avoid 1", "Morning"])
+
+        data.setDone(night.id, on: today, done: true)
+        #expect(data.todayDisplayOrder(on: today, today: today).map(\.name) == ["Avoid 1", "Morning", "Night"])
+    }
+
+    @Test func visualIntensityCurveSeparatesPartialFromFull() {
+        #expect(KevesData.visualIntensity(for: 0) == 0)
+        #expect(KevesData.visualIntensity(for: 1) == 1)
+        let p25 = KevesData.visualIntensity(for: 0.25)
+        let p50 = KevesData.visualIntensity(for: 0.50)
+        let p75 = KevesData.visualIntensity(for: 0.75)
+        let p90 = KevesData.visualIntensity(for: 0.90)
+        #expect(p25 < p50 && p50 < p75 && p75 < p90)
+        #expect(p90 < 0.60)
+    }
+
+    @Test func streaksSkipPausedDays() {
+        var data = KevesData()
+        let start = today.advanced(by: -5)
+        var habit = Habit(name: "Read", created: start)
+        habit.pauses = [Pause(start: today.advanced(by: -2), end: today.advanced(by: -2))]
+        data.habits = [habit]
+        for offset in [-5, -4, -3, -1, 0] {
+            data.setDone(habit.id, on: today.advanced(by: offset), done: true)
+        }
+        #expect(data.currentStreak(for: habit, today: today) == 5)
+        #expect(data.bestStreak(for: habit, today: today) == 5)
+    }
+
+    @Test func analyticsSeriesAndBreakdownWork() {
+        var data = KevesData()
+        let start = today.advanced(by: -6)
+        let habit = Habit(name: "Study", kind: .amount, created: start)
+        data.habits = [habit]
+        data.setAmount(habit.id, on: today.advanced(by: -1), to: 2)
+        data.setAmount(habit.id, on: today, to: 1.5)
+        let series = data.dailySeries(for: habit, days: 7, today: today)
+        #expect(series.count == 7)
+        #expect(series.last?.score == 1)
+        let weekly = data.weeklyAmounts(for: habit, weeks: 2, today: today, firstWeekday: 1)
+        #expect(weekly.count == 2)
+        #expect(weekly.last?.total == 3.5)
+    }
+}

@@ -95,13 +95,43 @@ extension KevesData {
         return times.min()
     }
 
-    /// Top-level habits in the order Today shows them: by time of day when that is on,
+    /// Top-level habits in base order: by time of day when that is on,
     /// with habits that have no time after, in your order.
     func todayOrder(on day: Day) -> [Habit] {
         let list = topLevel
         guard settings.ordersByTime else { return list }
         return list.enumerated().sorted { a, b in
             let ta = timeOfDay(a.element, on: day) ?? .max, tb = timeOfDay(b.element, on: day) ?? .max
+            return ta != tb ? ta < tb : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// Sorting tier in Today:
+    /// 0 = pending (incomplete non-avoid habits & groups)
+    /// 1 = avoid habits (kept by default; stay below pending items and above completed items)
+    /// 2 = completed non-avoid habits & groups
+    func todayTier(_ habit: Habit, on day: Day, today: Day) -> Int {
+        if !habit.isGroup && habit.kind == .avoid { return 1 }
+        return isComplete(habit, on: day, today: today) ? 2 : 0
+    }
+
+    /// Top-level habits scheduled for `day`, keeping pending items on top,
+    /// avoid habits in the middle, and completed habits/groups at the bottom.
+    func todayDisplayOrder(on day: Day, today: Day) -> [Habit] {
+        let base = todayOrder(on: day).filter { isScheduled($0, on: day) }
+        return base.enumerated().sorted { a, b in
+            let ta = todayTier(a.element, on: day, today: today)
+            let tb = todayTier(b.element, on: day, today: today)
+            return ta != tb ? ta < tb : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// Children of a group scheduled for `day`, sorted with pending first, avoid middle, completed last.
+    func todayChildren(of groupID: UUID, on day: Day, today: Day) -> [Habit] {
+        let kids = children(of: groupID).filter { isScheduled($0, on: day) }
+        return kids.enumerated().sorted { a, b in
+            let ta = todayTier(a.element, on: day, today: today)
+            let tb = todayTier(b.element, on: day, today: today)
             return ta != tb ? ta < tb : a.offset < b.offset
         }.map(\.element)
     }
@@ -120,10 +150,16 @@ extension KevesData {
         return leafValue(habit, on: day) >= 1
     }
 
-    /// The average of all top-level habits that count that day.
+    /// Weighted average of all top-level habits and groups that count that day.
     func dayProgress(_ day: Day, today: Day) -> Double? {
-        let values = topLevel.compactMap { progress($0, on: day, today: today) }
-        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+        var sum = 0.0, weights = 0.0
+        for habit in topLevel {
+            guard let p = progress(habit, on: day, today: today) else { continue }
+            let w = Double(max(habit.weight, 1))
+            sum += p * w
+            weights += w
+        }
+        return weights > 0 ? sum / weights : nil
     }
 
     /// Done and expected counts of top-level habits, for "5 of 7".
@@ -154,10 +190,113 @@ extension KevesData {
         return (0..<7).filter { leafValue(habit, on: start.advanced(by: $0)) >= 1 }.count
     }
 
-    /// Share of a habit inside its group, for "counts for 40%".
+    /// Share of a habit inside its group, or of a top-level habit/group in the whole day.
     func share(of habit: Habit) -> Double {
-        guard let parentID = habit.parentID else { return 1 }
-        let total = children(of: parentID).reduce(0) { $0 + max($1.weight, 1) }
+        let siblings = habit.parentID.map { children(of: $0) } ?? topLevel
+        let total = siblings.reduce(0) { $0 + max($1.weight, 1) }
         return total > 0 ? Double(max(habit.weight, 1)) / Double(total) : 0
+    }
+
+    /// Share of a habit/group among items that actually count on `day`.
+    func dayShare(of habit: Habit, on day: Day, today: Day) -> Double {
+        let counted = topLevel.filter { progress($0, on: day, today: today) != nil }
+        let total = counted.reduce(0) { $0 + max($1.weight, 1) }
+        guard total > 0, progress(habit, on: day, today: today) != nil else { return 0 }
+        return Double(max(habit.weight, 1)) / Double(total)
+    }
+
+    /// Non-linear visual opacity curve for progress cells:
+    /// partial days stay noticeably lighter so 100% stands out unmistakably.
+    static func visualIntensity(for progress: Double) -> Double {
+        let clamped = min(max(progress, 0), 1)
+        if clamped <= 0 { return 0 }
+        if clamped >= 1 { return 1 }
+        return 0.15 + 0.45 * pow(clamped, 1.85)
+    }
+
+    /// Earliest creation day across active habits (or `today` if none).
+    func earliestDay(default today: Day) -> Day {
+        active.map(\.created).min() ?? today
+    }
+
+    /// Current streak of counted days meeting `threshold` (default 1.0 = perfect/done).
+    /// Skips days that don't count (paused, unscheduled, rest days). If today is not yet
+    /// meeting the threshold, checks streak ending yesterday.
+    func currentStreak(for habit: Habit?, today: Day, threshold: Double = 1.0) -> Int {
+        let floorDay = habit?.created ?? earliestDay(default: today)
+        guard floorDay <= today else { return 0 }
+        var day = today
+        if let todayScore = score(habit, on: day, today: today), todayScore < threshold {
+            day = day.advanced(by: -1)
+        }
+        var streak = 0
+        while day >= floorDay {
+            if let s = score(habit, on: day, today: today) {
+                if s + 1e-9 >= threshold {
+                    streak += 1
+                } else {
+                    break
+                }
+            }
+            day = day.advanced(by: -1)
+        }
+        return streak
+    }
+
+    /// Longest streak of counted days meeting `threshold`.
+    func bestStreak(for habit: Habit?, today: Day, threshold: Double = 1.0) -> Int {
+        let floorDay = habit?.created ?? earliestDay(default: today)
+        guard floorDay <= today else { return 0 }
+        var best = 0, current = 0
+        var day = floorDay
+        while day <= today {
+            if let s = score(habit, on: day, today: today) {
+                if s + 1e-9 >= threshold {
+                    current += 1
+                    best = max(best, current)
+                } else {
+                    current = 0
+                }
+            }
+            day = day.advanced(by: 1)
+        }
+        return best
+    }
+
+    private func score(_ habit: Habit?, on day: Day, today: Day) -> Double? {
+        if let habit { return progress(habit, on: day, today: today) }
+        return dayProgress(day, today: today)
+    }
+
+    struct WeekDayStatus: Hashable, Sendable {
+        let day: Day
+        let score: Double?
+    }
+
+    struct StreakSummary: Hashable, Sendable {
+        let current: Int
+        let best: Int
+        /// True when `today` already meets the threshold.
+        let extendedToday: Bool
+        /// True when `current > 0` and `today` is not yet complete (at risk).
+        let atRisk: Bool
+        /// 7 days of the current week (from `firstWeekday`), each with its score or nil.
+        let weekDays: [WeekDayStatus]
+    }
+
+    func streakSummary(for habit: Habit?, today: Day, threshold: Double? = nil, firstWeekday: Int = Calendar.current.firstWeekday) -> StreakSummary {
+        // Overall daily streak rewards hitting >= 70% weighted score; individual habits require 100%.
+        let effectiveThreshold = threshold ?? (habit == nil ? 0.70 : 1.0)
+        let current = currentStreak(for: habit, today: today, threshold: effectiveThreshold)
+        let best = bestStreak(for: habit, today: today, threshold: effectiveThreshold)
+        let todayScore = score(habit, on: today, today: today)
+        let extendedToday = (todayScore ?? 0) + 1e-9 >= effectiveThreshold
+        let atRisk = current > 0 && !extendedToday && todayScore != nil
+        let start = today.startOfWeek(firstWeekday: firstWeekday)
+        let week = (0..<7).map { i in
+            let d = start.advanced(by: i)
+            return WeekDayStatus(day: d, score: d <= today ? score(habit, on: d, today: today) : nil)
+        }
+        return StreakSummary(current: current, best: best, extendedToday: extendedToday, atRisk: atRisk, weekDays: week)
     }
 }

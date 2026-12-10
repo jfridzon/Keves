@@ -152,39 +152,31 @@ enum Brand {
     static let bottom = Color(red: 0.059, green: 0.478, blue: 0.333)
 }
 
-/// The app icon as a view. With `animated`, the days fill in one by one when it
-/// appears, in no particular order, then rest. Tap to see it again.
+/// The app icon as a view. With `animated`, the seven days breathe in a smooth,
+/// seamless continuous loop. Tap to shift the phase.
 struct KevesIcon: View {
     var size: CGFloat = 96
     var animated = false
+    var levelsOverride: [Double]? = nil
     @State private var start = Date.now
-    @State private var running = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let order = [2, 5, 0, 3, 6, 1, 4]
-    private static let step = 0.14, fill = 0.55
-    private static var total: Double { step * 6 + fill }
+    private static let period = 4.4
 
     var body: some View {
-        TimelineView(.animation(paused: !running)) { timeline in
+        TimelineView(.animation(paused: !animated || reduceMotion || levelsOverride != nil)) { timeline in
             let t = timeline.date.timeIntervalSince(start)
-            icon(levels: levels(at: animated && !reduceMotion ? t : .infinity))
+            icon(levels: levelsOverride ?? (animated && !reduceMotion ? waveLevels(at: t) : MarkGeometry.rest))
         }
         .frame(width: size, height: size)
-        .onTapGesture { replay() }
-        .onAppear { replay() }
+        .onTapGesture {
+            if animated && !reduceMotion && levelsOverride == nil {
+                start = .now
+            }
+        }
         .accessibilityElement()
         .accessibilityLabel("Keves")
-    }
-
-    private func replay() {
-        guard animated, !reduceMotion else { return }
-        start = .now
-        running = true
-        Task {
-            try? await Task.sleep(for: .seconds(Self.total + 0.1))
-            running = false
-        }
     }
 
     private func icon(levels: [Double]) -> some View {
@@ -195,12 +187,15 @@ struct KevesIcon: View {
         .clipShape(.rect(cornerRadius: size * 0.2237, style: .continuous))
     }
 
-    private func levels(at t: Double) -> [Double] {
+    private func waveLevels(at t: Double) -> [Double] {
         MarkGeometry.rest.enumerated().map { i, target in
-            let delay = Double(Self.order.firstIndex(of: i) ?? 0) * Self.step
-            let x = min(max((t - delay) / Self.fill, 0), 1)
-            let eased = x * x * (3 - 2 * x)
-            return 0.16 + (target - 0.16) * eased
+            let slot = Double(Self.order.firstIndex(of: i) ?? 0)
+            let phase = (slot / Double(Self.order.count)) * 2 * .pi
+            // Pure sinusoidal cycle: identical value & slope at t = 0 and t = period -> seamless loop.
+            let wave = 0.5 + 0.5 * sin(2 * .pi * (t / Self.period) - phase)
+            let low = max(0.22, target * 0.36)
+            let high = min(1.0, max(target, 0.85))
+            return low + (high - low) * wave
         }
     }
 }
