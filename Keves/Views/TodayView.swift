@@ -191,6 +191,7 @@ struct TodayView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listSectionSpacing(8)
         .contentMargins(.top, 8, for: .scrollContent)
         .safeAreaInset(edge: .bottom) {
             DayScrubberBar(
@@ -215,6 +216,10 @@ struct TodayView: View {
 
     private var activeTimerHabits: [Habit] {
         store.data.active.filter { store.data.timerStart($0.id) != nil }
+    }
+
+    private var timedHabits: [Habit] {
+        store.data.active.filter { $0.isTimed && store.data.timerStart($0.id) == nil }
     }
 
     /// Natural horizontal paging: swiping right-to-left (dx < 0) advances to the next day;
@@ -313,6 +318,15 @@ struct TodayView: View {
             Menu("Add", systemImage: "plus") {
                 Button("New Habit", systemImage: "checkmark.circle") { editing = .new(isGroup: false) }
                 Button("New Group", systemImage: "square.stack") { editing = .new(isGroup: true) }
+                if !timedHabits.isEmpty {
+                    Menu("Start Timer", systemImage: "timer") {
+                        ForEach(timedHabits) { item in
+                            Button(item.name) {
+                                store.change { $0.startTimer(item.id) }
+                            }
+                        }
+                    }
+                }
                 Divider()
                 Button("Suggestions", systemImage: "sparkles.rectangle.stack") { showsTemplates = true }
                 Divider()
@@ -996,7 +1010,7 @@ private struct DayScrubberBar: View {
             .opacity(isToday ? 0.3 : 1)
             .accessibilityLabel("Next day")
         }
-        .frame(maxWidth: 272, minHeight: 44)
+        .frame(maxWidth: 236, minHeight: 44)
         .padding(.horizontal, 14)
         .padding(.vertical, 4)
         .glassEffect(.regular, in: .capsule)

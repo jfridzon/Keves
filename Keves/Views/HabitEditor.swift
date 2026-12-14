@@ -53,7 +53,13 @@ struct HabitEditor: View {
                 if !draft.isGroup { kindSection }
                 if draft.isGroup { childrenSection }
                 weightSection
-                if parent == nil { scheduleSection }
+                if parent == nil { scheduleSection } else if store.data.settings.jewishCalendar {
+                    Section {
+                        Toggle("Pause on Shabbat and Yom Tov", isOn: $draft.pausesOnRestDays)
+                    } footer: {
+                        Text("Leave this habit out on Shabbat and Yom Tov even if the group stays active.")
+                    }
+                }
                 if draft.isTimed { sessionsSection }
                 if !draft.isTimed { reminderSection }
                 if parent == nil && !isNew { pauseSection }
@@ -158,6 +164,9 @@ struct HabitEditor: View {
                 }
                 Stepper(value: $draft.goal, in: 0...1000, step: draft.step) {
                     LabeledContent("Goal", value: draft.goal > 0 ? Format.amount(draft.goal, unit: draft.unit) : String(localized: "Any"))
+                }
+                Stepper(value: $draft.weeklyGoal, in: 0...1000, step: max(draft.step, 1)) {
+                    LabeledContent("Weekly goal", value: draft.weeklyGoal > 0 ? Format.amount(draft.weeklyGoal, unit: draft.unit) : String(localized: "None"))
                 }
                 Picker("Widget tap adds", selection: $draft.step) {
                     ForEach([0.25, 0.5, 1, 5, 10, 15, 30], id: \.self) { step in
@@ -295,11 +304,18 @@ struct HabitEditor: View {
             Picker("Repeat", selection: $draft.schedule.mode) {
                 Text("Every Day").tag(Schedule.Mode.daily)
                 Text("Certain Days").tag(Schedule.Mode.weekdays)
+                Text("Every 2 Weeks").tag(Schedule.Mode.biweekly)
                 Text("Times a Week").tag(Schedule.Mode.perWeek)
             }
             switch draft.schedule.mode {
             case .weekdays:
                 WeekdayChoice(days: $draft.schedule.weekdays, color: draft.tint)
+            case .biweekly:
+                WeekdayChoice(days: $draft.schedule.weekdays, color: draft.tint)
+                DatePicker("Starting week", selection: Binding(
+                    get: { (draft.schedule.anchor ?? store.today).noon() },
+                    set: { draft.schedule.anchor = Day($0, dayStart: store.data.settings.dayStart) }
+                ), displayedComponents: .date)
             case .perWeek:
                 Stepper(value: $draft.schedule.perWeek, in: 1...6) {
                     LabeledContent("Times a week", value: "\(draft.schedule.perWeek)")

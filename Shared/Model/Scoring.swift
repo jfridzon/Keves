@@ -26,10 +26,15 @@ extension KevesData {
         let rule = governing(habit)
         if day < habit.created || day < rule.created { return false }
         if isPaused(habit, on: day) { return false }
-        if rule.pausesOnRestDays && isRestDay(day) { return false }
+        if (habit.pausesOnRestDays || rule.pausesOnRestDays) && isRestDay(day) { return false }
         switch rule.schedule.mode {
         case .daily, .perWeek: return true
         case .weekdays: return rule.schedule.weekdays.contains(day.weekday)
+        case .biweekly:
+            guard rule.schedule.weekdays.contains(day.weekday) else { return false }
+            let anchor = rule.schedule.anchor ?? rule.created
+            let weeksApart = (day.startOfWeek(firstWeekday: 1).ordinal - anchor.startOfWeek(firstWeekday: 1).ordinal) / 7
+            return weeksApart >= 0 && weeksApart % 2 == 0
         }
     }
 
@@ -188,6 +193,16 @@ extension KevesData {
     func weekCount(_ habit: Habit, containing day: Day, firstWeekday: Int) -> Int {
         let start = day.startOfWeek(firstWeekday: firstWeekday)
         return (0..<7).filter { leafValue(habit, on: start.advanced(by: $0)) >= 1 }.count
+    }
+
+    /// Total logged amount for `habit` in the week containing `day` (up to `today`).
+    func weekTotal(_ habit: Habit, containing day: Day, today: Day, firstWeekday: Int = Calendar.current.firstWeekday) -> Double {
+        let start = day.startOfWeek(firstWeekday: firstWeekday)
+        return (0..<7).reduce(0) { sum, offset in
+            let d = start.advanced(by: offset)
+            guard d <= today else { return sum }
+            return sum + (entry(habit.id, on: d)?.value ?? 0)
+        }
     }
 
     /// Share of a habit inside its group, or of a top-level habit/group in the whole day.

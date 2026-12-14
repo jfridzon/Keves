@@ -363,10 +363,19 @@ extension KevesData {
             return String(localized: "By \(Format.clock(habit.deadline))")
         case .amount:
             let value = entry(habit.id, on: day)?.value ?? 0
-            if habit.goal > 0 {
-                return String(localized: "\(Format.amount(value, unit: habit.unit)) of \(Format.amount(habit.goal, unit: habit.unit))")
+            let dayText: String? = if habit.goal > 0 {
+                String(localized: "\(Format.amount(value, unit: habit.unit)) of \(Format.amount(habit.goal, unit: habit.unit))")
+            } else if value > 0 {
+                Format.amount(value, unit: habit.unit)
+            } else {
+                nil
             }
-            return value > 0 ? Format.amount(value, unit: habit.unit) : nil
+            if habit.weeklyGoal > 0 {
+                let wk = weekTotal(habit, containing: day, today: today)
+                let wkText = String(localized: "\(Format.amount(wk, unit: habit.unit))/\(Format.amount(habit.weeklyGoal, unit: habit.unit)) wk")
+                return [dayText, wkText].compactMap { $0 }.joined(separator: " · ")
+            }
+            return dayText
         }
     }
 

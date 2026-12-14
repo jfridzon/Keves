@@ -77,6 +77,22 @@
         }
       }
     },
+    "%@/%@ wk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@/%2$@ wk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/%@ sem"
+          }
+        }
+      }
+    },
     "%@: %@": {
       "localizations": {
         "en": {
@@ -429,16 +445,6 @@
         }
       }
     },
-    "After Meal": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Después de comer"
-          }
-        }
-      }
-    },
     "All done": {
       "localizations": {
         "es": {
@@ -559,16 +565,6 @@
         }
       }
     },
-    "Bedtime": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hora de dormir"
-          }
-        }
-      }
-    },
     "Best": {
       "localizations": {
         "es": {
@@ -595,16 +591,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mejor: %@"
-          }
-        }
-      }
-    },
-    "Blessing": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bendición"
           }
         }
       }
@@ -685,16 +671,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Algunos días"
-          }
-        }
-      }
-    },
-    "Charity": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tzedaká"
           }
         }
       }
@@ -829,16 +805,6 @@
         }
       }
     },
-    "Custom Icons": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Íconos personalizados"
-          }
-        }
-      }
-    },
     "Cyan": {
       "localizations": {
         "es": {
@@ -855,16 +821,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diario"
-          }
-        }
-      }
-    },
-    "Daily Page": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Página diaria"
           }
         }
       }
@@ -929,16 +885,6 @@
         }
       }
     },
-    "Deep Work": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enfoque"
-          }
-        }
-      }
-    },
     "Delete": {
       "localizations": {
         "es": {
@@ -975,16 +921,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminar hábito"
-          }
-        }
-      }
-    },
-    "Desk Study": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estudio"
           }
         }
       }
@@ -1119,6 +1055,16 @@
         }
       }
     },
+    "Every 2 Weeks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada 2 semanas"
+          }
+        }
+      }
+    },
     "Every Day": {
       "localizations": {
         "es": {
@@ -1175,16 +1121,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hilo dental"
-          }
-        }
-      }
-    },
-    "Focus": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meta"
           }
         }
       }
@@ -1289,16 +1225,6 @@
         }
       }
     },
-    "Guarded Gaze": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mirada cuidada"
-          }
-        }
-      }
-    },
     "Habit": {
       "localizations": {
         "es": {
@@ -1335,16 +1261,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Horas"
-          }
-        }
-      }
-    },
-    "Hydration": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hidratación"
           }
         }
       }
@@ -1519,6 +1435,16 @@
         }
       }
     },
+    "Leave this habit out on Shabbat and Yom Tov even if the group stays active.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja este hábito fuera en Shabat y Iom Tov aunque el grupo siga activo."
+          }
+        }
+      }
+    },
     "Less": {
       "localizations": {
         "es": {
@@ -1629,16 +1555,6 @@
         }
       }
     },
-    "Meal Grace": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antes de comer"
-          }
-        }
-      }
-    },
     "Measure in": {
       "localizations": {
         "es": {
@@ -1665,26 +1581,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mente y estudio"
-          }
-        }
-      }
-    },
-    "Mindful Speech": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Habla cuidada"
-          }
-        }
-      }
-    },
-    "Mindfulness": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calma"
           }
         }
       }
@@ -1865,6 +1761,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin redes sociales"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna"
           }
         }
       }
@@ -2099,16 +2005,6 @@
         }
       }
     },
-    "Phone Free": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin teléfono"
-          }
-        }
-      }
-    },
     "Phone away by 11": {
       "localizations": {
         "es": {
@@ -2159,16 +2055,6 @@
         }
       }
     },
-    "Prayer Book": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Libro de rezo"
-          }
-        }
-      }
-    },
     "Previous day": {
       "localizations": {
         "es": {
@@ -2215,16 +2101,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leer 20 minutos"
-          }
-        }
-      }
-    },
-    "Reading": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lectura"
           }
         }
       }
@@ -2325,16 +2201,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reanudar el"
-          }
-        }
-      }
-    },
-    "Retainer": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retenedor"
           }
         }
       }
@@ -2619,6 +2485,16 @@
         }
       }
     },
+    "Starting week": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana inicial"
+          }
+        }
+      }
+    },
     "Starts": {
       "localizations": {
         "es": {
@@ -2659,16 +2535,6 @@
         }
       }
     },
-    "Strength": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuerza"
-          }
-        }
-      }
-    },
     "Stretch": {
       "localizations": {
         "es": {
@@ -2689,32 +2555,12 @@
         }
       }
     },
-    "Study Light": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luz de estudio"
-          }
-        }
-      }
-    },
     "Suggestions": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Sugerencias"
-          }
-        }
-      }
-    },
-    "Sunrise": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amanecer"
           }
         }
       }
@@ -3109,6 +2955,16 @@
         }
       }
     },
+    "Weekly goal": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta semanal"
+          }
+        }
+      }
+    },
     "Weeks": {
       "localizations": {
         "es": {
@@ -3155,16 +3011,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un toque en el widget suma"
-          }
-        }
-      }
-    },
-    "Writing": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escritura"
           }
         }
       }

@@ -425,4 +425,29 @@ struct WeightedAndAnalyticsTests {
         #expect(weekly.count == 2)
         #expect(weekly.last?.total == 3.5)
     }
+
+    @Test func biweeklyAndChildRestDayAndWeekTotal() {
+        var data = KevesData()
+        data.settings.jewishCalendar = true
+        let friday = Day(year: 2026, month: 12, day: 11) // Friday
+        let biweekly = Habit(name: "Maaser", schedule: Schedule(mode: .biweekly, weekdays: [6], anchor: friday), created: friday)
+        let group = Habit(name: "Morning", isGroup: true, created: friday.advanced(by: -7))
+        var child = Habit(name: "Tzedaka", parentID: group.id, created: friday.advanced(by: -7))
+        child.pausesOnRestDays = true
+        var lib = Habit(name: "Library", kind: .amount, created: friday.advanced(by: -7))
+        lib.weeklyGoal = 15
+        data.habits = [biweekly, group, child, lib]
+
+        #expect(data.isScheduled(biweekly, on: friday))
+        #expect(!data.isScheduled(biweekly, on: friday.advanced(by: 7)))
+        #expect(data.isScheduled(biweekly, on: friday.advanced(by: 14)))
+
+        let shabbat = friday.advanced(by: 1)
+        #expect(data.isScheduled(group, on: shabbat))
+        #expect(!data.isScheduled(child, on: shabbat))
+
+        data.setAmount(lib.id, on: friday, to: 4.5)
+        data.setAmount(lib.id, on: friday.advanced(by: -1), to: 3.0)
+        #expect(data.weekTotal(lib, containing: friday, today: friday, firstWeekday: 1) == 7.5)
+    }
 }

@@ -23,7 +23,7 @@ enum HabitColor: String, Codable, CaseIterable, Identifiable, Sendable {
 
 struct Schedule: Codable, Hashable, Sendable {
     enum Mode: String, Codable, CaseIterable, Identifiable, Sendable {
-        case daily, weekdays, perWeek
+        case daily, weekdays, perWeek, biweekly
         var id: String { rawValue }
     }
 
@@ -31,11 +31,14 @@ struct Schedule: Codable, Hashable, Sendable {
     /// Calendar weekdays, 1 = Sunday.
     var weekdays: Set<Int> = Set(1...7)
     var perWeek: Int = 3
+    /// Anchor day for `.biweekly` schedules (every 14 days from this week).
+    var anchor: Day?
 
-    init(mode: Mode = .daily, weekdays: Set<Int> = Set(1...7), perWeek: Int = 3) {
+    init(mode: Mode = .daily, weekdays: Set<Int> = Set(1...7), perWeek: Int = 3, anchor: Day? = nil) {
         self.mode = mode
         self.weekdays = weekdays
         self.perWeek = perWeek
+        self.anchor = anchor
     }
 
     init(from decoder: Decoder) throws {
@@ -43,6 +46,7 @@ struct Schedule: Codable, Hashable, Sendable {
         mode = try c.decodeIfPresent(Mode.self, forKey: .mode) ?? .daily
         weekdays = try c.decodeIfPresent(Set<Int>.self, forKey: .weekdays) ?? Set(1...7)
         perWeek = try c.decodeIfPresent(Int.self, forKey: .perWeek) ?? 3
+        anchor = try c.decodeIfPresent(Day.self, forKey: .anchor)
     }
 }
 
@@ -112,6 +116,8 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
     var goal: Double = 0
     /// For `.amount`: how much one tap on a widget adds.
     var step: Double = 1
+    /// For `.amount`: optional weekly target (e.g. 15 hours/week). 0 means none.
+    var weeklyGoal: Double = 0
     /// A group holds other habits and has no value of its own.
     var isGroup = false
     var parentID: UUID?
@@ -167,6 +173,7 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
         unit = try c.decodeIfPresent(String.self, forKey: .unit) ?? ""
         goal = try c.decodeIfPresent(Double.self, forKey: .goal) ?? 0
         step = try c.decodeIfPresent(Double.self, forKey: .step) ?? 1
+        weeklyGoal = try c.decodeIfPresent(Double.self, forKey: .weeklyGoal) ?? 0
         isGroup = try c.decodeIfPresent(Bool.self, forKey: .isGroup) ?? false
         parentID = try c.decodeIfPresent(UUID.self, forKey: .parentID)
         weight = try c.decodeIfPresent(Int.self, forKey: .weight) ?? 1
