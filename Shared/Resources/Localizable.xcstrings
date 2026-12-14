@@ -21,6 +21,22 @@
         }
       }
     },
+    "%@ / %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@"
+          }
+        }
+      }
+    },
     "%@ Timing": {
       "localizations": {
         "es": {
@@ -655,6 +671,16 @@
         }
       }
     },
+    "By default, this habit follows %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por defecto, este hábito sigue a %@."
+          }
+        }
+      }
+    },
     "Calendar": {
       "localizations": {
         "es": {
@@ -755,6 +781,26 @@
         }
       }
     },
+    "Copied": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiado"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar"
+          }
+        }
+      }
+    },
     "Coral": {
       "localizations": {
         "es": {
@@ -801,6 +847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carmesí"
+          }
+        }
+      }
+    },
+    "Custom schedule": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horario propio"
           }
         }
       }
@@ -1385,6 +1441,16 @@
         }
       }
     },
+    "Last 14 days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 14 días"
+          }
+        }
+      }
+    },
     "Last 30 days": {
       "localizations": {
         "es": {
@@ -1431,16 +1497,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lavanda"
-          }
-        }
-      }
-    },
-    "Leave this habit out on Shabbat and Yom Tov even if the group stays active.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deja este hábito fuera en Shabat y Iom Tov aunque el grupo siga activo."
           }
         }
       }
@@ -3111,6 +3167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "horas"
+          }
+        }
+      }
+    },
+    "its group": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "su grupo"
           }
         }
       }

@@ -53,11 +53,20 @@ struct HabitEditor: View {
                 if !draft.isGroup { kindSection }
                 if draft.isGroup { childrenSection }
                 weightSection
-                if parent == nil { scheduleSection } else if store.data.settings.jewishCalendar {
+                if parent == nil {
+                    scheduleSection
+                } else {
                     Section {
-                        Toggle("Pause on Shabbat and Yom Tov", isOn: $draft.pausesOnRestDays)
+                        Toggle("Custom schedule", isOn: $draft.overridesSchedule)
+                        if draft.overridesSchedule {
+                            WeekdayChoice(days: $draft.schedule.weekdays, color: draft.tint)
+                                .onAppear { draft.schedule.mode = .weekdays }
+                        }
+                        if store.data.settings.jewishCalendar {
+                            Toggle("Pause on Shabbat and Yom Tov", isOn: $draft.pausesOnRestDays)
+                        }
                     } footer: {
-                        Text("Leave this habit out on Shabbat and Yom Tov even if the group stays active.")
+                        Text("By default, this habit follows \(parent?.name ?? String(localized: "its group")).")
                     }
                 }
                 if draft.isTimed { sessionsSection }

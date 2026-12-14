@@ -123,8 +123,9 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
     var parentID: UUID?
     /// Importance weight, 1 to 10. A habit or group with weight 2 counts twice as much as one with weight 1.
     var weight: Int = 1
-    /// Ignored for habits inside a group: they follow the group.
+    /// Ignored for habits inside a group unless `overridesSchedule` is true.
     var schedule = Schedule()
+    var overridesSchedule = false
     /// On Shabbat and Yom Tov the day is left out instead of counting as missed.
     var pausesOnRestDays = false
     /// Minutes after midnight, or nil for no reminder.
@@ -178,6 +179,7 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
         parentID = try c.decodeIfPresent(UUID.self, forKey: .parentID)
         weight = try c.decodeIfPresent(Int.self, forKey: .weight) ?? 1
         schedule = try c.decodeIfPresent(Schedule.self, forKey: .schedule) ?? Schedule()
+        overridesSchedule = try c.decodeIfPresent(Bool.self, forKey: .overridesSchedule) ?? false
         pausesOnRestDays = try c.decodeIfPresent(Bool.self, forKey: .pausesOnRestDays) ?? false
         reminder = try c.decodeIfPresent(Int.self, forKey: .reminder)
         pauses = try c.decodeIfPresent([Pause].self, forKey: .pauses) ?? []

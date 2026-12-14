@@ -27,12 +27,13 @@ extension KevesData {
         if day < habit.created || day < rule.created { return false }
         if isPaused(habit, on: day) { return false }
         if (habit.pausesOnRestDays || rule.pausesOnRestDays) && isRestDay(day) { return false }
-        switch rule.schedule.mode {
+        let scheduleRule = habit.overridesSchedule ? habit : rule
+        switch scheduleRule.schedule.mode {
         case .daily, .perWeek: return true
-        case .weekdays: return rule.schedule.weekdays.contains(day.weekday)
+        case .weekdays: return scheduleRule.schedule.weekdays.contains(day.weekday)
         case .biweekly:
-            guard rule.schedule.weekdays.contains(day.weekday) else { return false }
-            let anchor = rule.schedule.anchor ?? rule.created
+            guard scheduleRule.schedule.weekdays.contains(day.weekday) else { return false }
+            let anchor = scheduleRule.schedule.anchor ?? scheduleRule.created
             let weeksApart = (day.startOfWeek(firstWeekday: 1).ordinal - anchor.startOfWeek(firstWeekday: 1).ordinal) / 7
             return weeksApart >= 0 && weeksApart % 2 == 0
         }

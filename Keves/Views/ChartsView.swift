@@ -8,6 +8,7 @@ struct ChartsView: View {
     @State private var inspectedDate: Date?
     @State private var inspectedWeekday: Int?
     @State private var showsSettings = false
+    @State private var copiedAmount = false
 
     enum RangeOption: Int, CaseIterable, Identifiable {
         case week = 7
@@ -435,6 +436,13 @@ struct ChartsView: View {
     private func amountCard(for habit: Habit) -> some View {
         let weeks = data.weeklyAmounts(for: habit, weeks: 8, today: today)
         let total = weeks.reduce(0) { $0 + $1.total }
+        let last14 = (0..<14).reduce(0.0) { sum, offset in
+            sum + (data.entry(habit.id, on: today.advanced(by: -offset))?.value ?? 0)
+        }
+        let target14 = habit.weeklyGoal > 0 ? habit.weeklyGoal * 2 : 0
+        let copyText = target14 > 0
+            ? "\(Format.amount(last14, unit: habit.unit)) / \(Format.amount(target14, unit: habit.unit))"
+            : Format.amount(last14, unit: habit.unit)
 
         return Card {
             VStack(alignment: .leading, spacing: 10) {
@@ -449,6 +457,31 @@ struct ChartsView: View {
                     }
                     Spacer()
                 }
+
+                HStack {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Last 14 days")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(copyText)
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                    }
+                    Spacer()
+                    Button(copiedAmount ? "Copied" : "Copy", systemImage: copiedAmount ? "checkmark" : "doc.on.doc") {
+                        UIPasteboard.general.string = copyText
+                        withAnimation(.keves) { copiedAmount = true }
+                        Task {
+                            try? await Task.sleep(for: .seconds(1.5))
+                            withAnimation(.keves) { copiedAmount = false }
+                        }
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.small)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.primary.opacity(0.05), in: .rect(cornerRadius: 12, style: .continuous))
 
                 Chart(weeks) { pt in
                     BarMark(

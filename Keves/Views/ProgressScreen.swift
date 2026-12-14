@@ -162,6 +162,32 @@ private struct HabitSummaryCard: View {
                     }
                 }
                 StripGrid(data: store.data, habit: habit, today: today, days: 21, spacing: 3)
+                if habit.weeklyGoal > 0 {
+                    let wk = store.data.weekTotal(habit, containing: today, today: today)
+                    let ratio = min(max(wk / habit.weeklyGoal, 0), 1)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("This week")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text("\(Format.amount(wk, unit: habit.unit)) / \(Format.amount(habit.weeklyGoal, unit: habit.unit))")
+                                .font(.caption.weight(.semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(ratio >= 1 ? habit.tint : .secondary)
+                        }
+                        GeometryReader { proxy in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color.primary.opacity(0.08))
+                                Capsule()
+                                    .fill(habit.tint)
+                                    .frame(width: proxy.size.width * ratio)
+                            }
+                        }
+                        .frame(height: 6)
+                    }
+                    .padding(.top, 2)
+                }
             }
         }
         .accessibilityElement(children: .combine)
