@@ -45,10 +45,11 @@ struct RootView: View {
     }
 
     private var bottomBar: some View {
-        HStack(spacing: 10) {
-            leftBubble
-            Spacer(minLength: 8)
-            tabBarBubble
+        GlassEffectContainer(spacing: 12) {
+            HStack(spacing: 12) {
+                leftBubble
+                tabBarBubble
+            }
         }
     }
 
@@ -99,9 +100,9 @@ struct RootView: View {
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                 }
-                .frame(minHeight: 54)
-                .padding(.horizontal, 18)
-                .glassEffect(.regular, in: .capsule)
+                .frame(minHeight: 56)
+                .padding(.horizontal, 20)
+                .glassEffect(.regular.interactive(), in: .capsule)
             }
             .buttonStyle(.plain)
         default:
@@ -110,14 +111,14 @@ struct RootView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: progressGroupsOnly ? "square.stack.fill" : "square.grid.2x2")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Color.accentColor)
                     Text(progressGroupsOnly ? "Groups" : "All")
                         .font(.subheadline.weight(.semibold))
                 }
-                .frame(minHeight: 54)
-                .padding(.horizontal, 18)
-                .glassEffect(.regular, in: .capsule)
+                .frame(minHeight: 56)
+                .padding(.horizontal, 20)
+                .glassEffect(.regular.interactive(), in: .capsule)
             }
             .buttonStyle(.plain)
         }
@@ -125,31 +126,29 @@ struct RootView: View {
 
     private var tabBarBubble: some View {
         HStack(spacing: 4) {
-            tabButton(0, title: "Today", icon: "checkmark.circle")
-            tabButton(1, title: "Insights", icon: "chart.xyaxis.line")
-            tabButton(2, title: "Progress", icon: "square.grid.3x3.square")
+            tabButton(0, label: "Today", icon: "checkmark.circle")
+            tabButton(1, label: "Insights", icon: "chart.xyaxis.line")
+            tabButton(2, label: "Progress", icon: "square.grid.3x3.square")
         }
         .padding(5)
-        .glassEffect(.regular, in: .capsule)
+        .frame(minHeight: 56)
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 
-    private func tabButton(_ index: Int, title: LocalizedStringKey, icon: String) -> some View {
+    private func tabButton(_ index: Int, label: LocalizedStringKey, icon: String) -> some View {
         let active = tab == index
         return Button {
             withAnimation(.keves) { tab = index }
         } label: {
-            VStack(spacing: 2) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: active ? .semibold : .medium))
-                Text(title)
-                    .font(.system(size: 11, weight: active ? .semibold : .medium))
-            }
-            .foregroundStyle(active ? Color.accentColor : .secondary)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(active ? Color.accentColor.opacity(0.14) : Color.clear, in: .capsule)
+            Image(systemName: icon)
+                .font(.system(size: 20, weight: active ? .semibold : .regular))
+                .foregroundStyle(active ? Color.accentColor : .primary)
+                .frame(width: 48, height: 46)
+                .background(active ? Color.accentColor.opacity(0.16) : Color.clear, in: .capsule)
+                .contentShape(.capsule)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 
@@ -239,7 +238,6 @@ struct TodayView: View {
             if let dayScore = store.data.dayProgress(day, today: store.today) {
                 Section {
                     TodaySummaryCard(
-                        dateText: subtitle,
                         score: dayScore,
                         tally: store.data.dayTally(day, today: store.today),
                         streak: store.data.currentStreak(for: nil, today: store.today),
@@ -416,7 +414,7 @@ struct TodayView: View {
             Button("Settings", systemImage: "gearshape") { showsSettings = true }
         }
         ToolbarItem(placement: .principal) {
-            KevesLogoLoop(size: 36)
+            KevesLogoLoop(size: 42)
         }
         if !isToday {
             ToolbarItem(placement: .topBarTrailing) {
@@ -944,7 +942,6 @@ private struct DayButton: View {
 // MARK: Summary, Active Timers & Reorder
 
 private struct TodaySummaryCard: View {
-    let dateText: String
     let score: Double
     let tally: (done: Int, total: Int)
     let streak: Int
@@ -956,9 +953,6 @@ private struct TodaySummaryCard: View {
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(dateText)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(Format.percent(score))
                         .font(.system(.title2, design: .rounded).weight(.bold))
@@ -1119,9 +1113,9 @@ private struct DayScrubberBar: View {
             .opacity(isToday ? 0.3 : 1)
             .accessibilityLabel("Next day")
         }
-        .frame(minHeight: 54)
-        .padding(.horizontal, 16)
-        .glassEffect(.regular, in: .capsule)
+        .frame(minHeight: 56)
+        .padding(.horizontal, 18)
+        .glassEffect(.regular.interactive(), in: .capsule)
         .contentShape(.capsule)
         .gesture(
             DragGesture(minimumDistance: 16, coordinateSpace: .local)
