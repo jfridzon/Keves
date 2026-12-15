@@ -1,6 +1,26 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "I already started ${habit} in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya empecé ${habit} en ${applicationName}"
+          }
+        }
+      }
+    },
+    "I started earlier in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya llevo rato en ${applicationName}"
+          }
+        }
+      }
+    },
     "Log a habit in ${applicationName}": {
       "localizations": {
         "es": {
@@ -31,12 +51,32 @@
         }
       }
     },
+    "Start a timer in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza un timer en ${applicationName}"
+          }
+        }
+      }
+    },
     "Start my routine in ${applicationName}": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Empieza mi rutina en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Start the ${habit} timer in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el timer de ${habit} en ${applicationName}"
           }
         }
       }

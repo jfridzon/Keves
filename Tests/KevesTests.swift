@@ -285,6 +285,28 @@ struct TimerPartialOrderTests {
         #expect(data.entry(habit.id, on: today)?.value == 40)
     }
 
+    @Test func timerCanStartEarlierOrMoveItsStart() {
+        var data = KevesData()
+        var habit = Habit(name: "Work", kind: .amount, created: today)
+        habit.timer = true
+        habit.unit = "min"
+        data.habits = [habit]
+        // Forgot to start it: it counts from 13 minutes before now.
+        data.startTimer(habit.id, from: at(9, 0), now: at(9, 13))
+        #expect(data.timerStart(habit.id) == at(9, 0))
+        // Already running: the start moves, and never past now.
+        data.startTimer(habit.id, from: at(8, 50), now: at(9, 13))
+        #expect(data.timerStart(habit.id) == at(8, 50))
+        data.moveTimerStart(habit.id, to: at(9, 30), now: at(9, 13))
+        #expect(data.timerStart(habit.id) == at(9, 13))
+        data.moveTimerStart(habit.id, to: at(8, 45), now: at(9, 13))
+        data.stopTimer(habit.id, at: at(9, 15))
+        #expect(data.entry(habit.id, on: today)?.value == 30)
+        // Nothing to move once it has stopped.
+        data.moveTimerStart(habit.id, to: at(8, 0))
+        #expect(data.timerStart(habit.id) == nil)
+    }
+
     @Test func timerFindsItsPlannedTime() {
         var data = KevesData()
         var habit = Habit(name: "Work", kind: .amount, created: today)

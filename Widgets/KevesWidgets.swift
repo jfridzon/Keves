@@ -162,9 +162,11 @@ struct TimerLiveActivity: Widget {
                 SymbolGlyph(symbol: context.attributes.symbol, size: 13, weight: .semibold)
                     .foregroundStyle(color)
             } compactTrailing: {
-                Text(context.attributes.start, style: .timer)
+                // Sized to its digits; `Text(_:style: .timer)` takes the whole width of the island.
+                Text(.currentDate, format: .timer(countingUpIn: context.attributes.start..<Date.distantFuture))
                     .font(.caption2.weight(.semibold).monospacedDigit())
                     .foregroundStyle(color)
+                    .frame(maxWidth: 52)
             } minimal: {
                 Image(systemName: "timer")
                     .foregroundStyle(color)

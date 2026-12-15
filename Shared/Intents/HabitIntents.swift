@@ -51,6 +51,21 @@ struct GroupQuery: EntityQuery {
     }
 }
 
+/// Habits with a timer, for Siri.
+struct TimedHabitQuery: EntityStringQuery {
+    func entities(for identifiers: [UUID]) async throws -> [HabitEntity] {
+        try await HabitQuery().entities(for: identifiers)
+    }
+
+    func entities(matching string: String) async throws -> [HabitEntity] {
+        try await suggestedEntities().filter { $0.name.localizedCaseInsensitiveContains(string) }
+    }
+
+    func suggestedEntities() async throws -> [HabitEntity] {
+        StoreFile.read().active.filter(\.isTimed).map(HabitEntity.init)
+    }
+}
+
 // MARK: After a change
 
 enum Sync {
@@ -114,6 +129,53 @@ struct StopTimerIntent: LiveActivityIntent {
         }
         if let day { await Sync.afterChange(data, day: day) }
         return .result()
+    }
+}
+
+/// Starts a habit's timer now.
+struct StartTimerIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource { "Start Timer" }
+    static var description: IntentDescription { "Starts a habit's timer in Keves." }
+
+    @Parameter(title: "Habit", query: TimedHabitQuery()) var habit: HabitEntity
+
+    static var parameterSummary: some ParameterSummary { Summary("Start the \(\.$habit) timer") }
+
+    init() {}
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        var day = Day(ordinal: 0)
+        let data = StoreFile.update { data in
+            day = Day(.now, dayStart: data.settings.dayStart)
+            data.startTimer(habit.id)
+        }
+        await Sync.afterChange(data, day: day)
+        return .result(dialog: "\(habit.name) timer started.")
+    }
+}
+
+/// For when the timer was forgotten: starts it (or moves it) to a few minutes ago.
+struct StartTimerEarlierIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource { "Started Earlier" }
+    static var description: IntentDescription { "Starts a habit's timer from some minutes ago, for time already spent." }
+
+    @Parameter(title: "Habit", query: TimedHabitQuery()) var habit: HabitEntity
+    @Parameter(title: "Minutes Ago", inclusiveRange: (0, 720), requestValueDialog: "How many minutes ago did you start?")
+    var minutes: Int
+
+    static var parameterSummary: some ParameterSummary { Summary("Start \(\.$habit) \(\.$minutes) minutes ago") }
+
+    init() {}
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        var day = Day(ordinal: 0)
+        let start = Date.now.addingTimeInterval(-Double(minutes) * 60)
+        let data = StoreFile.update { data in
+            day = Day(.now, dayStart: data.settings.dayStart)
+            data.startTimer(habit.id, from: start)
+        }
+        await Sync.afterChange(data, day: day)
+        return .result(dialog: "\(habit.name) counts from \(minutes) minutes ago.")
     }
 }
 

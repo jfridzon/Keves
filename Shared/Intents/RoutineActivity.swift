@@ -96,17 +96,20 @@ struct TimerAttributes: ActivityAttributes {
 
 enum TimerActivity {
     static func sync(_ data: KevesData) async {
-        // End activities whose timer is no longer running.
+        // End activities whose timer is no longer running, or started at another time.
         for activity in Activity<TimerAttributes>.activities {
-            if data.timerStart(activity.attributes.habitID) == nil {
-                await activity.end(nil, dismissalPolicy: .immediate)
-            }
+            if let start = data.timerStart(activity.attributes.habitID),
+               abs(start.timeIntervalSince(activity.attributes.start)) <= 1 { continue }
+            await activity.end(nil, dismissalPolicy: .immediate)
         }
         // Start an activity for any running timer that doesn't have one yet.
         for (idString, start) in data.timers {
             guard let id = UUID(uuidString: idString),
                   let habit = data.habit(id),
-                  !Activity<TimerAttributes>.activities.contains(where: { $0.attributes.habitID == id }) else { continue }
+                  !Activity<TimerAttributes>.activities.contains(where: {
+                      $0.attributes.habitID == id && $0.activityState == .active
+                          && abs($0.attributes.start.timeIntervalSince(start)) <= 1
+                  }) else { continue }
             let attributes = TimerAttributes(habitID: id, name: habit.name, symbol: habit.symbol, color: habit.color, start: start)
             _ = try? Activity.request(attributes: attributes, content: .init(state: .init(running: true), staleDate: nil))
         }

@@ -17,7 +17,9 @@ struct RootView: View {
     @State private var tab = LaunchScreen.tab
     @State private var selectedDay: Day?
     @State private var progressHabitID: UUID?
-    @Namespace private var bar
+    /// Where the finger is on the tabs while it slides across them.
+    @State private var lensX: CGFloat?
+    @State private var lensStartTab = 0
 
     private var activeDay: Day { selectedDay ?? store.today }
     private var isToday: Bool { activeDay == store.today }
@@ -132,36 +134,88 @@ struct RootView: View {
         .contentShape(.capsule)
     }
 
-    private var tabBarBubble: some View {
-        HStack(spacing: 0) {
-            tabButton(0, label: "Today", icon: "checkmark.circle")
-            tabButton(1, label: "Progress", icon: "chart.xyaxis.line")
-        }
-        .padding(5)
+    /// Tapping Progress while it is open goes back up: a habit to its group, a group to all habits.
+    private func tappedCurrentTab() {
+        guard tab == 1, let id = progressHabitID else { return }
+        progressHabitID = store.data.habit(id)?.parentID
     }
 
-    private func tabButton(_ index: Int, label: LocalizedStringKey, icon: String) -> some View {
-        let active = tab == index
-        return Button {
-            withAnimation(.keves) { tab = index }
-        } label: {
-            Image(systemName: icon)
-                .font(.system(size: 22, weight: active ? .semibold : .regular))
-                .symbolVariant(active ? .fill : .none)
-                .foregroundStyle(active ? Color.accentColor : .primary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background {
-                    if active {
-                        Capsule()
-                            .fill(Color.accentColor.opacity(0.16))
-                            .matchedGeometryEffect(id: "selection", in: bar)
-                    }
+    private var tabItems: [(label: LocalizedStringKey, icon: String)] {
+        var items: [(label: LocalizedStringKey, icon: String)] = [
+            ("Today", "checkmark.circle"),
+            ("Progress", "chart.xyaxis.line"),
+        ]
+        return items
+    }
+
+    /// The tabs. Tap one, or press and slide: a glass lens follows the finger and the tab
+    /// under it is chosen on release. A quick flick moves one tab over.
+    private var tabBarBubble: some View {
+        let items = tabItems
+        return GeometryReader { proxy in
+            let width = proxy.size.width
+            let height = proxy.size.height
+            let slot = width / CGFloat(items.count)
+            let index = { (x: CGFloat) in min(max(Int(x / slot), 0), items.count - 1) }
+            let hovered = lensX.map(index)
+            let shown = hovered ?? tab
+            HStack(spacing: 0) {
+                ForEach(items.indices, id: \.self) { i in
+                    let active = shown == i
+                    Image(systemName: items[i].icon)
+                        .font(.system(size: 22, weight: active ? .semibold : .regular))
+                        .symbolVariant(active ? .fill : .none)
+                        .foregroundStyle(active ? Color.accentColor : .primary)
+                        .scaleEffect(active && lensX != nil ? 1.15 : 1)
+                        .frame(width: slot, height: height)
+                        .accessibilityElement()
+                        .accessibilityLabel(items[i].label)
+                        .accessibilityAddTraits(tab == i ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityAction { withAnimation(.keves) { if tab == i { tappedCurrentTab() } else { tab = i } } }
                 }
-                .contentShape(.capsule)
+            }
+            .background(alignment: .leading) {
+                Capsule()
+                    .fill(Color.accentColor.opacity(0.16))
+                    .frame(width: slot, height: height)
+                    .offset(x: CGFloat(shown) * slot)
+            }
+            .overlay(alignment: .leading) {
+                if let lensX {
+                    let lensWidth = slot + 14
+                    Capsule()
+                        .fill(Color.accentColor.opacity(0.08))
+                        .frame(width: lensWidth, height: height + 20)
+                        .glassEffect(.clear, in: .capsule)
+                        .offset(x: min(max(lensX, slot / 2), width - slot / 2) - lensWidth / 2)
+                        .allowsHitTesting(false)
+                        .transition(.scale(scale: 0.7).combined(with: .opacity))
+                }
+            }
+            .contentShape(.capsule)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        if lensX == nil { lensStartTab = tab }
+                        withAnimation(.interactiveSpring(response: 0.28, dampingFraction: 0.78)) {
+                            lensX = value.location.x
+                        }
+                    }
+                    .onEnded { value in
+                        var target = index(value.location.x)
+                        let flick = value.predictedEndTranslation.width
+                        if target == lensStartTab, abs(value.translation.width) > 12, abs(flick) > slot * 0.6 {
+                            target = min(max(lensStartTab + (flick > 0 ? 1 : -1), 0), items.count - 1)
+                        }
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.8)) {
+                            lensX = nil
+                            if target == tab && target == lensStartTab { tappedCurrentTab() } else { tab = target }
+                        }
+                    }
+            )
+            .sensoryFeedback(.selection, trigger: shown)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(active ? .isSelected : [])
+        .padding(5)
     }
 }
 
@@ -195,6 +249,7 @@ struct TodayView: View {
     @State private var showsSettings = false
     @State private var showsPause = false
     @State private var showsReorder = false
+    @State private var adjustingTimer: Habit?
     @State private var toggledGroups: Set<UUID> = []
 
     init(selected: Binding<Day?> = .constant(nil)) {
@@ -238,6 +293,11 @@ struct TodayView: View {
             .sheet(isPresented: $showsSettings) { SettingsView() }
             .sheet(isPresented: $showsPause) { PauseSheet() }
             .sheet(isPresented: $showsReorder) { ReorderHabitsSheet() }
+            .sheet(item: $adjustingTimer) { habit in
+                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id)) { start in
+                    store.change { $0.startTimer(habit.id, from: start) }
+                }
+            }
             .onChange(of: store.data.settings.groupsCollapsedByDefault) { _, _ in
                 toggledGroups.removeAll()
             }
@@ -286,7 +346,7 @@ struct TodayView: View {
                 Section {
                     ForEach(activeTimerHabits) { item in
                         if let start = store.data.timerStart(item.id) {
-                            ActiveTimerBanner(habit: item, start: start) {
+                            ActiveTimerBanner(habit: item, start: start, adjust: { adjustingTimer = item }) {
                                 store.change { $0.stopTimer(item.id) }
                             }
                             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
@@ -435,6 +495,11 @@ struct TodayView: View {
                             }
                         }
                     }
+                    Menu("Started Earlier", systemImage: "clock.arrow.circlepath") {
+                        ForEach(timedHabits) { item in
+                            Button(item.name) { adjustingTimer = item }
+                        }
+                    }
                 }
                 Divider()
                 Button("Suggestions", systemImage: "sparkles.rectangle.stack") { showsTemplates = true }
@@ -479,6 +544,7 @@ struct HabitRow: View {
     @State private var settingTime = false
     @State private var enteringAmount = false
     @State private var pausing = false
+    @State private var choosingStart = false
 
     private var data: KevesData { store.data }
     private var progress: Double { data.progress(habit, on: day, today: store.today) ?? 0 }
@@ -518,14 +584,8 @@ struct HabitRow: View {
                                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
                             }
                         }
-                        if let start = timerStart {
-                            HStack(spacing: 4) {
-                                Image(systemName: "timer")
-                                Text(start, style: .timer).monospacedDigit()
-                            }
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(habit.tint)
-                        } else if let detail = data.detail(habit, on: day, today: store.today) {
+                        // A running timer shows in the banner at the top, not here as well.
+                        if let detail = data.detail(habit, on: day, today: store.today) {
                             Text(detail)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -543,7 +603,7 @@ struct HabitRow: View {
             }
             .buttonStyle(.plain)
 
-            if habit.isTimed && day == store.today {
+            if habit.isTimed && day == store.today && timerStart == nil {
                 timerButton
             }
 
@@ -583,6 +643,11 @@ struct HabitRow: View {
                 .presentationDetents([.height(300)])
         }
         .sheet(isPresented: $pausing) { PauseSheet(selected: [habit.id]) }
+        .sheet(isPresented: $choosingStart) {
+            TimerStartSheet(habit: habit, current: timerStart) { start in
+                store.change { $0.startTimer(habit.id, from: start) }
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(habit.name)
         .accessibilityValue(accessibilityValue)
@@ -673,9 +738,11 @@ struct HabitRow: View {
         if habit.isTimed && day == store.today {
             if timerStart != nil {
                 Button("Stop Timer", systemImage: "stop") { store.change { $0.stopTimer(habit.id) } }
+                Button("Change Start…", systemImage: "clock.arrow.circlepath") { choosingStart = true }
                 Button("Discard Timer", systemImage: "xmark", role: .destructive) { store.change { $0.cancelTimer(habit.id) } }
             } else {
                 Button("Start Timer", systemImage: "play") { store.change { $0.startTimer(habit.id) } }
+                Button("Started Earlier…", systemImage: "clock.arrow.circlepath") { choosingStart = true }
             }
         }
         if habit.isGroup && day == store.today {
@@ -1007,26 +1074,42 @@ private struct TodaySummaryCard: View {
 private struct ActiveTimerBanner: View {
     let habit: Habit
     let start: Date
+    /// Opens the start time, for time spent before the timer was turned on.
+    let adjust: () -> Void
     let stop: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            HabitIcon(symbol: habit.symbol, color: habit.tint, size: 32)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(habit.name)
-                    .font(.subheadline.weight(.semibold))
-                HStack(spacing: 4) {
-                    Image(systemName: "timer")
-                    Text(start, style: .timer).monospacedDigit()
+            Button(action: adjust) {
+                HStack(spacing: 12) {
+                    HabitIcon(symbol: habit.symbol, color: habit.tint, size: 32)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(habit.name)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        HStack(spacing: 4) {
+                            Image(systemName: "timer")
+                            Text(start, style: .timer).monospacedDigit()
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(habit.tint)
+                    }
+                    Spacer(minLength: 0)
                 }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(habit.tint)
+                .contentShape(.rect)
             }
+            .buttonStyle(.plain)
+            .accessibilityHint("Changes when the timer started")
             Spacer()
-            Button("Stop", systemImage: "stop.fill", action: stop)
-                .buttonStyle(.glassProminent)
-                .tint(habit.tint)
-                .controlSize(.small)
+            Button(action: stop) {
+                Image(systemName: "stop.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 38, height: 38)
+                    .background(Circle().fill(habit.tint))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Stop Timer")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

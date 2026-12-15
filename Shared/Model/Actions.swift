@@ -118,6 +118,17 @@ extension KevesData {
         return added
     }
 
+    /// Moves a running timer's start, for time spent before it was started. Never later than now.
+    mutating func moveTimerStart(_ id: UUID, to start: Date, now: Date = .now) {
+        guard timers[id.uuidString] != nil else { return }
+        timers[id.uuidString] = min(start, now)
+    }
+
+    /// Starts a timer at `start`, or moves it there if it is already running.
+    mutating func startTimer(_ id: UUID, from start: Date, now: Date = .now) {
+        if timerStart(id) != nil { moveTimerStart(id, to: start, now: now) } else { startTimer(id, at: min(start, now)) }
+    }
+
     mutating func cancelTimer(_ id: UUID) {
         timers[id.uuidString] = nil
     }

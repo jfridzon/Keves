@@ -109,7 +109,8 @@ final class HabitStore {
         }
         let data = data
         let day = day ?? today
-        Task { await Sync.afterChange(data, day: day) }
+        // Sample data never touches the real Live Activities or reminders.
+        if !StoreFile.isDemo { Task { await Sync.afterChange(data, day: day) } }
         scheduleReminders()
         KevesShortcuts.updateAppShortcutParameters()
     }
