@@ -18,6 +18,15 @@ enum TimerRoute {
         NotificationCenter.default.post(name: notification, object: nil)
     }
 
+    /// What tapping a timer's Live Activity opens.
+    static func url(_ id: UUID) -> URL? { URL(string: "keves://timer/\(id.uuidString)") }
+
+    /// The habit in a URL from `url(_:)`.
+    static func habit(in url: URL) -> UUID? {
+        guard url.scheme == "keves", url.host() == "timer" else { return nil }
+        return UUID(uuidString: url.lastPathComponent)
+    }
+
     static func take() -> UUID? {
         guard let value = defaults.string(forKey: key) else { return nil }
         defaults.removeObject(forKey: key)
@@ -58,7 +67,8 @@ struct OpenTimerIntent: OpenIntent {
     }
 }
 
-/// The Control Center toggle: starts or stops a habit's timer.
+/// The Control Center toggle: brings up the Live Activity to choose when the timer started,
+/// or stops it.
 struct ToggleTimerIntent: SetValueIntent, LiveActivityIntent {
     static var title: LocalizedStringResource { "Start or Stop a Timer" }
     static var isDiscoverable: Bool { false }
@@ -70,11 +80,21 @@ struct ToggleTimerIntent: SetValueIntent, LiveActivityIntent {
     init(habit: HabitEntity?) { self.habit = habit }
 
     func perform() async throws -> some IntentResult {
+        let current = StoreFile.read()
+        guard let target = current.timedHabit(habit) else { return .result() }
+        if TimerPicker.activity(target.id) != nil {
+            // A second tap while choosing puts it away.
+            await TimerPicker.cancel(target.id)
+            return .result()
+        }
+        if value {
+            if current.timerStart(target.id) == nil { await TimerPicker.open(target) }
+            return .result()
+        }
         var day = Day(ordinal: 0)
         let data = StoreFile.update { data in
             day = Day(.now, dayStart: data.settings.dayStart)
-            guard let id = data.timedHabit(habit)?.id else { return }
-            if value { data.startTimer(id) } else { data.stopTimer(id) }
+            data.stopTimer(target.id)
         }
         await Sync.afterChange(data, day: day)
         return .result()
@@ -115,33 +135,6 @@ struct StartTimerAtIntent: LiveActivityIntent {
         let calendar = Calendar.current
         let parts = calendar.dateComponents([.hour, .minute], from: time)
         return calendar.date(bySettingHour: parts.hour ?? 0, minute: parts.minute ?? 0, second: 0, of: now) ?? time
-    }
-}
-
-/// "+5 min" on the Live Activity: the timer counts from that much earlier.
-struct AddTimerMinutesIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource { "Add Minutes to a Timer" }
-    static var isDiscoverable: Bool { false }
-
-    @Parameter(title: "Habit") var habitID: String
-    @Parameter(title: "Minutes") var minutes: Int
-
-    init() {}
-    init(habitID: UUID, minutes: Int) {
-        self.habitID = habitID.uuidString
-        self.minutes = minutes
-    }
-
-    func perform() async throws -> some IntentResult {
-        guard let id = UUID(uuidString: habitID) else { return .result() }
-        var day = Day(ordinal: 0)
-        let data = StoreFile.update { data in
-            day = Day(.now, dayStart: data.settings.dayStart)
-            guard let start = data.timerStart(id) else { return }
-            data.moveTimerStart(id, to: start.addingTimeInterval(-Double(minutes) * 60))
-        }
-        await Sync.afterChange(data, day: day)
-        return .result()
     }
 }
 

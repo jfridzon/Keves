@@ -86,7 +86,19 @@ struct TimerAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var running: Bool = true
         /// Where the timer counts from once it has been moved back; nil keeps `start`.
+        /// While choosing, set only when the timer was already running.
         var start: Date?
+        /// While choosing when it started: how many minutes before `pickedAt`. nil once it runs.
+        var minutesAgo: Int?
+        var pickedAt: Date?
+
+        var isPicking: Bool { minutesAgo != nil }
+
+        /// The start being chosen.
+        var pickedStart: Date? {
+            guard let minutesAgo, let pickedAt else { return nil }
+            return pickedAt.addingTimeInterval(-Double(minutesAgo) * 60)
+        }
     }
 
     var habitID: UUID
@@ -103,6 +115,23 @@ enum TimerActivity {
     static func sync(_ data: KevesData) async {
         // End activities whose timer stopped; move the ones whose start moved.
         for activity in Activity<TimerAttributes>.activities {
+            let state = activity.content.state
+            if state.isPicking, state.start == nil, let start = data.timerStart(activity.attributes.habitID) {
+                // Started somewhere else (in Keves, Siri) while choosing: show it running.
+                await activity.update(.init(state: .init(running: true, start: start), staleDate: nil))
+                TimerPicker.forget(activity.attributes.habitID)
+                continue
+            }
+            if state.isPicking {
+                // Left alone while choosing, unless forgotten or its running timer stopped.
+                let forgotten = state.pickedAt.map { Date.now.timeIntervalSince($0) > 3600 } ?? true
+                let stopped = state.start != nil && data.timerStart(activity.attributes.habitID) == nil
+                if forgotten || stopped {
+                    await activity.end(nil, dismissalPolicy: .immediate)
+                    TimerPicker.forget(activity.attributes.habitID)
+                }
+                continue
+            }
             guard let start = data.timerStart(activity.attributes.habitID) else {
                 await activity.end(nil, dismissalPolicy: .immediate)
                 continue

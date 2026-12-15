@@ -131,61 +131,86 @@ struct TimerLiveActivity: Widget {
         ActivityConfiguration(for: TimerAttributes.self) { context in
             TimerLockScreenView(attributes: context.attributes, state: context.state)
                 .activityBackgroundTint(nil)
+                .widgetURL(context.state.isPicking ? TimerRoute.url(context.attributes.habitID) : nil)
         } dynamicIsland: { context in
             let color = context.attributes.color.color
             let start = context.attributes.start(in: context.state)
+            let picking = context.state.isPicking
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    HStack(spacing: 6) {
-                        SymbolGlyph(symbol: context.attributes.symbol, size: 14, weight: .semibold)
-                        Text(context.attributes.name)
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .foregroundStyle(color)
-                    .padding(.leading, 4)
+                    TimerHabitLabel(attributes: context.attributes)
+                        .padding(.leading, 6)
+                        .padding(.top, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(start, style: .timer)
-                        .font(.subheadline.weight(.bold).monospacedDigit())
-                        .foregroundStyle(color)
+                    if picking {
+                        Button(intent: CancelTimerStartIntent(habitID: context.attributes.habitID)) {
+                            Image(systemName: "xmark")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 28, height: 28)
+                                .background(.white.opacity(0.14), in: .circle)
+                        }
+                        .buttonStyle(.plain)
                         .padding(.trailing, 4)
+                    }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    // Time already spent before it was started, then stop.
-                    HStack(spacing: 8) {
-                        ForEach([5, 15], id: \.self) { minutes in
-                            Button(intent: AddTimerMinutesIntent(habitID: context.attributes.habitID, minutes: minutes)) {
-                                Text("+\(minutes) min")
-                                    .font(.caption.weight(.semibold))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 6)
+                    if picking {
+                        HStack(alignment: .center, spacing: 10) {
+                            TimerPickedTime(state: context.state, color: color, size: 26)
+                            Spacer(minLength: 4)
+                            TimerPickerButtons(attributes: context.attributes, state: context.state, side: 40)
+                        }
+                        .padding(.horizontal, 6)
+                    } else {
+                        HStack(alignment: .center, spacing: 10) {
+                            Text(start, style: .timer)
+                                .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
+                                .foregroundStyle(color)
+                                .lineLimit(1)
+                            Spacer(minLength: 4)
+                            Button(intent: ChangeTimerStartIntent(habitID: context.attributes.habitID)) {
+                                Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
+                                    .font(.body.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 44, height: 44)
+                                    .background(.white.opacity(0.16), in: .circle)
                             }
-                            .buttonStyle(.bordered)
-                            .tint(color)
+                            .buttonStyle(.plain)
+                            Button(intent: StopTimerIntent(habitID: context.attributes.habitID)) {
+                                Image(systemName: "stop.fill")
+                                    .font(.body.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 44, height: 44)
+                                    .background(color, in: .circle)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        Button(intent: StopTimerIntent(habitID: context.attributes.habitID)) {
-                            Label("Stop", systemImage: "stop.fill")
-                                .font(.caption.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(color)
+                        .padding(.horizontal, 6)
                     }
                 }
             } compactLeading: {
                 SymbolGlyph(symbol: context.attributes.symbol, size: 13, weight: .semibold)
                     .foregroundStyle(color)
             } compactTrailing: {
-                // Sized to its digits; `Text(_:style: .timer)` takes the whole width of the island.
-                Text(.currentDate, format: .timer(countingUpIn: start..<Date.distantFuture))
-                    .font(.caption2.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(color)
-                    .frame(maxWidth: 52)
+                if picking {
+                    Text((context.state.pickedStart ?? .now).formatted(date: .omitted, time: .shortened))
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(color)
+                        .frame(maxWidth: 58)
+                } else {
+                    // Sized to its digits; `Text(_:style: .timer)` takes the whole width of the island.
+                    Text(.currentDate, format: .timer(countingUpIn: start..<Date.distantFuture))
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(color)
+                        .frame(maxWidth: 52)
+                }
             } minimal: {
-                Image(systemName: "timer")
+                Image(systemName: picking ? "clock" : "timer")
                     .foregroundStyle(color)
             }
+            .widgetURL(context.state.isPicking ? TimerRoute.url(context.attributes.habitID) : nil)
             .keylineTint(color)
         }
     }

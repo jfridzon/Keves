@@ -34,6 +34,9 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, es]
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.jfridzon.keves
+            CFBundleURLSchemes: [keves]
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

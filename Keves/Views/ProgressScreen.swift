@@ -293,7 +293,7 @@ struct ProgressScreen: View {
             metricTile("Average", value: Format.percent(avg), icon: "chart.line.uptrend.xyaxis")
             metricTile("Streak", value: "\(current)d", icon: "flame.fill")
             metricTile("Best", value: "\(best)d", icon: "trophy.fill")
-            metricTile("100% days", value: "\(perfectCount)", icon: "checkmark.seal.fill")
+            metricTile("Perfect", value: "\(perfectCount)", icon: "checkmark.seal.fill")
         }
     }
 
@@ -311,6 +311,7 @@ struct ProgressScreen: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)

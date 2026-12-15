@@ -48,6 +48,10 @@ struct RootView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: TimerRoute.notification)) { _ in takeTimerRoute() }
             .task { takeTimerRoute() }
+            .onOpenURL { url in
+                // A tap on the timer's Live Activity while choosing its start: the ruler.
+                if let id = TimerRoute.habit(in: url) { TimerRoute.request(id) }
+            }
             .onChange(of: scenePhase) { _, phase in if phase == .active { takeTimerRoute() } }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 10) {
@@ -66,8 +70,11 @@ struct RootView: View {
         GlassEffectContainer(spacing: 10) {
             HStack(spacing: 10) {
                 contextBubble
+                // Plain glass: interactive glass would take the touch from the segments.
                 tabBarBubble
-                    .glassBubble()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 62)
+                    .glassEffect(.regular, in: .capsule)
             }
         }
     }

@@ -176,9 +176,3 @@ struct MinuteRuler: View {
     }
 }
 
-extension Format {
-    /// "45 min", "1 h", "1 h 30 min".
-    static func minutes(_ total: Int) -> String {
-        Duration.seconds(total * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
-    }
-}

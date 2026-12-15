@@ -367,6 +367,11 @@ extension KevesData {
 }
 
 enum Format {
+    /// "45 min", "1 h", "1 h 30 min".
+    static func minutes(_ total: Int) -> String {
+        Duration.seconds(total * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
+
     static func clock(_ minutes: Int) -> String {
         let date = Calendar.current.date(from: DateComponents(hour: minutes / 60, minute: minutes % 60)) ?? .now
         return date.formatted(date: .omitted, time: .shortened)

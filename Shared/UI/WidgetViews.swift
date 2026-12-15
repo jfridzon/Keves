@@ -406,39 +406,154 @@ struct TimerLockScreenView: View {
     let attributes: TimerAttributes
     let state: TimerAttributes.ContentState
 
+    private var color: Color { attributes.color.color }
+
     var body: some View {
-        HStack(spacing: 10) {
-            SymbolGlyph(symbol: attributes.symbol, size: 14, weight: .semibold)
+        Group {
+            if state.isPicking { picking } else { running }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
+    /// Choosing when it started: how long ago, the clock time that makes, −/+ and Start.
+    private var picking: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                TimerHabitLabel(attributes: attributes)
+                Spacer(minLength: 6)
+                Button(intent: CancelTimerStartIntent(habitID: attributes.habitID)) {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, height: 28)
+                        .background(.white.opacity(0.14), in: .circle)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Cancel")
+            }
+            HStack(alignment: .center, spacing: 10) {
+                TimerPickedTime(state: state, color: color, size: 30)
+                Spacer(minLength: 4)
+                TimerPickerButtons(attributes: attributes, state: state, side: 44)
+            }
+        }
+    }
+
+    /// Running: the time so far, change its start, stop.
+    private var running: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                TimerHabitLabel(attributes: attributes)
+                Text(attributes.start(in: state), style: .timer)
+                    .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(color)
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 6)
+            Button(intent: ChangeTimerStartIntent(habitID: attributes.habitID)) {
+                Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 48, height: 48)
+                    .background(.white.opacity(0.16), in: .circle)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Change Start")
+            Button(intent: StopTimerIntent(habitID: attributes.habitID)) {
+                Image(systemName: "stop.fill")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 48, height: 48)
+                    .background(color, in: .circle)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Stop Timer")
+        }
+    }
+}
+
+/// The habit's symbol and name, small, above a timer.
+struct TimerHabitLabel: View {
+    let attributes: TimerAttributes
+
+    var body: some View {
+        HStack(spacing: 6) {
+            SymbolGlyph(symbol: attributes.symbol, size: 13, weight: .semibold)
                 .foregroundStyle(attributes.color.color)
             Text(attributes.name)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
-            Spacer(minLength: 6)
-            Text(attributes.start(in: state), style: .timer)
-                .font(.subheadline.weight(.bold).monospacedDigit())
-                .foregroundStyle(attributes.color.color)
-                .contentTransition(.numericText())
-            // Time already spent before the timer was started.
-            Button(intent: AddTimerMinutesIntent(habitID: attributes.habitID, minutes: 5)) {
-                Text("+5")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(attributes.color.color)
-                    .frame(width: 34, height: 26)
-                    .background(attributes.color.color.opacity(0.18), in: .capsule)
+        }
+    }
+}
+
+/// "20 min ago · since 4:40 PM", or "Now".
+struct TimerPickedTime: View {
+    let state: TimerAttributes.ContentState
+    let color: Color
+    let size: CGFloat
+
+    var body: some View {
+        let minutes = state.minutesAgo ?? 0
+        VStack(alignment: .leading, spacing: 0) {
+            Text(minutes == 0 ? String(localized: "Now") : String(localized: "\(Format.minutes(minutes)) ago"))
+                .font(.system(size: size, weight: .semibold, design: .rounded).monospacedDigit())
+                .foregroundStyle(color)
+                .contentTransition(.numericText(value: Double(minutes)))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if let start = state.pickedStart {
+                Text("Since \(start.formatted(date: .omitted, time: .shortened))")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Add 5 minutes")
-            Button(intent: StopTimerIntent(habitID: attributes.habitID)) {
-                Image(systemName: "stop.fill")
-                    .font(.caption2.weight(.bold))
+        }
+        .animation(.snappy, value: minutes)
+    }
+}
+
+/// −5, +5 and Start, as round buttons like the system Timer's.
+struct TimerPickerButtons: View {
+    let attributes: TimerAttributes
+    let state: TimerAttributes.ContentState
+    let side: CGFloat
+
+    var body: some View {
+        let minutes = state.minutesAgo ?? 0
+        HStack(spacing: 8) {
+            step(-5, "minus", disabled: minutes == 0)
+            step(5, "plus", disabled: minutes >= 720)
+            Button(intent: ConfirmTimerStartIntent(habitID: attributes.habitID)) {
+                Image(systemName: state.start == nil ? "play.fill" : "checkmark")
+                    .font(.system(size: side * 0.38, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 26, height: 26)
+                    .frame(width: side + 6, height: side + 6)
                     .background(attributes.color.color, in: .circle)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(state.start == nil ? "Start Timer" : "Save")
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
+    }
+
+    private func step(_ minutes: Int, _ symbol: String, disabled: Bool) -> some View {
+        Button(intent: NudgeTimerStartIntent(habitID: attributes.habitID, minutes: minutes)) {
+            VStack(spacing: 0) {
+                Image(systemName: symbol)
+                    .font(.system(size: side * 0.3, weight: .bold))
+                Text("5")
+                    .font(.system(size: side * 0.24, weight: .bold, design: .rounded))
+            }
+            .foregroundStyle(.white.opacity(disabled ? 0.3 : 1))
+            .frame(width: side, height: side)
+            .background(.white.opacity(0.16), in: .circle)
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(minutes > 0 ? "5 minutes earlier" : "5 minutes later")
     }
 }
 

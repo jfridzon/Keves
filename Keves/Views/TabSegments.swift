@@ -23,8 +23,12 @@ struct TabSegments: UIViewRepresentable {
         control.setTitleTextAttributes([.foregroundColor: accent], for: .selected)
         control.setTitleTextAttributes([.foregroundColor: UIColor.label], for: .normal)
         control.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        // Watches for taps on the open tab without competing with the control's own touch handling.
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped))
         tap.cancelsTouchesInView = false
+        tap.delaysTouchesBegan = false
+        tap.delaysTouchesEnded = false
+        tap.delegate = context.coordinator
         control.addGestureRecognizer(tap)
         return control
     }
@@ -41,11 +45,18 @@ struct TabSegments: UIViewRepresentable {
     }
 
     @MainActor
-    final class Coordinator: NSObject {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var parent: TabSegments
         private var lastChange = Date.distantPast
 
         init(_ parent: TabSegments) { self.parent = parent }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRequireFailureOf other: UIGestureRecognizer) -> Bool { false }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool { false }
 
         @objc func changed(_ control: UISegmentedControl) {
             lastChange = .now

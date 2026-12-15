@@ -13,6 +13,10 @@ struct WidgetGallery: View {
         let morning = data.groups.first
         ScrollView {
             VStack(spacing: 22) {
+                if ProcessInfo.processInfo.arguments.contains("-timer"),
+                   let habit = data.active.first(where: \.isTimed) ?? data.active.first(where: { !$0.isGroup }) {
+                    timerPreviews(habit)
+                }
                 HStack(spacing: 22) {
                     tile(170, 170) { GridWidgetView(data: data, habit: morning, today: today, family: .systemSmall) }
                     tile(170, 170) { TodayWidgetView(data: data, habit: data.topLevel.first { !$0.isGroup && $0.kind == .avoid }, today: today, family: .systemSmall) }
@@ -41,6 +45,23 @@ struct WidgetGallery: View {
             .frame(maxWidth: .infinity)
         }
         .background(backdrop)
+    }
+
+    /// The timer's Live Activity on the Lock Screen: choosing its start, then running.
+    @ViewBuilder
+    private func timerPreviews(_ habit: Habit) -> some View {
+        let now = Date.now
+        let attributes = TimerAttributes(habitID: habit.id, name: habit.name, symbol: habit.symbol, color: habit.color, start: now)
+        ForEach([0, 40], id: \.self) { minutes in
+            TimerLockScreenView(attributes: attributes, state: .init(running: false, minutesAgo: minutes, pickedAt: now))
+                .frame(width: 364)
+                .background(.black.opacity(0.75), in: .rect(cornerRadius: 24, style: .continuous))
+                .environment(\.colorScheme, .dark)
+        }
+        TimerLockScreenView(attributes: attributes, state: .init(running: true, start: now.addingTimeInterval(-2400)))
+            .frame(width: 364)
+            .background(.black.opacity(0.75), in: .rect(cornerRadius: 24, style: .continuous))
+            .environment(\.colorScheme, .dark)
     }
 
     private var backdrop: some View {
