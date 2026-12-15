@@ -307,28 +307,6 @@ struct TimerPartialOrderTests {
         #expect(data.timerStart(habit.id) == nil)
     }
 
-    @Test func laterShiftsNeverStartBeforeTheLastOneEnded() {
-        var data = KevesData()
-        var habit = Habit(name: "Work", kind: .amount, created: today)
-        habit.timer = true
-        habit.unit = "min"
-        data.habits = [habit]
-        // First shift, 9:00 to 11:00.
-        data.startTimer(habit.id, from: at(9, 0), now: at(9, 0))
-        data.stopTimer(habit.id, at: at(11, 0))
-        #expect(data.lastTimerStop(habit.id, now: at(13, 0)) == at(11, 0))
-        // Back at 13:00, saying it started at 10:30: it counts from 11:00, not twice.
-        data.startTimer(habit.id, from: at(10, 30), now: at(13, 0))
-        #expect(data.timerStart(habit.id) == at(11, 0))
-        // Moving it back can't cross 11:00 either; a later start is kept.
-        data.moveTimerStart(habit.id, to: at(10, 0), now: at(13, 0))
-        #expect(data.timerStart(habit.id) == at(11, 0))
-        data.moveTimerStart(habit.id, to: at(12, 40), now: at(13, 0))
-        #expect(data.timerStart(habit.id) == at(12, 40))
-        data.stopTimer(habit.id, at: at(13, 0))
-        #expect(data.entry(habit.id, on: today)?.value == 140)
-    }
-
     @Test func timerFindsItsPlannedTime() {
         var data = KevesData()
         var habit = Habit(name: "Work", kind: .amount, created: today)

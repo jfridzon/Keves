@@ -170,7 +170,14 @@ struct StartTimerEarlierIntent: LiveActivityIntent {
     init() {}
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        .result(dialog: await TimerStart.begin(habit, at: .now.addingTimeInterval(-Double(minutes) * 60)))
+        var day = Day(ordinal: 0)
+        let start = Date.now.addingTimeInterval(-Double(minutes) * 60)
+        let data = StoreFile.update { data in
+            day = Day(.now, dayStart: data.settings.dayStart)
+            data.startTimer(habit.id, from: start)
+        }
+        await Sync.afterChange(data, day: day)
+        return .result(dialog: "\(habit.name) counts from \(minutes) minutes ago.")
     }
 }
 

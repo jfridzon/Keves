@@ -42,7 +42,7 @@ struct RootView: View {
                 }
             }
             .sheet(item: $timerHabit) { habit in
-                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id), lastStop: store.data.lastTimerStop(habit.id)) { start in
+                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id)) { start in
                     store.change { $0.startTimer(habit.id, from: start) }
                 }
             }
@@ -251,7 +251,7 @@ struct TodayView: View {
             .sheet(isPresented: $showsPause) { PauseSheet() }
             .sheet(isPresented: $showsReorder) { ReorderHabitsSheet() }
             .sheet(item: $adjustingTimer) { habit in
-                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id), lastStop: store.data.lastTimerStop(habit.id)) { start in
+                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id)) { start in
                     store.change { $0.startTimer(habit.id, from: start) }
                 }
             }
@@ -448,13 +448,6 @@ struct TodayView: View {
                 if !timedHabits.isEmpty {
                     Menu("Start Timer", systemImage: "timer") {
                         ForEach(timedHabits) { item in
-                            Button(item.name) {
-                                store.change { $0.startTimer(item.id) }
-                            }
-                        }
-                    }
-                    Menu("Started Earlier", systemImage: "clock.arrow.circlepath") {
-                        ForEach(timedHabits) { item in
                             Button(item.name) { adjustingTimer = item }
                         }
                     }
@@ -602,7 +595,7 @@ struct HabitRow: View {
         }
         .sheet(isPresented: $pausing) { PauseSheet(selected: [habit.id]) }
         .sheet(isPresented: $choosingStart) {
-            TimerStartSheet(habit: habit, current: timerStart, lastStop: store.data.lastTimerStop(habit.id)) { start in
+            TimerStartSheet(habit: habit, current: timerStart) { start in
                 store.change { $0.startTimer(habit.id, from: start) }
             }
         }
@@ -652,13 +645,11 @@ struct HabitRow: View {
         return q
     }
 
-    /// Start, or stop and add the time.
+    /// Opens when it started (Now by default) and starts from there; stops if running.
     private var timerButton: some View {
         let running = timerStart != nil
         return Button {
-            store.change { data in
-                if running { data.stopTimer(habit.id) } else { data.startTimer(habit.id) }
-            }
+            if running { store.change { $0.stopTimer(habit.id) } } else { choosingStart = true }
         } label: {
             Image(systemName: running ? "stop.fill" : "play.fill")
                 .font(.system(size: checkSize * 0.36, weight: .semibold))
@@ -699,8 +690,8 @@ struct HabitRow: View {
                 Button("Change Start…", systemImage: "clock.arrow.circlepath") { choosingStart = true }
                 Button("Discard Timer", systemImage: "xmark", role: .destructive) { store.change { $0.cancelTimer(habit.id) } }
             } else {
-                Button("Start Timer", systemImage: "play") { store.change { $0.startTimer(habit.id) } }
-                Button("Started Earlier…", systemImage: "clock.arrow.circlepath") { choosingStart = true }
+                Button("Start Timer…", systemImage: "play") { choosingStart = true }
+                Button("Start Now", systemImage: "play.fill") { store.change { $0.startTimer(habit.id) } }
             }
         }
         if habit.isGroup && day == store.today {

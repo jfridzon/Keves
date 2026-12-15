@@ -107,24 +107,10 @@ extension KevesData {
         timers[id.uuidString] = now
     }
 
-    /// The earliest a timer can count from: twelve hours back, and never before its last
-    /// shift ended, so going back several times a day doesn't count any time twice.
-    func earliestTimerStart(_ id: UUID, now: Date = .now) -> Date {
-        let floor = now.addingTimeInterval(-12 * 3600)
-        guard let stop = timerStops[id.uuidString], stop > floor else { return floor }
-        return min(stop, now)
-    }
-
-    /// When the last shift ended, if it was within the last twelve hours.
-    func lastTimerStop(_ id: UUID, now: Date = .now) -> Date? {
-        timerStops[id.uuidString].flatMap { now.timeIntervalSince($0) < 12 * 3600 ? $0 : nil }
-    }
-
     /// Stops the timer and adds the time to the day it started on. Returns what was added.
     @discardableResult
     mutating func stopTimer(_ id: UUID, at now: Date = .now) -> Double? {
         guard let habit = habit(id), let start = timers.removeValue(forKey: id.uuidString) else { return nil }
-        timerStops[id.uuidString] = now
         let seconds = max(now.timeIntervalSince(start), 0)
         let added = habit.timerCountsMinutes ? seconds / 60 : seconds / 3600
         let day = Day(start, dayStart: settings.dayStart)
@@ -135,13 +121,12 @@ extension KevesData {
     /// Moves a running timer's start, for time spent before it was started. Never later than now.
     mutating func moveTimerStart(_ id: UUID, to start: Date, now: Date = .now) {
         guard timers[id.uuidString] != nil else { return }
-        timers[id.uuidString] = min(max(start, earliestTimerStart(id, now: now)), now)
+        timers[id.uuidString] = min(start, now)
     }
 
     /// Starts a timer at `start`, or moves it there if it is already running.
     mutating func startTimer(_ id: UUID, from start: Date, now: Date = .now) {
-        let start = min(max(start, earliestTimerStart(id, now: now)), now)
-        if timerStart(id) != nil { moveTimerStart(id, to: start, now: now) } else { startTimer(id, at: start) }
+        if timerStart(id) != nil { moveTimerStart(id, to: start, now: now) } else { startTimer(id, at: min(start, now)) }
     }
 
     mutating func cancelTimer(_ id: UUID) {

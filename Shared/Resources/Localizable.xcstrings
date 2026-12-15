@@ -48,6 +48,22 @@
         }
       }
     },
+    "%@ counts from %lld minutes ago.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ counts from %2$lld minutes ago."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cuenta desde hace %lld minutos."
+          }
+        }
+      }
+    },
     "%@ done.": {
       "localizations": {
         "es": {
@@ -1552,16 +1568,6 @@
         }
       }
     },
-    "Last shift ended at %@": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El turno anterior terminó a las %@"
-          }
-        }
-      }
-    },
     "Last year": {
       "localizations": {
         "es": {
@@ -2702,6 +2708,16 @@
         }
       }
     },
+    "Start Now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar ahora"
+          }
+        }
+      }
+    },
     "Start Routine": {
       "localizations": {
         "es": {
@@ -2728,6 +2744,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar temporizador"
+          }
+        }
+      }
+    },
+    "Start Timer…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar temporizador…"
           }
         }
       }
@@ -2808,16 +2834,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empecé antes"
-          }
-        }
-      }
-    },
-    "Started Earlier…": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empecé antes…"
           }
         }
       }
