@@ -393,27 +393,6 @@ extension KevesData {
         }
     }
 
-    /// "Today", "Yesterday" or the weekday.
-    func dayTitle(_ day: Day, today: Day) -> String {
-        if day == today { return String(localized: "Today") }
-        if day == today.advanced(by: -1) { return String(localized: "Yesterday") }
-        return day.noon().formatted(.dateTime.weekday(.wide))
-    }
-
-    /// "Dec 14", plus the Hebrew date and Shabbat or Yom Tov when the Jewish calendar is on.
-    func daySubtitle(_ day: Day) -> String {
-        var parts = [day.noon().formatted(.dateTime.month(.abbreviated).day())]
-        if settings.jewishCalendar {
-            if settings.showsHebrewDate { parts.append(JewishCalendar.hebrewDate(day)) }
-            if day.isShabbat {
-                parts.append(String(localized: "Shabbat"))
-            } else if JewishCalendar.isYomTov(day, diaspora: settings.diaspora) {
-                parts.append(String(localized: "Yom Tov"))
-            }
-        }
-        return parts.joined(separator: " · ")
-    }
-
     /// The number inside the round control for count and amount habits.
     func checkLabel(_ habit: Habit, on day: Day) -> String? {
         guard !habit.isGroup, habit.kind == .count || habit.kind == .amount else { return nil }

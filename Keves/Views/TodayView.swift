@@ -49,13 +49,13 @@ struct RootView: View {
 
     // MARK: Bottom bar
 
-    /// Two Liquid Glass bubbles that split the width: tabs pinned left, the tab's own control pinned right.
+    /// Two Liquid Glass bubbles that split the width: the tab's own control pinned left, tabs pinned right.
     private var bottomBar: some View {
         GlassEffectContainer(spacing: 10) {
             HStack(spacing: 10) {
+                contextBubble
                 tabBarBubble
                     .glassBubble()
-                contextBubble
             }
         }
     }
@@ -65,8 +65,7 @@ struct RootView: View {
         switch tab {
         case 0:
             DayScrubberBar(
-                title: store.data.dayTitle(activeDay, today: store.today),
-                subtitle: store.data.daySubtitle(activeDay),
+                weekday: activeDay.noon().formatted(.dateTime.weekday(.wide)).capitalized(with: .current),
                 isToday: isToday,
                 onStep: { delta in
                     let next = activeDay.advanced(by: delta)
@@ -100,9 +99,9 @@ struct RootView: View {
                     }
                 }
             } label: {
-                bubbleLabel(icon: "line.3.horizontal.decrease",
-                            title: insightsHabitID.flatMap { store.data.habit($0)?.name } ?? String(localized: "All habits"),
-                            subtitle: String(localized: "Filter"))
+                let habit = insightsHabitID.flatMap { store.data.habit($0) }
+                bubbleLabel(icon: habit.map { CustomSymbol.sfSymbolName(for: $0.symbol) } ?? "line.3.horizontal.decrease",
+                            title: habit?.name ?? String(localized: "All habits"))
             }
             .buttonStyle(.plain)
         default:
@@ -116,38 +115,34 @@ struct RootView: View {
                 Divider()
                 Toggle("Groups Only", systemImage: "square.stack", isOn: $progressGroupsOnly)
             } label: {
-                bubbleLabel(icon: "slider.horizontal.3",
-                            title: String(localized: progressPeriod.title),
-                            subtitle: progressGroupsOnly
-                                ? String(localized: "\(String(localized: progressSort.title)) · Groups")
-                                : String(localized: progressSort.title))
+                bubbleLabel(icon: progressSort == .manual ? "slider.horizontal.3" : progressSort.symbol,
+                            title: progressGroupsOnly
+                                ? String(localized: "\(String(localized: progressPeriod.title)) · Groups")
+                                : String(localized: progressPeriod.title))
             }
             .buttonStyle(.plain)
         }
     }
 
-    private func bubbleLabel(icon: String, title: String, subtitle: String) -> some View {
-        HStack(spacing: 10) {
+    /// The selected filter's name, whole: long names wrap to a second line and shrink a little
+    /// rather than being cut off.
+    private func bubbleLabel(icon: String, title: String) -> some View {
+        HStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Color.accentColor)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .contentTransition(.opacity)
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(.opacity)
             Spacer(minLength: 0)
-            Image(systemName: "chevron.up.chevron.down")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
         }
-        .padding(.horizontal, 20)
+        .padding(.leading, 18)
+        .padding(.trailing, 12)
         .glassBubble()
         .contentShape(.capsule)
     }
@@ -1097,8 +1092,7 @@ private struct ReorderHabitsSheet: View {
 /// The whole bubble is one swipe surface: swipe right for the day before, left for the
 /// day after. The chevrons only hint at the gesture; the date follows the finger a little.
 private struct DayScrubberBar: View {
-    let title: String
-    let subtitle: String
+    let weekday: String
     let isToday: Bool
     let onStep: (Int) -> Void
     @GestureState private var drag: CGFloat = 0
@@ -1106,16 +1100,10 @@ private struct DayScrubberBar: View {
     var body: some View {
         HStack(spacing: 0) {
             Image(systemName: "chevron.compact.left")
-            VStack(spacing: 1) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            Text(weekday)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity)
             .offset(x: drag)
             .contentTransition(.numericText())
@@ -1142,7 +1130,7 @@ private struct DayScrubberBar: View {
                 }
         )
         .animation(.keves, value: drag)
-        .sensoryFeedback(.selection, trigger: title + subtitle)
+        .sensoryFeedback(.selection, trigger: weekday)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Swipe to change the day")
         .accessibilityAdjustableAction { direction in

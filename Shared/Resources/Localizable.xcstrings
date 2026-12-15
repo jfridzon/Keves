@@ -1182,16 +1182,6 @@
         }
       }
     },
-    "Filter": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtro"
-          }
-        }
-      }
-    },
     "Floss": {
       "localizations": {
         "es": {
@@ -2462,16 +2452,6 @@
         }
       }
     },
-    "Shabbat": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shabat"
-          }
-        }
-      }
-    },
     "Shabbat and Yom Tov": {
       "localizations": {
         "es": {
@@ -3168,26 +3148,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amarillo"
-          }
-        }
-      }
-    },
-    "Yesterday": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ayer"
-          }
-        }
-      }
-    },
-    "Yom Tov": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iom Tov"
           }
         }
       }
