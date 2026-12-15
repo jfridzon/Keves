@@ -302,6 +302,16 @@
         }
       }
     },
+    "+5": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+5"
+          }
+        }
+      }
+    },
     "0": {
       "localizations": {
         "es": {
@@ -328,16 +338,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "30D"
-          }
-        }
-      }
-    },
-    "5": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5"
           }
         }
       }
@@ -3598,6 +3598,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "−%@"
+          }
+        }
+      }
+    },
+    "−5": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−5"
           }
         }
       }

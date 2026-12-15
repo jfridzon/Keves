@@ -525,8 +525,8 @@ struct TimerPickerButtons: View {
     var body: some View {
         let minutes = state.minutesAgo ?? 0
         HStack(spacing: 8) {
-            step(-5, "minus", disabled: minutes == 0)
-            step(5, "plus", disabled: minutes >= 720)
+            step(-5, disabled: minutes == 0)
+            step(5, disabled: minutes >= 720)
             Button(intent: ConfirmTimerStartIntent(habitID: attributes.habitID)) {
                 Image(systemName: state.start == nil ? "play.fill" : "checkmark")
                     .font(.system(size: side * 0.38, weight: .bold))
@@ -539,14 +539,10 @@ struct TimerPickerButtons: View {
         }
     }
 
-    private func step(_ minutes: Int, _ symbol: String, disabled: Bool) -> some View {
+    private func step(_ minutes: Int, disabled: Bool) -> some View {
         Button(intent: NudgeTimerStartIntent(habitID: attributes.habitID, minutes: minutes)) {
-            VStack(spacing: 0) {
-                Image(systemName: symbol)
-                    .font(.system(size: side * 0.3, weight: .bold))
-                Text("5")
-                    .font(.system(size: side * 0.24, weight: .bold, design: .rounded))
-            }
+            Text(minutes > 0 ? "+5" : "−5")
+                .font(.system(size: side * 0.36, weight: .semibold, design: .rounded))
             .foregroundStyle(.white.opacity(disabled ? 0.3 : 1))
             .frame(width: side, height: side)
             .background(.white.opacity(0.16), in: .circle)
