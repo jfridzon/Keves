@@ -141,11 +141,7 @@ struct RootView: View {
     }
 
     private var tabItems: [(label: LocalizedStringKey, icon: String)] {
-        var items: [(label: LocalizedStringKey, icon: String)] = [
-            ("Today", "checkmark.circle"),
-            ("Progress", "chart.xyaxis.line"),
-        ]
-        return items
+        [("Today", "checkmark.circle"), ("Progress", "chart.xyaxis.line")]
     }
 
     /// The tabs. Tap one, or press and slide: a glass lens follows the finger and the tab
