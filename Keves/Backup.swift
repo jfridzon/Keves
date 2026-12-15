@@ -25,3 +25,21 @@ enum Backup {
         }
     }
 }
+
+/// Keves files put in Documents/Add (Files › On My iPhone › Keves › Add, or from a Mac with
+/// `devicectl`) add their habits when the app opens, leaving out names already in use.
+/// Each file is removed once it is read.
+enum HabitInbox {
+    static var folder: URL { URL.documentsDirectory.appending(path: "Add") }
+
+    static func take() -> [KevesData] {
+        guard !StoreFile.isDemo,
+              let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        else { return [] }
+        return files.filter { $0.pathExtension == "json" }.compactMap { file in
+            guard let bytes = try? Data(contentsOf: file), let data = StoreFile.decode(bytes) else { return nil }
+            try? FileManager.default.removeItem(at: file)
+            return data
+        }
+    }
+}

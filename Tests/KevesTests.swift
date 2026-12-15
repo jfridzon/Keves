@@ -449,11 +449,24 @@ struct WeightedAndAnalyticsTests {
         #expect(weekly.last?.total == 3.5)
     }
 
+    @Test func addingHabitsFromAnotherFile() {
+        let day = Day(year: 2026, month: 12, day: 15)
+        var data = KevesData(habits: [Habit(name: "Read", created: day)])
+        var other = KevesData()
+        let group = Habit(name: "Evening", isGroup: true, created: day)
+        other.habits = [Habit(name: "read", created: day), group,
+                        Habit(name: "Journal", parentID: group.id, created: day), Habit(name: "Walk", created: day)]
+        #expect(data.addHabits(from: other) == ["Evening", "Walk", "Journal"])
+        #expect(data.topLevel.map(\.name) == ["Read", "Evening", "Walk"])
+        #expect(data.children(of: group.id).map(\.name) == ["Journal"])
+        #expect(data.addHabits(from: other).isEmpty)
+    }
+
     @Test func biweeklyAndChildRestDayAndWeekTotal() {
         var data = KevesData()
         data.settings.jewishCalendar = true
         let friday = Day(year: 2026, month: 12, day: 11) // Friday
-        let biweekly = Habit(name: "Maaser", schedule: Schedule(mode: .biweekly, weekdays: [6], anchor: friday), created: friday)
+        let biweekly = Habit(name: "Payday", schedule: Schedule(mode: .biweekly, weekdays: [6], anchor: friday), created: friday)
         let group = Habit(name: "Morning", isGroup: true, created: friday.advanced(by: -7))
         var child = Habit(name: "Tzedaka", parentID: group.id, created: friday.advanced(by: -7))
         child.pausesOnRestDays = true

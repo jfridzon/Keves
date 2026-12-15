@@ -12,22 +12,6 @@
         }
       }
     },
-    "%@ / %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ / %2$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / %@"
-          }
-        }
-      }
-    },
     "%@ Timing": {
       "localizations": {
         "es": {
@@ -70,16 +54,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ de %@"
-          }
-        }
-      }
-    },
-    "%@ · Groups": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · Grupos"
           }
         }
       }
@@ -256,38 +230,12 @@
         }
       }
     },
-    "%lldd streak": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Racha de %lld d"
-          }
-        }
-      }
-    },
     "%lld×": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld×"
-          }
-        }
-      }
-    },
-    "%lld× · %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$lld× · %2$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld× · %@"
           }
         }
       }
@@ -328,16 +276,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "1A"
-          }
-        }
-      }
-    },
-    "30 days": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30 días"
           }
         }
       }
@@ -612,16 +550,6 @@
         }
       }
     },
-    "Best first": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mejores primero"
-          }
-        }
-      }
-    },
     "Best: %@": {
       "localizations": {
         "es": {
@@ -782,16 +710,6 @@
         }
       }
     },
-    "Completion rate and share of score": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porcentaje cumplido y peso en el puntaje"
-          }
-        }
-      }
-    },
     "Copied": {
       "localizations": {
         "es": {
@@ -918,16 +836,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Día"
-          }
-        }
-      }
-    },
-    "Day share %@": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Peso en el día %@"
           }
         }
       }
@@ -1292,16 +1200,6 @@
         }
       }
     },
-    "Groups Only": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo grupos"
-          }
-        }
-      }
-    },
     "Habit": {
       "localizations": {
         "es": {
@@ -1318,16 +1216,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hábitos"
-          }
-        }
-      }
-    },
-    "Habits & Weight": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hábitos y peso"
           }
         }
       }
@@ -1388,26 +1276,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Índigo"
-          }
-        }
-      }
-    },
-    "Inside Group": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dentro del grupo"
-          }
-        }
-      }
-    },
-    "Insights": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Insights"
           }
         }
       }
@@ -1592,16 +1460,6 @@
         }
       }
     },
-    "Longest streak": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Racha más larga"
-          }
-        }
-      }
-    },
     "Make the bed": {
       "localizations": {
         "es": {
@@ -1772,16 +1630,6 @@
         }
       }
     },
-    "My order": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mi orden"
-          }
-        }
-      }
-    },
     "Name": {
       "localizations": {
         "es": {
@@ -1798,16 +1646,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Azul marino"
-          }
-        }
-      }
-    },
-    "Needs work first": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Por mejorar primero"
           }
         }
       }
@@ -1938,16 +1776,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todavía sin hacer"
-          }
-        }
-      }
-    },
-    "Nothing to chart yet": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nada que graficar todavía"
           }
         }
       }
@@ -2138,16 +1966,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Perfecto"
-          }
-        }
-      }
-    },
-    "Period": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Periodo"
           }
         }
       }
@@ -2852,16 +2670,6 @@
         }
       }
     },
-    "This week": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta semana"
-          }
-        }
-      }
-    },
     "Those days are left out instead of counting as missed.": {
       "localizations": {
         "es": {
@@ -2968,16 +2776,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total"
-          }
-        }
-      }
-    },
-    "Track habits for a few days to see trends and breakdowns.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Registra hábitos por unos días para ver tendencias y detalles."
           }
         }
       }
@@ -3228,16 +3026,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un toque en el widget suma"
-          }
-        }
-      }
-    },
-    "Year": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Año"
           }
         }
       }

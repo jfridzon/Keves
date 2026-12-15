@@ -3,16 +3,20 @@ import SwiftUI
 /// Screens can be opened directly with `-screen <name>` for screenshots.
 enum LaunchScreen {
     static let name = UserDefaults.standard.string(forKey: "screen") ?? ""
+
+    static var tab: Int {
+        switch name {
+        case "progress", "detail", "insights", "charts": 1
+        default: 0
+        }
+    }
 }
 
 struct RootView: View {
     @Environment(HabitStore.self) private var store
-    @State private var tab = LaunchScreen.name == "progress" || LaunchScreen.name == "detail" ? 2 : (LaunchScreen.name == "charts" || LaunchScreen.name == "insights" ? 1 : 0)
+    @State private var tab = LaunchScreen.tab
     @State private var selectedDay: Day?
-    @State private var insightsHabitID: UUID?
-    @AppStorage("period") private var progressPeriod = Period.month
-    @AppStorage("progressSort") private var progressSort = ProgressSort.manual
-    @AppStorage("progressGroupsOnly") private var progressGroupsOnly = false
+    @State private var progressHabitID: UUID?
     @Namespace private var bar
 
     private var activeDay: Day { selectedDay ?? store.today }
@@ -27,22 +31,20 @@ struct RootView: View {
                     TodayView(selected: $selectedDay)
                         .toolbarVisibility(.hidden, for: .tabBar)
                 }
-                Tab("Insights", systemImage: "chart.xyaxis.line", value: 1) {
-                    ChartsView(selectedHabitID: $insightsHabitID)
-                        .toolbarVisibility(.hidden, for: .tabBar)
-                }
-                Tab("Progress", systemImage: "square.grid.3x3.square", value: 2) {
-                    ProgressScreen(period: progressPeriod, sort: progressSort, groupsOnly: progressGroupsOnly) { day in
+                Tab("Progress", systemImage: "chart.xyaxis.line", value: 1) {
+                    ProgressScreen(selectedHabitID: $progressHabitID) { day in
                         selectedDay = (day == store.today) ? nil : day
-                        tab = 0
+                        withAnimation(.keves) { tab = 0 }
                     }
                     .toolbarVisibility(.hidden, for: .tabBar)
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                bottomBar
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 4)
+                VStack(spacing: 10) {
+                    bottomBar
+                }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 4)
             }
         }
     }
@@ -75,50 +77,33 @@ struct RootView: View {
                     }
                 }
             )
-        case 1:
+        default:
             Menu {
-                Button("All habits") { insightsHabitID = nil }
+                Button("All habits") { progressHabitID = nil }
                 Divider()
                 ForEach(store.data.topLevel) { habit in
                     if habit.isGroup {
                         Menu {
-                            Button("All in \(habit.name)") { insightsHabitID = habit.id }
+                            Button("All in \(habit.name)") { progressHabitID = habit.id }
                             Divider()
                             ForEach(store.data.children(of: habit.id)) { child in
-                                Button(child.name) { insightsHabitID = child.id }
+                                Button(child.name) { progressHabitID = child.id }
                             }
                         } label: {
                             Label(habit.name, systemImage: CustomSymbol.sfSymbolName(for: habit.symbol))
                         }
                     } else {
                         Button {
-                            insightsHabitID = habit.id
+                            progressHabitID = habit.id
                         } label: {
                             Label(habit.name, systemImage: CustomSymbol.sfSymbolName(for: habit.symbol))
                         }
                     }
                 }
             } label: {
-                let habit = insightsHabitID.flatMap { store.data.habit($0) }
+                let habit = progressHabitID.flatMap { store.data.habit($0) }
                 bubbleLabel(icon: habit.map { CustomSymbol.sfSymbolName(for: $0.symbol) } ?? "line.3.horizontal.decrease",
                             title: habit?.name ?? String(localized: "All habits"))
-            }
-            .buttonStyle(.plain)
-        default:
-            Menu {
-                Picker("Period", selection: $progressPeriod) {
-                    ForEach(Period.allCases) { Text($0.title).tag($0) }
-                }
-                Picker("Order", selection: $progressSort) {
-                    ForEach(ProgressSort.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
-                }
-                Divider()
-                Toggle("Groups Only", systemImage: "square.stack", isOn: $progressGroupsOnly)
-            } label: {
-                bubbleLabel(icon: progressSort == .manual ? "slider.horizontal.3" : progressSort.symbol,
-                            title: progressGroupsOnly
-                                ? String(localized: "\(String(localized: progressPeriod.title)) · Groups")
-                                : String(localized: progressPeriod.title))
             }
             .buttonStyle(.plain)
         }
@@ -150,8 +135,7 @@ struct RootView: View {
     private var tabBarBubble: some View {
         HStack(spacing: 0) {
             tabButton(0, label: "Today", icon: "checkmark.circle")
-            tabButton(1, label: "Insights", icon: "chart.xyaxis.line")
-            tabButton(2, label: "Progress", icon: "square.grid.3x3.square")
+            tabButton(1, label: "Progress", icon: "chart.xyaxis.line")
         }
         .padding(5)
     }

@@ -14,7 +14,7 @@ Weighted groups, widgets you can tap, and a grid of how each day went. Native Sw
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/today-dark.png"><img src="docs/screenshots/today-light.png" width="23%" alt="Today: the Morning group with four habits, three done"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/progress-dark.png"><img src="docs/screenshots/progress-light.png" width="23%" alt="Progress: a grid of the last months and a row for each habit"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/progress-dark.png"><img src="docs/screenshots/progress-light.png" width="23%" alt="Progress: the last 30 days of every habit, with streaks and a row for each one"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/detail-dark.png"><img src="docs/screenshots/detail-light.png" width="23%" alt="A group's detail: this week, 30 days and year, and each habit inside it"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.png"><img src="docs/screenshots/editor-light.png" width="23%" alt="Editing a group: icon, color, and the share of each habit"></picture>
 </p>
@@ -33,7 +33,7 @@ Weighted groups, widgets you can tap, and a grid of how each day went. Native Sw
 | Amount | 2 hours of study | the amount you logged, typed or timed, against an optional goal |
 | By a time | Wake up by 7 | done on time, or half if late |
 
-**One tap, anywhere.** Mark a habit in the app, on a Home Screen widget, from Control Center or from the reminder itself. A Live Activity keeps a routine on the Lock Screen and in the Dynamic Island while you go through it.
+**One tap, anywhere.** Mark a habit in the app, on a Home Screen widget, from Control Center, with Siri in English or Spanish, or from the reminder itself. A Live Activity keeps a routine on the Lock Screen and in the Dynamic Island while you go through it.
 
 **A grid that shows effort.** Every day is a square whose color gets stronger the more you did, with most of the shading spent between 65% and 95%, and a ring on days you finished completely. Days that don't count, like a day off in a "3 times a week" habit, stay pale instead of showing as misses.
 

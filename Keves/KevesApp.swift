@@ -82,11 +82,15 @@ final class HabitStore {
     func becameActive() {
         now = .now
         reloadFromDisk()
+        for file in HabitInbox.take() { change { $0.addHabits(from: file) } }
         scheduleReminders()
         Backup.save(data, today: today)
         Task {
-            await RoutineActivity.refresh(data)
-            await TimerActivity.sync(data)
+            // Sample data never touches the real Live Activities.
+            if !StoreFile.isDemo {
+                await RoutineActivity.refresh(data)
+                await TimerActivity.sync(data)
+            }
         }
     }
 

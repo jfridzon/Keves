@@ -118,15 +118,10 @@ try:
 except Exception:
     print("0")
 ')
-if [[ "$HAS_ACCOUNT" != "1" ]]; then
-  log "Xcode has no active Apple ID session. Open Xcode > Settings > Accounts and sign in."
-  if (( EXPIRES > 0 && EXPIRES - NOW < 2 * 86400 )) && [[ "$(cat "$STATE/warned" 2>/dev/null)" != "$(date +%F)" ]]; then
-    notify "Keves needs Xcode sign-in to renew. Open Xcode > Settings > Accounts."
-    date +%F > "$STATE/warned"
-  fi
-  exit 1
-fi
-
+# Newer Xcode versions can keep the session where this check doesn't see it, so it is
+# only a hint for the log. Removing cached profiles on this Mac is safe either way: the
+# app on the iPhone keeps working until its own profile runs out.
+[[ "$HAS_ACCOUNT" != "1" ]] && log "No Apple ID session found in Xcode's settings; trying anyway."
 if (( EXPIRES - NOW < RENEW_BELOW )); then
   for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
     [[ -d "$dir" ]] || continue
@@ -142,7 +137,11 @@ if ! xcodebuild -project Keves.xcodeproj -scheme Keves -configuration Release \
      -destination "id=$DEVICE_UDID" -derivedDataPath "$BUILD" \
      -allowProvisioningUpdates -allowProvisioningDeviceRegistration build -quiet; then
   log "Build failed."
-  (( EXPIRES - NOW < 86400 )) && notify "Couldn't renew Keves. Open Terminal and run scripts/install.sh --force."
+  if [[ "$HAS_ACCOUNT" != "1" ]] && (( EXPIRES - NOW < 2 * 86400 )); then
+    notify "Keves can't renew. Check Xcode > Settings > Accounts, then run scripts/install.sh --force."
+  else
+    (( EXPIRES - NOW < 86400 )) && notify "Couldn't renew Keves. Open Terminal and run scripts/install.sh --force."
+  fi
   exit 1
 fi
 APP="$BUILD/Build/Products/Release-iphoneos/Keves.app"

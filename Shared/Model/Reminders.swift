@@ -14,7 +14,7 @@ enum Reminders {
     private static let prefix = "r."
     private static let startPrefix = "t."
     private static let stopPrefix = "x."
-    private static let daysAhead = 7
+    static let daysAhead = 7
 
     static func registerCategory() {
         let done = UNNotificationAction(identifier: doneAction, title: String(localized: "Done"), options: [])
@@ -88,7 +88,9 @@ enum Reminders {
     static func reschedule(_ data: KevesData, now: Date = .now) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests().map(\.identifier)
-            .filter { $0.hasPrefix(prefix) || $0.hasPrefix(startPrefix) }
+            .filter { id in
+                id.hasPrefix(prefix) || id.hasPrefix(startPrefix)
+            }
         center.removePendingNotificationRequests(withIdentifiers: pending)
 
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }

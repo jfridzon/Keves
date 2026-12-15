@@ -37,7 +37,6 @@
 		833526DE3FB29CC82CBE3F4A /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A53B7C6C2D584EE357F0185 /* WidgetViews.swift */; };
 		8463A2A913CE1143CC3279D2 /* KevesMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF26C1E6F68087BD429CB219 /* KevesMark.swift */; };
 		901AE0DF3E0198DD184D15E9 /* KevesWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3342120A03334BCA8AE3DA67 /* KevesWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		919C762DF316AB71D9D6E632 /* ChartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F898FD395EAAEB34D88F3924 /* ChartsView.swift */; };
 		9839D7545F4E52FE1523445F /* Scoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CDD0F142F309031BE726E2 /* Scoring.swift */; };
 		9C96801C3DCA1B4076E161BB /* Day.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754B92FE335D3DCB5F9ED282 /* Day.swift */; };
 		9D220E6CCB4E9310A31A9D73 /* JewishCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */; };
@@ -55,6 +54,7 @@
 		E62FEA16DC37B9FFB7D304FC /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8A709BAEA4853FD493E1488 /* SettingsView.swift */; };
 		E7C5469633C974835A5E5B52 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 207FFBC98F975D7DC65B163B /* TodayView.swift */; };
 		E9321EFCD531A39C39FC9735 /* Day.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754B92FE335D3DCB5F9ED282 /* Day.swift */; };
+		FB6705A1C37AE24F169CE0D0 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 757D20DDD21297021F885EB6 /* AppShortcuts.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -104,6 +104,7 @@
 		6A9DB27519DB446D4AEF7308 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
 		752CB6FA1A58ED219309C92A /* Habit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Habit.swift; sourceTree = "<group>"; };
 		754B92FE335D3DCB5F9ED282 /* Day.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Day.swift; sourceTree = "<group>"; };
+		757D20DDD21297021F885EB6 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
 		7AC9EBC852542BB92F96F1C9 /* KevesWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KevesWidgets.swift; sourceTree = "<group>"; };
 		7C802C61382DB0A3764A54B9 /* RoutineActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineActivity.swift; sourceTree = "<group>"; };
 		7F8C2F5574ACFD23983A20A1 /* Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Actions.swift; sourceTree = "<group>"; };
@@ -127,7 +128,6 @@
 		E8A709BAEA4853FD493E1488 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F0BE20FB0B09BCEA16C2FABF /* KevesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KevesTests.swift; sourceTree = "<group>"; };
 		F45433A1BEB19325A2B13A2A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		F898FD395EAAEB34D88F3924 /* ChartsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -165,6 +165,7 @@
 		320DB4DC605DA93236CFD69D /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				757D20DDD21297021F885EB6 /* AppShortcuts.xcstrings */,
 				22EED013C248EC3054436F48 /* Assets.xcassets */,
 			);
 			path = Resources;
@@ -207,7 +208,6 @@
 		58C5267CBCEAC32A1834573B /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				F898FD395EAAEB34D88F3924 /* ChartsView.swift */,
 				D98FE082FDC17AFE463AC38A /* HabitEditor.swift */,
 				912F520ABE9F3EBC35E07469 /* PauseSheet.swift */,
 				B34665D1CFAAD2872D6CAC3B /* ProgressScreen.swift */,
@@ -390,6 +390,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FB6705A1C37AE24F169CE0D0 /* AppShortcuts.xcstrings in Resources */,
 				80A1D65C060495D89BDFFAD0 /* Assets.xcassets in Resources */,
 				74B18A0663B903A9EAD86347 /* Localizable.xcstrings in Resources */,
 			);
@@ -414,7 +415,6 @@
 				3A402DA4FD365BCA3B6EAF3D /* Analytics.swift in Sources */,
 				2BFEA89F4620D7F2F84928FF /* AppShortcuts.swift in Sources */,
 				7F0FECC316243AB739AAA008 /* Backup.swift in Sources */,
-				919C762DF316AB71D9D6E632 /* ChartsView.swift in Sources */,
 				C90DD3AF0BE12D176F49161A /* Components.swift in Sources */,
 				3D93FA1F45AEA768AD863D71 /* CustomIcons.swift in Sources */,
 				E9321EFCD531A39C39FC9735 /* Day.swift in Sources */,

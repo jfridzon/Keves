@@ -1,5 +1,7 @@
 import AppIntents
 
+/// Siri phrases, in English here and in Spanish in `AppShortcuts.xcstrings`.
+/// Each needs the app's name.
 struct KevesShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -22,5 +24,5 @@ struct KevesShortcuts: AppShortcutsProvider {
         )
     }
 
-    static var shortcutTileColor: ShortcutTileColor { .navy }
+    static var shortcutTileColor: ShortcutTileColor { .lime }
 }

@@ -1,0 +1,46 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Log a habit in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anota un hábito en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Mark ${habit} done in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca ${habit} en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Start ${group} in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza ${group} en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Start my routine in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza mi rutina en ${applicationName}"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

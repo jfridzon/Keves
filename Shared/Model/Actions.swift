@@ -229,3 +229,33 @@ extension KevesData {
         }
     }
 }
+
+extension KevesData {
+    /// Adds the habits of another Keves file after the ones already here. A habit whose name
+    /// is in use is left out, with the habits inside it. Returns the names added.
+    @discardableResult
+    mutating func addHabits(from other: KevesData) -> [String] {
+        func key(_ name: String) -> String {
+            name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        }
+        let taken = Set(active.map { key($0.name) })
+        let ids = Set(habits.map(\.id))
+        var order = (topLevel.map(\.order).max() ?? -1) + 1
+        var added: [String] = []
+        var groups: [UUID] = []
+        for var habit in other.topLevel where !taken.contains(key(habit.name)) && !ids.contains(habit.id) {
+            habit.order = order
+            order += 1
+            habits.append(habit)
+            added.append(habit.name)
+            groups.append(habit.id)
+        }
+        for group in groups {
+            for child in other.children(of: group) where !ids.contains(child.id) {
+                habits.append(child)
+                added.append(child.name)
+            }
+        }
+        return added
+    }
+}
