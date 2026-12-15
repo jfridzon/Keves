@@ -213,28 +213,15 @@ extension KevesData {
         return total > 0 ? Double(max(habit.weight, 1)) / Double(total) : 0
     }
 
-    /// How strongly a day is drawn, from its score.
+    /// How much of the habit's color a day gets, from 0 (gray) to 1 (full color).
     ///
-    /// Most real days land between 65% and 95%, so that band gets most of the range:
-    /// 80% and 90% look clearly different, while 1% and 30% look almost the same
-    /// (both are weak days). 100% jumps to full color and also gets a ring in `DayCell`.
+    /// Grows as the sixth power of the score, so weak days stay gray and close together
+    /// (60% is under 5% color) while the usual 80–95% band spreads out: 80% is a quarter,
+    /// 90% a half. 99% is almost full color on purpose; `DayCell` marks 100% with a glow.
     static func visualIntensity(for progress: Double) -> Double {
         let p = min(max(progress, 0), 1)
-        if p <= 0 { return 0 }
-        if p >= 1 { return 1 }
-        let stops = intensityStops
-        for (a, b) in zip(stops, stops.dropFirst()) where p <= b.score {
-            let t = (p - a.score) / (b.score - a.score)
-            return a.opacity + (b.opacity - a.opacity) * t
-        }
-        return stops.last!.opacity
+        return p * p * p * p * p * p
     }
-
-    /// Score → opacity, linear between stops. Ends at 0.88 so 100% always stands apart.
-    static let intensityStops: [(score: Double, opacity: Double)] = [
-        (0, 0.10), (0.30, 0.13), (0.50, 0.18), (0.65, 0.27),
-        (0.75, 0.42), (0.85, 0.60), (0.95, 0.80), (1, 0.88),
-    ]
 
     /// Earliest creation day across active habits (or `today` if none).
     func earliestDay(default today: Day) -> Day {

@@ -228,7 +228,7 @@ struct KevesLogoLoop: View {
         TimelineView(.animation(paused: reduceMotion)) { timeline in
             let t = timeline.date.timeIntervalSince(start)
             KevesMark(levels: reduceMotion ? MarkGeometry.rest : MarkGeometry.wave(at: t, floor: 0.25, lowShare: 0.38, ceiling: 0.88),
-                      color: .accentColor, cropped: true)
+                      color: .keves, cropped: true)
         }
         .frame(width: height * MarkGeometry.aspectRatio, height: height)
         .accessibilityElement()

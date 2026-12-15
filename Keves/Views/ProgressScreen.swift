@@ -457,7 +457,7 @@ struct ProgressScreen: View {
                         x: .value("Weekday", symbols[item.weekday - 1]),
                         y: .value("Average", pct)
                     )
-                    .foregroundStyle(accent.opacity(isSelected ? KevesData.visualIntensity(for: item.average ?? 0).clampedBarOpacity : 0.22))
+                    .foregroundStyle(isSelected ? DayCell.shade(accent, progress: item.average ?? 0) : accent.opacity(0.22))
                     .cornerRadius(6)
                     .annotation(position: .top) {
                         if let avg = item.average {
@@ -649,8 +649,3 @@ struct FittedWeeksGrid: View {
     }
 }
 
-private extension Double {
-    var clampedBarOpacity: Double {
-        max(0.28, self)
-    }
-}

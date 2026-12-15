@@ -408,17 +408,17 @@ struct WeightedAndAnalyticsTests {
         #expect(data.todayDisplayOrder(on: today, today: today).map(\.name) == ["Avoid 1", "Morning", "Night"])
     }
 
-    @Test func visualIntensityCurveSeparatesPartialFromFull() {
+    @Test func visualIntensityKeepsWeakDaysGrayAndSpreadsTheTop() {
         let f = KevesData.visualIntensity(for:)
         #expect(f(0) == 0)
         #expect(f(1) == 1)
         let steps = stride(from: 0.01, through: 0.999, by: 0.01).map(f)
         #expect(zip(steps, steps.dropFirst()).allSatisfy { $0 < $1 })
-        // The usual band is spread out; weak days stay close together.
-        #expect(f(0.90) - f(0.80) >= 0.15)
-        #expect(f(0.30) - f(0.01) <= 0.05)
-        // Anything short of 100% stays well below full color.
-        #expect(f(0.999) < 0.9)
+        // Weak days stay gray; the usual band is spread out.
+        #expect(f(0.60) < 0.05)
+        #expect(f(0.90) - f(0.80) >= 0.25)
+        // 99% is close to full color: the glow, not the color, marks 100%.
+        #expect(f(0.99) > 0.9)
     }
 
     @Test func streaksSkipPausedDays() {

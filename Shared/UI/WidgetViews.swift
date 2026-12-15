@@ -27,7 +27,7 @@ private struct WidgetTitle: View {
     var body: some View {
         HStack(spacing: 5) {
             SymbolGlyph(symbol: habit?.symbol ?? "square.grid.2x2.fill", size: 12, weight: .semibold)
-                .foregroundStyle(habit?.tint ?? .accentColor)
+                .foregroundStyle(habit?.tint ?? .keves)
                 .widgetAccentable()
             Text(habit?.name ?? String(localized: "All habits"))
                 .font(.caption.weight(.semibold))

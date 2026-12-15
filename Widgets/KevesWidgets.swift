@@ -200,13 +200,13 @@ struct ControlProvider: AppIntentControlValueProvider {
     }
 
     func previewValue(configuration: HabitControlConfiguration) -> Value {
-        Value(habit: configuration.habit, isOn: false, tint: .accentColor)
+        Value(habit: configuration.habit, isOn: false, tint: .keves)
     }
 
     func currentValue(configuration: HabitControlConfiguration) async throws -> Value {
         let data = StoreFile.read()
         guard let entity = configuration.habit, let habit = data.habit(entity.id) else {
-            return Value(habit: configuration.habit, isOn: false, tint: .accentColor)
+            return Value(habit: configuration.habit, isOn: false, tint: .keves)
         }
         let today = Day(.now, dayStart: data.settings.dayStart)
         return Value(habit: entity, isOn: data.isComplete(habit, on: today, today: today), tint: habit.tint)

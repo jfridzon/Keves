@@ -66,6 +66,12 @@ extension Animation {
     static let keves = Animation.smooth(duration: 0.32)
 }
 
+extension Color {
+    /// The Keves green, from the AccentColor in each asset catalog. Widgets and Siri views
+    /// draw `Color.accentColor` in the system blue, so shared views use this instead.
+    static let keves = Color("AccentColor")
+}
+
 // MARK: Grid cells
 
 /// A square with continuous corners that scale with its size, like the app icon.
@@ -90,33 +96,43 @@ enum CellValue: Hashable {
     case progress(Double)
 }
 
-/// One day. The color ramp spreads out the usual 65–95% band (see `visualIntensity`),
-/// and a complete day also gets a white inner ring, so 100% reads at a glance.
+/// One day: gray mixed toward the habit's color by its score (see `visualIntensity`),
+/// so weak days stay gray and 80% and 90% look clearly different. A complete day glows.
 struct DayCell: View {
     var value: CellValue
     var color: Color
     var isToday = false
     var isSelected = false
 
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
-        ZStack {
-            CellShape()
-                .fill(fill)
-                .widgetAccentable(isAccent)
-            if isComplete {
-                // Its own layer, so on a tinted Home Screen it stays white instead of taking the tint.
-                GeometryReader { proxy in
-                    let side = min(proxy.size.width, proxy.size.height)
-                    CellShape(inset: max(1.5, side * 0.2))
-                        .stroke(Color.white.opacity(0.85), lineWidth: max(0.8, side * 0.065))
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height)
+            ZStack {
+                CellShape()
+                    .fill(fill)
+                    .shadow(color: isComplete ? color.opacity(colorScheme == .dark ? 0.9 : 0.75) : .clear,
+                            radius: isComplete ? max(1.5, side * 0.22) : 0)
+                    .widgetAccentable(isAccent)
+                if isSelected {
+                    CellShape().strokeBorder(Color.primary, lineWidth: 1.75)
+                } else if isToday {
+                    CellShape().strokeBorder(Color.primary.opacity(0.35), lineWidth: 1)
                 }
             }
-            if isSelected {
-                CellShape().strokeBorder(Color.primary, lineWidth: 1.75)
-            } else if isToday {
-                CellShape().strokeBorder(Color.primary.opacity(0.35), lineWidth: 1)
-            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
+    }
+
+    /// The gray a day with almost no progress starts from.
+    static let base = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(white: 0.19, alpha: 1) : UIColor(white: 0.9, alpha: 1) })
+
+    /// The color for a score: gray mixed toward `color`.
+    static func shade(_ color: Color, progress: Double) -> Color {
+        base.mix(with: color, by: KevesData.visualIntensity(for: progress))
     }
 
     private var isComplete: Bool {
@@ -134,7 +150,10 @@ struct DayCell: View {
         case .empty: AnyShapeStyle(Color.primary.opacity(0.025))
         case .off: AnyShapeStyle(Color.primary.opacity(0.045))
         case .progress(let p) where p <= 0: AnyShapeStyle(Color.primary.opacity(0.08))
-        case .progress(let p): AnyShapeStyle(color.opacity(KevesData.visualIntensity(for: p)))
+        case .progress(let p) where renderingMode != .fullColor:
+            // A tinted Home Screen keeps only how see-through a view is, so the score goes there.
+            AnyShapeStyle(color.opacity(0.12 + 0.88 * KevesData.visualIntensity(for: p)))
+        case .progress(let p): AnyShapeStyle(Self.shade(color, progress: p))
         }
     }
 }
@@ -163,7 +182,7 @@ struct WeeksGrid: View {
 
     var body: some View {
         let lastWeek = today.startOfWeek(firstWeekday: firstWeekday)
-        let color = habit?.tint ?? .accentColor
+        let color = habit?.tint ?? .keves
         HStack(spacing: spacing) {
             ForEach(0..<weeks, id: \.self) { w in
                 let start = lastWeek.advanced(by: -7 * (weeks - 1 - w))
@@ -199,7 +218,7 @@ struct CalendarGrid: View {
 
     var body: some View {
         let lastWeek = today.startOfWeek(firstWeekday: firstWeekday)
-        let color = habit?.tint ?? .accentColor
+        let color = habit?.tint ?? .keves
         VStack(spacing: spacing) {
             ForEach(0..<weeks, id: \.self) { w in
                 let start = lastWeek.advanced(by: -7 * (weeks - 1 - w))
@@ -224,7 +243,7 @@ struct StripGrid: View {
     var spacing: CGFloat = 3
 
     var body: some View {
-        let color = habit?.tint ?? .accentColor
+        let color = habit?.tint ?? .keves
         HStack(spacing: spacing) {
             ForEach(0..<days, id: \.self) { i in
                 let day = today.advanced(by: i - days + 1)
