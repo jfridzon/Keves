@@ -32,16 +32,6 @@
         }
       }
     },
-    "%@ ago": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hace %@"
-          }
-        }
-      }
-    },
     "%@ counts from %@.": {
       "localizations": {
         "en": {
@@ -302,22 +292,32 @@
         }
       }
     },
-    "+5": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+5"
-          }
-        }
-      }
-    },
     "0": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "0"
+          }
+        }
+      }
+    },
+    "1 minute earlier": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 minuto antes"
+          }
+        }
+      }
+    },
+    "1 minute later": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 minuto después"
           }
         }
       }
@@ -1992,16 +1992,6 @@
         }
       }
     },
-    "Now": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ahora"
-          }
-        }
-      }
-    },
     "Off / Paused": {
       "localizations": {
         "es": {
@@ -2198,6 +2188,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Teléfono guardado a las 11"
+          }
+        }
+      }
+    },
+    "Pick a Timer's Start": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir el inicio de un timer"
           }
         }
       }
@@ -3598,16 +3598,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "−%@"
-          }
-        }
-      }
-    },
-    "−5": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "−5"
           }
         }
       }

@@ -67,6 +67,14 @@ enum TimerPicker {
         await activity.update(.init(state: state, staleDate: nil))
     }
 
+    /// Sets the start being chosen to some minutes ago, from a tap on the ruler.
+    static func set(_ id: UUID, to minutes: Int) async {
+        guard let activity = activity(id) else { return }
+        var state = activity.content.state
+        state.minutesAgo = min(max(minutes, 0), 720)
+        await activity.update(.init(state: state, staleDate: nil))
+    }
+
     /// Runs the timer from the chosen start.
     static func confirm(_ id: UUID) async {
         guard let activity = activity(id) else { return }
@@ -98,7 +106,7 @@ enum TimerPicker {
 
 // MARK: Live Activity buttons
 
-/// −5 / +5 in the chooser.
+/// ‹ › and « » in the chooser: one or five minutes.
 struct NudgeTimerStartIntent: LiveActivityIntent {
     static var title: LocalizedStringResource { "Move a Timer's Start" }
     static var isDiscoverable: Bool { false }
@@ -114,6 +122,26 @@ struct NudgeTimerStartIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         if let id = UUID(uuidString: habitID) { await TimerPicker.nudge(id, by: minutes) }
+        return .result()
+    }
+}
+
+/// A tap on a minute of the ruler.
+struct PickTimerMinutesIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource { "Pick a Timer's Start" }
+    static var isDiscoverable: Bool { false }
+
+    @Parameter(title: "Habit") var habitID: String
+    @Parameter(title: "Minutes") var minutes: Int
+
+    init() {}
+    init(habitID: UUID, minutes: Int) {
+        self.habitID = habitID.uuidString
+        self.minutes = minutes
+    }
+
+    func perform() async throws -> some IntentResult {
+        if let id = UUID(uuidString: habitID) { await TimerPicker.set(id, to: minutes) }
         return .result()
     }
 }

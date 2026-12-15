@@ -144,25 +144,18 @@ struct TimerLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     if picking {
-                        Button(intent: CancelTimerStartIntent(habitID: context.attributes.habitID)) {
-                            Image(systemName: "xmark")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.secondary)
-                                .frame(width: 28, height: 28)
-                                .background(.white.opacity(0.14), in: .circle)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.trailing, 4)
+                        TimerSinceText(state: context.state)
+                            .padding(.trailing, 6)
+                            .padding(.top, 4)
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     if picking {
-                        HStack(alignment: .center, spacing: 10) {
-                            TimerPickedTime(state: context.state, color: color, size: 26)
-                            Spacer(minLength: 4)
-                            TimerPickerButtons(attributes: context.attributes, state: context.state, side: 40)
+                        VStack(spacing: 4) {
+                            TimerRulerRow(attributes: context.attributes, state: context.state, span: 11)
+                            TimerStartRow(attributes: context.attributes, state: context.state, size: 36)
                         }
-                        .padding(.horizontal, 6)
+                        .padding(.horizontal, 4)
                     } else {
                         HStack(alignment: .center, spacing: 10) {
                             Text(start, style: .timer)
