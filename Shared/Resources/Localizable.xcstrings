@@ -32,6 +32,22 @@
         }
       }
     },
+    "%@ counts from %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ counts from %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cuenta desde las %@."
+          }
+        }
+      }
+    },
     "%@ counts from %lld minutes ago.": {
       "localizations": {
         "en": {
@@ -70,16 +86,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ de %@"
-          }
-        }
-      }
-    },
-    "%@ so far": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Llevas %@"
           }
         }
       }
@@ -1276,6 +1282,16 @@
         }
       }
     },
+    "Habit Timer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer de hábito"
+          }
+        }
+      }
+    },
     "Habits": {
       "localizations": {
         "es": {
@@ -1302,16 +1318,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Horas"
-          }
-        }
-      }
-    },
-    "How long ago did you start?": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Hace cuánto empezaste?"
           }
         }
       }
@@ -1686,6 +1692,16 @@
         }
       }
     },
+    "Minutes ago": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace cuántos minutos"
+          }
+        }
+      }
+    },
     "Months": {
       "localizations": {
         "es": {
@@ -1932,6 +1948,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir"
+          }
+        }
+      }
+    },
+    "Opens Keves to set when you started. The timer keeps going from there.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Keves para poner a qué hora empezaste. El timer sigue desde ahí."
+          }
+        }
+      }
+    },
+    "Opens Keves to start a habit's timer from when you began.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Keves para empezar el timer de un hábito desde que empezaste."
           }
         }
       }
@@ -2306,6 +2342,16 @@
         }
       }
     },
+    "Running": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En marcha"
+          }
+        }
+      }
+    },
     "Sage": {
       "localizations": {
         "es": {
@@ -2402,6 +2448,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Poner hora"
+          }
+        }
+      }
+    },
+    "Set When a Timer Started": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poner cuándo empezó un timer"
           }
         }
       }
@@ -2566,12 +2622,32 @@
         }
       }
     },
+    "Start ${habit} at ${time}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar ${habit} a las ${time}"
+          }
+        }
+      }
+    },
     "Start Routine": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Empezar rutina"
+          }
+        }
+      }
+    },
+    "Start Time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de inicio"
           }
         }
       }
@@ -2602,6 +2678,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inicia y para el temporizador en Hoy y el tiempo se suma solo. También puedes escribir una cantidad."
+          }
+        }
+      }
+    },
+    "Start or Stop a Timer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar o parar un timer"
           }
         }
       }
@@ -2656,6 +2742,16 @@
         }
       }
     },
+    "Started at": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empecé a las"
+          }
+        }
+      }
+    },
     "Starting week": {
       "localizations": {
         "es": {
@@ -2686,6 +2782,16 @@
         }
       }
     },
+    "Starts a habit's timer from the time you began, for time already spent.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el timer de un hábito desde la hora en que empezaste, por el tiempo que ya llevas."
+          }
+        }
+      }
+    },
     "Starts a habit's timer in Keves.": {
       "localizations": {
         "es": {
@@ -2696,12 +2802,52 @@
         }
       }
     },
+    "Starts or stops a habit's timer.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza o para el timer de un hábito."
+          }
+        }
+      }
+    },
     "Stop Timer": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Parar temporizador"
+          }
+        }
+      }
+    },
+    "Stop a Timer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar un timer"
+          }
+        }
+      }
+    },
+    "Stop the ${habit} timer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar el timer de ${habit}"
+          }
+        }
+      }
+    },
+    "Stops a habit's timer and adds the time.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para el timer de un hábito y suma el tiempo."
           }
         }
       }
@@ -2826,6 +2972,16 @@
         }
       }
     },
+    "That's more than 12 hours ago. Set it in Keves.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eso fue hace más de 12 horas. Ponlo en Keves."
+          }
+        }
+      }
+    },
     "The percentage is how much each one adds to the group. Change it with the weight inside each habit.": {
       "localizations": {
         "es": {
@@ -2872,6 +3028,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hora"
+          }
+        }
+      }
+    },
+    "Time so far": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo que llevas"
           }
         }
       }
@@ -3182,6 +3348,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peso %@"
+          }
+        }
+      }
+    },
+    "What time did you start?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿A qué hora empezaste?"
           }
         }
       }

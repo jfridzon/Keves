@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// When a timer started, for time already spent before it was turned on:
-/// a few quick "minutes ago" choices, or an exact time.
+/// When a timer started, for time already spent before it was turned on: slide the ruler
+/// back by minutes, or set the time you started. The timer keeps going from there.
 struct TimerStartSheet: View {
     let habit: Habit
     /// The running timer's start, or nil to start a new one.
@@ -9,71 +9,174 @@ struct TimerStartSheet: View {
     let save: (Date) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var start = Date.now
+    @State private var start: Date
+    @State private var minute: Int?
 
-    private let quick = [5, 10, 15, 20, 30, 45, 60, 90]
+    static let maxMinutes = 12 * 60
+
+    init(habit: Habit, current: Date?, save: @escaping (Date) -> Void) {
+        self.habit = habit
+        self.current = current
+        self.save = save
+        let start = current ?? .now.addingTimeInterval(-15 * 60)
+        _start = State(initialValue: start)
+        _minute = State(initialValue: Self.minutes(since: start))
+    }
+
+    static func minutes(since start: Date, now: Date = .now) -> Int {
+        min(max(Int(now.timeIntervalSince(start) / 60), 0), maxMinutes)
+    }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("How long ago did you start?") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                        ForEach(quick, id: \.self) { minutes in
-                            chip(minutes)
-                        }
-                    }
-                    .padding(.vertical, 4)
+            VStack(spacing: 16) {
+                VStack(spacing: 0) {
+                    Text("Time so far")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(Format.minutes(minute ?? 0))
+                        .font(.system(size: 52, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(habit.tint)
+                        .contentTransition(.numericText(value: Double(minute ?? 0)))
+                        .animation(.snappy(duration: 0.2), value: minute)
                 }
-                Section {
-                    DatePicker("Started At", selection: $start,
-                               in: Date.now.addingTimeInterval(-12 * 3600)...Date.now,
+
+                MinuteRuler(minute: $minute, range: 0...Self.maxMinutes, tint: habit.tint)
+                    .frame(height: 84)
+
+                HStack {
+                    Label("Started at", systemImage: "clock")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    DatePicker("Started at", selection: $start,
+                               in: Date.now.addingTimeInterval(-Double(Self.maxMinutes) * 60)...Date.now,
                                displayedComponents: .hourAndMinute)
-                } footer: {
-                    Text("\(Format.elapsed(from: start)) so far")
+                        .labelsHidden()
+                        .tint(habit.tint)
                 }
+                .padding(.leading, 16)
+                .padding(.trailing, 8)
+                .padding(.vertical, 8)
+                .background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 16, style: .continuous))
+
+                Button {
+                    save(min(start, .now))
+                    dismiss()
+                } label: {
+                    Text(current == nil ? "Start Timer" : "Save")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                }
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
+                .tint(habit.tint)
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
             .navigationTitle(habit.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(current == nil ? "Start" : "Save") {
-                        save(min(start, .now))
-                        dismiss()
-                    }
-                    .tint(habit.tint)
+                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
                 }
             }
         }
-        .presentationDetents([.medium, .large])
-        .onAppear { start = current ?? .now.addingTimeInterval(-15 * 60) }
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+        // The ruler and the clock move together. Each only writes when the other is off by
+        // a whole minute, so an exact time like 4:40 stays 4:40.
+        .onChange(of: minute) { _, new in
+            guard let new, new != Self.minutes(since: start) else { return }
+            start = .now.addingTimeInterval(-Double(new) * 60)
+        }
+        .onChange(of: start) { _, new in
+            let minutes = Self.minutes(since: new)
+            if minutes != minute { withAnimation(.snappy) { minute = minutes } }
+        }
+    }
+}
+
+/// Minutes on a ruler that scrolls under a fixed pointer, like the system timer: a light
+/// tick at every minute and a firmer one every five.
+struct MinuteRuler: View {
+    @Binding var minute: Int?
+    let range: ClosedRange<Int>
+    let tint: Color
+
+    private let step: CGFloat = 12
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollViewReader { reader in
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 0) {
+                        ForEach(Array(range), id: \.self) { m in
+                            tick(m)
+                                .frame(width: step)
+                                .id(m)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollIndicators(.hidden)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $minute, anchor: .center)
+                // Room on both sides, so 0 and the last minute can sit under the pointer.
+                .contentMargins(.horizontal, max((proxy.size.width - step) / 2, 0), for: .scrollContent)
+                .task {
+                    // The first layout ignores the starting position, so go there once it exists.
+                    await Task.yield()
+                    if let minute { reader.scrollTo(minute, anchor: .center) }
+                }
+            }
+            .mask {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.2),
+                                       .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+            .overlay(alignment: .bottom) {
+                Image(systemName: "arrowtriangle.up.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(tint)
+            }
+        }
+        .sensoryFeedback(trigger: minute) { _, new in
+            (new ?? 0) % 5 == 0 ? .impact(weight: .medium, intensity: 0.9) : .selection
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Minutes ago")
+        .accessibilityValue(Format.minutes(minute ?? 0))
+        .accessibilityAdjustableAction { direction in
+            let m = minute ?? 0
+            switch direction {
+            case .increment: minute = min(m + 1, range.upperBound)
+            case .decrement: minute = max(m - 1, range.lowerBound)
+            @unknown default: break
+            }
+        }
     }
 
-    private func chip(_ minutes: Int) -> some View {
-        let selected = abs(Date.now.timeIntervalSince(start) - Double(minutes) * 60) < 30
-        return Button {
-            withAnimation(.keves) { start = .now.addingTimeInterval(-Double(minutes) * 60) }
-        } label: {
-            Text(Format.minutes(minutes))
-                .font(.subheadline.weight(.semibold))
+    private func tick(_ m: Int) -> some View {
+        let major = m % 5 == 0
+        let selected = m == minute
+        return VStack(spacing: 6) {
+            Text(verbatim: "\(m)")
+                .font(.caption.weight(.semibold))
                 .monospacedDigit()
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .foregroundStyle(selected ? .white : habit.tint)
-                .background(selected ? habit.tint : habit.tint.opacity(0.14), in: .capsule)
+                .fixedSize()
+                .foregroundStyle(major ? tint.opacity(selected ? 1 : 0.8) : .clear)
+                .frame(height: 16)
+            Capsule()
+                .fill(tint.opacity(selected ? 1 : major ? 0.85 : 0.4))
+                .frame(width: selected ? 3 : 2, height: major || selected ? 36 : 24)
+            Spacer(minLength: 0)
         }
-        .buttonStyle(.plain)
     }
 }
 
 extension Format {
-    /// "13 min", "1 h 5 min": time since `start`.
-    static func elapsed(from start: Date, now: Date = .now) -> String {
-        minutes(Int(max(now.timeIntervalSince(start), 0) / 60))
-    }
-
     /// "45 min", "1 h", "1 h 30 min".
     static func minutes(_ total: Int) -> String {
         Duration.seconds(total * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))

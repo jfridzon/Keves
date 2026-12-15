@@ -38,11 +38,13 @@
 		8463A2A913CE1143CC3279D2 /* KevesMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF26C1E6F68087BD429CB219 /* KevesMark.swift */; };
 		8EEB2A10A0292B32CF9EA7E3 /* TimerStartSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05489E0C5AEA8CCD770C31B /* TimerStartSheet.swift */; };
 		901AE0DF3E0198DD184D15E9 /* KevesWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3342120A03334BCA8AE3DA67 /* KevesWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		93BC059EA96D631F3BA7BE78 /* TimerControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2353968383908672825A8040 /* TimerControls.swift */; };
 		9839D7545F4E52FE1523445F /* Scoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CDD0F142F309031BE726E2 /* Scoring.swift */; };
 		9C96801C3DCA1B4076E161BB /* Day.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754B92FE335D3DCB5F9ED282 /* Day.swift */; };
 		9D220E6CCB4E9310A31A9D73 /* JewishCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */; };
 		9F59A54F2C1E1D36D16857A6 /* PauseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 912F520ABE9F3EBC35E07469 /* PauseSheet.swift */; };
 		A221BE984A461D15E195CD03 /* WidgetGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F973A65A79492435842B07 /* WidgetGallery.swift */; };
+		A2EAB6B1B064E363C1597682 /* TimerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B124BD2779CDA96EF59E437 /* TimerIntents.swift */; };
 		ADA9A398F3F3E79C8D814519 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2A607050D9C8D28D1699E0 /* Store.swift */; };
 		B67DBF45179920A461B649A0 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E13D3C91BA01639D3522474 /* Templates.swift */; };
 		C361EFCFAFD43F94F1ED82A6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 37BBB38ABFAD7889CE3FBEC6 /* Assets.xcassets */; };
@@ -55,6 +57,7 @@
 		E62FEA16DC37B9FFB7D304FC /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8A709BAEA4853FD493E1488 /* SettingsView.swift */; };
 		E7C5469633C974835A5E5B52 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 207FFBC98F975D7DC65B163B /* TodayView.swift */; };
 		E9321EFCD531A39C39FC9735 /* Day.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754B92FE335D3DCB5F9ED282 /* Day.swift */; };
+		F05BC474C6A99C4CBFB8F0FE /* TimerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B124BD2779CDA96EF59E437 /* TimerIntents.swift */; };
 		FB6705A1C37AE24F169CE0D0 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 757D20DDD21297021F885EB6 /* AppShortcuts.xcstrings */; };
 /* End PBXBuildFile section */
 
@@ -94,6 +97,7 @@
 		1E13D3C91BA01639D3522474 /* Templates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Templates.swift; sourceTree = "<group>"; };
 		207FFBC98F975D7DC65B163B /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		22EED013C248EC3054436F48 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2353968383908672825A8040 /* TimerControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerControls.swift; sourceTree = "<group>"; };
 		23FCC093000B91F83214C699 /* CustomIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomIcons.swift; sourceTree = "<group>"; };
 		26CFEC6E2E8452BDE22FE157 /* KevesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KevesApp.swift; sourceTree = "<group>"; };
 		3342120A03334BCA8AE3DA67 /* KevesWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KevesWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -102,6 +106,7 @@
 		48D8E3D3EBEB780D4915B646 /* KevesWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KevesWidgets.entitlements; sourceTree = "<group>"; };
 		4BA503193AE090E9F22440CC /* KevesTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KevesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JewishCalendar.swift; sourceTree = "<group>"; };
+		5B124BD2779CDA96EF59E437 /* TimerIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerIntents.swift; sourceTree = "<group>"; };
 		6A9DB27519DB446D4AEF7308 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
 		752CB6FA1A58ED219309C92A /* Habit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Habit.swift; sourceTree = "<group>"; };
 		754B92FE335D3DCB5F9ED282 /* Day.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Day.swift; sourceTree = "<group>"; };
@@ -148,6 +153,7 @@
 				F45433A1BEB19325A2B13A2A /* Info.plist */,
 				48D8E3D3EBEB780D4915B646 /* KevesWidgets.entitlements */,
 				7AC9EBC852542BB92F96F1C9 /* KevesWidgets.swift */,
+				2353968383908672825A8040 /* TimerControls.swift */,
 			);
 			path = Widgets;
 			sourceTree = "<group>";
@@ -178,6 +184,7 @@
 			children = (
 				A2F7DF1B820E7BCBB84FB68E /* HabitIntents.swift */,
 				7C802C61382DB0A3764A54B9 /* RoutineActivity.swift */,
+				5B124BD2779CDA96EF59E437 /* TimerIntents.swift */,
 			);
 			path = Intents;
 			sourceTree = "<group>";
@@ -436,6 +443,7 @@
 				ADA9A398F3F3E79C8D814519 /* Store.swift in Sources */,
 				19D284CC66C2B400357BCA66 /* Templates.swift in Sources */,
 				1DFC0EBB07C9140CE704AF99 /* TemplatesView.swift in Sources */,
+				F05BC474C6A99C4CBFB8F0FE /* TimerIntents.swift in Sources */,
 				8EEB2A10A0292B32CF9EA7E3 /* TimerStartSheet.swift in Sources */,
 				E7C5469633C974835A5E5B52 /* TodayView.swift in Sources */,
 				A221BE984A461D15E195CD03 /* WidgetGallery.swift in Sources */,
@@ -462,6 +470,8 @@
 				4BA17EFA432685806FBB5A4F /* Scoring.swift in Sources */,
 				D687AD687621065B0A1F5B87 /* Store.swift in Sources */,
 				B67DBF45179920A461B649A0 /* Templates.swift in Sources */,
+				93BC059EA96D631F3BA7BE78 /* TimerControls.swift in Sources */,
+				A2EAB6B1B064E363C1597682 /* TimerIntents.swift in Sources */,
 				7B035CA3D17DE0355DF8C802 /* WidgetViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

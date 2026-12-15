@@ -40,6 +40,15 @@ struct KevesShortcuts: AppShortcutsProvider {
             shortTitle: "Started Earlier",
             systemImageName: "clock.arrow.circlepath"
         )
+        AppShortcut(
+            intent: StartTimerAtIntent(),
+            phrases: [
+                "I arrived for \(\.$habit) in \(.applicationName)",
+                "I arrived in \(.applicationName)",
+            ],
+            shortTitle: "Started At",
+            systemImageName: "clock"
+        )
     }
 
     static var shortcutTileColor: ShortcutTileColor { .lime }

@@ -11,6 +11,26 @@
         }
       }
     },
+    "I arrived for ${habit} in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llegué a ${habit} en ${applicationName}"
+          }
+        }
+      }
+    },
+    "I arrived in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya llegué en ${applicationName}"
+          }
+        }
+      }
+    },
     "I started earlier in ${applicationName}": {
       "localizations": {
         "es": {

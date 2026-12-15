@@ -9,6 +9,8 @@ struct KevesWidgets: WidgetBundle {
         TodayWidget()
         GridWidget()
         HabitControl()
+        TimerToggleControl()
+        TimerEarlierControl()
         RoutineLiveActivity()
         TimerLiveActivity()
     }

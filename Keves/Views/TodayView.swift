@@ -17,6 +17,9 @@ struct RootView: View {
     @State private var tab = LaunchScreen.tab
     @State private var selectedDay: Day?
     @State private var progressHabitID: UUID?
+    @Environment(\.scenePhase) private var scenePhase
+    /// A timer whose start is being set, from a control or Siri.
+    @State private var timerHabit: Habit?
     /// Where the finger is on the tabs while it slides across them.
     @State private var lensX: CGFloat?
     @State private var lensStartTab = 0
@@ -41,6 +44,14 @@ struct RootView: View {
                     .toolbarVisibility(.hidden, for: .tabBar)
                 }
             }
+            .sheet(item: $timerHabit) { habit in
+                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id)) { start in
+                    store.change { $0.startTimer(habit.id, from: start) }
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: TimerRoute.notification)) { _ in takeTimerRoute() }
+            .task { takeTimerRoute() }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { takeTimerRoute() } }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 10) {
                     bottomBar
@@ -132,6 +143,13 @@ struct RootView: View {
         .padding(.trailing, 12)
         .glassBubble()
         .contentShape(.capsule)
+    }
+
+    /// Opens the start time of the timer a control or Siri asked for.
+    private func takeTimerRoute() {
+        guard let id = TimerRoute.take(), let habit = store.data.timedHabit(HabitEntity(id: id, name: "", symbol: "")) else { return }
+        withAnimation(.keves) { tab = 0 }
+        timerHabit = habit
     }
 
     /// Tapping Progress while it is open goes back up: a habit to its group, a group to all habits.
@@ -303,6 +321,7 @@ struct TodayView: View {
                 case "templates": showsTemplates = true
                 case "editor": if let group = store.data.groups.first { editing = .existing(group) }
                 case "new": editing = .new(isGroup: false)
+                case "timer": adjustingTimer = store.data.active.first(where: \.isTimed)
                 default: break
                 }
             }

@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import WidgetKit
 
 // MARK: Entity
 
@@ -75,6 +76,7 @@ enum Sync {
         await Reminders.syncTimers(data)
         await RoutineActivity.refresh(data)
         await TimerActivity.sync(data)
+        ControlCenter.shared.reloadControls(ofKind: "timer-toggle")
     }
 }
 
