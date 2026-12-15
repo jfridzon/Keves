@@ -4,11 +4,15 @@ import SwiftUI
 struct ChartsView: View {
     @Environment(HabitStore.self) private var store
     @State private var range: RangeOption = .month
-    @State private var selectedHabitID: UUID?
+    @Binding var selectedHabitID: UUID?
     @State private var inspectedDate: Date?
     @State private var inspectedWeekday: Int?
     @State private var showsSettings = false
     @State private var copiedAmount = false
+
+    init(selectedHabitID: Binding<UUID?> = .constant(nil)) {
+        _selectedHabitID = selectedHabitID
+    }
 
     enum RangeOption: Int, CaseIterable, Identifiable {
         case week = 7
@@ -59,12 +63,14 @@ struct ChartsView: View {
                 .padding(.bottom, 28)
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Charts")
-            .navigationSubtitle(selectedHabit?.name ?? String(localized: "All habits"))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gearshape") { showsSettings = true }
+                }
+                ToolbarItem(placement: .principal) {
+                    KevesLogoLoop(size: 28)
                 }
             }
             .sheet(isPresented: $showsSettings) { SettingsView() }
@@ -74,38 +80,12 @@ struct ChartsView: View {
     // MARK: Controls
 
     private var controls: some View {
-        VStack(spacing: 10) {
-            Picker("Range", selection: $range) {
-                ForEach(RangeOption.allCases) { option in
-                    Text(option.label).tag(option)
-                }
+        Picker("Range", selection: $range) {
+            ForEach(RangeOption.allCases) { option in
+                Text(option.label).tag(option)
             }
-            .pickerStyle(.segmented)
-
-            HStack {
-                Text("Showing")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Picker("Habit", selection: $selectedHabitID) {
-                    Text("All habits").tag(UUID?.none)
-                    ForEach(data.topLevel) { habit in
-                        Label(habit.name, systemImage: CustomSymbol.sfSymbolName(for: habit.symbol))
-                            .tag(Optional(habit.id))
-                        if habit.isGroup {
-                            ForEach(data.children(of: habit.id)) { child in
-                                Text("  \(child.name)").tag(Optional(child.id))
-                            }
-                        }
-                    }
-                }
-                .pickerStyle(.menu)
-                .tint(accent)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 14, style: .continuous))
         }
+        .pickerStyle(.segmented)
     }
 
     // MARK: Summary
@@ -157,9 +137,7 @@ struct ChartsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     if let selectedHabit {
-                        HabitIcon(symbol: selectedHabit.symbol, color: selectedHabit.tint, size: 32)
-                    } else {
-                        KevesIcon(size: 32, animated: true)
+                        HabitIcon(symbol: selectedHabit.symbol, color: selectedHabit.tint, size: 30)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Completion Trend")

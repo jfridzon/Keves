@@ -4,7 +4,17 @@ struct ProgressScreen: View {
     @Environment(HabitStore.self) private var store
     @State private var path: [HabitLink] = []
     @State private var showsSettings = false
+    @Binding var groupsOnly: Bool
     var onOpenDay: (Day) -> Void = { _ in }
+
+    init(groupsOnly: Binding<Bool> = .constant(false), onOpenDay: @escaping (Day) -> Void = { _ in }) {
+        _groupsOnly = groupsOnly
+        self.onOpenDay = onOpenDay
+    }
+
+    private var visibleTopLevel: [Habit] {
+        groupsOnly ? store.data.groups : store.data.topLevel
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -19,7 +29,7 @@ struct ProgressScreen: View {
                             OverviewCard(habit: nil)
                         }
                         .buttonStyle(.plain)
-                        ForEach(store.data.topLevel) { habit in
+                        ForEach(visibleTopLevel) { habit in
                             NavigationLink(value: HabitLink.habit(habit.id)) {
                                 HabitSummaryCard(habit: habit)
                             }
@@ -32,12 +42,14 @@ struct ProgressScreen: View {
                 .padding(.bottom, 24)
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Progress")
-            .navigationSubtitle(subtitle)
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gearshape") { showsSettings = true }
+                }
+                ToolbarItem(placement: .principal) {
+                    KevesLogoLoop(size: 28)
                 }
             }
             .sheet(isPresented: $showsSettings) { SettingsView() }
@@ -107,7 +119,6 @@ private struct OverviewCard: View {
         Card {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
-                    KevesIcon(size: 36, animated: true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("All habits")
                             .font(.headline)

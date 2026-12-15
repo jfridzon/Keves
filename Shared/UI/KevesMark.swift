@@ -199,3 +199,33 @@ struct KevesIcon: View {
         }
     }
 }
+
+/// Green lamb mark alone (no background) with a smooth continuous wave loop, for navigation bars.
+struct KevesLogoLoop: View {
+    var size: CGFloat = 28
+    @State private var start = Date.now
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let order = [2, 5, 0, 3, 6, 1, 4]
+    private static let period = 4.4
+
+    var body: some View {
+        TimelineView(.animation(paused: reduceMotion)) { timeline in
+            let t = timeline.date.timeIntervalSince(start)
+            KevesMark(levels: reduceMotion ? MarkGeometry.rest : waveLevels(at: t), color: .accentColor)
+        }
+        .frame(width: size, height: size)
+        .accessibilityLabel("Keves")
+    }
+
+    private func waveLevels(at t: Double) -> [Double] {
+        MarkGeometry.rest.enumerated().map { i, target in
+            let slot = Double(Self.order.firstIndex(of: i) ?? 0)
+            let phase = (slot / Double(Self.order.count)) * 2 * .pi
+            let wave = 0.5 + 0.5 * sin(2 * .pi * (t / Self.period) - phase)
+            let low = max(0.25, target * 0.38)
+            let high = min(1.0, max(target, 0.88))
+            return low + (high - low) * wave
+        }
+    }
+}

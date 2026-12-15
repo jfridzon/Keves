@@ -6,8 +6,14 @@ enum LaunchScreen {
 }
 
 struct RootView: View {
-    @State private var tab = ["progress", "detail"].contains(LaunchScreen.name) ? 1 : (LaunchScreen.name == "charts" ? 2 : 0)
+    @Environment(HabitStore.self) private var store
+    @State private var tab = LaunchScreen.name == "progress" || LaunchScreen.name == "detail" ? 2 : (LaunchScreen.name == "charts" || LaunchScreen.name == "insights" ? 1 : 0)
     @State private var selectedDay: Day?
+    @State private var insightsHabitID: UUID?
+    @State private var progressGroupsOnly = false
+
+    private var activeDay: Day { selectedDay ?? store.today }
+    private var isToday: Bool { activeDay == store.today }
 
     var body: some View {
         if ProcessInfo.processInfo.arguments.contains("-gallery") {
@@ -16,18 +22,126 @@ struct RootView: View {
             TabView(selection: $tab) {
                 Tab("Today", systemImage: "checkmark.circle", value: 0) {
                     TodayView(selected: $selectedDay)
+                        .toolbarVisibility(.hidden, for: .tabBar)
                 }
-                Tab("Progress", systemImage: "square.grid.3x3.square", value: 1) {
-                    ProgressScreen { day in
-                        selectedDay = day
+                Tab("Insights", systemImage: "chart.xyaxis.line", value: 1) {
+                    ChartsView(selectedHabitID: $insightsHabitID)
+                        .toolbarVisibility(.hidden, for: .tabBar)
+                }
+                Tab("Progress", systemImage: "square.grid.3x3.square", value: 2) {
+                    ProgressScreen(groupsOnly: $progressGroupsOnly) { day in
+                        selectedDay = (day == store.today) ? nil : day
                         tab = 0
                     }
-                }
-                Tab("Charts", systemImage: "chart.xyaxis.line", value: 2) {
-                    ChartsView()
+                    .toolbarVisibility(.hidden, for: .tabBar)
                 }
             }
+            .safeAreaInset(edge: .bottom) {
+                bottomBar
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 6)
+            }
         }
+    }
+
+    private var bottomBar: some View {
+        HStack(spacing: 10) {
+            leftBubble
+            Spacer(minLength: 8)
+            tabBarBubble
+        }
+    }
+
+    @ViewBuilder
+    private var leftBubble: some View {
+        switch tab {
+        case 0:
+            DayScrubberBar(
+                day: activeDay,
+                isToday: isToday,
+                onStep: { delta in
+                    let next = activeDay.advanced(by: delta)
+                    guard next <= store.today else { return }
+                    withAnimation(.keves) {
+                        selectedDay = (next == store.today) ? nil : next
+                    }
+                }
+            )
+        case 1:
+            Menu {
+                Button("All habits") { insightsHabitID = nil }
+                ForEach(store.data.topLevel) { habit in
+                    Button {
+                        insightsHabitID = habit.id
+                    } label: {
+                        Label(habit.name, systemImage: CustomSymbol.sfSymbolName(for: habit.symbol))
+                    }
+                    if habit.isGroup {
+                        ForEach(store.data.children(of: habit.id)) { child in
+                            Button("  \(child.name)") { insightsHabitID = child.id }
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "line.3.horizontal.decrease")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                    Text(insightsHabitID.flatMap { store.data.habit($0)?.name } ?? String(localized: "All habits"))
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                }
+                .frame(minHeight: 44)
+                .padding(.horizontal, 14)
+                .glassEffect(.regular, in: .capsule)
+            }
+            .buttonStyle(.plain)
+        default:
+            Button {
+                withAnimation(.keves) { progressGroupsOnly.toggle() }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: progressGroupsOnly ? "square.stack.fill" : "square.grid.2x2")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                    Text(progressGroupsOnly ? "Groups" : "All")
+                        .font(.caption.weight(.semibold))
+                }
+                .frame(minHeight: 44)
+                .padding(.horizontal, 14)
+                .glassEffect(.regular, in: .capsule)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var tabBarBubble: some View {
+        HStack(spacing: 4) {
+            tabButton(0, title: "Today", icon: "checkmark.circle")
+            tabButton(1, title: "Insights", icon: "chart.xyaxis.line")
+            tabButton(2, title: "Progress", icon: "square.grid.3x3.square")
+        }
+        .padding(4)
+        .glassEffect(.regular, in: .capsule)
+    }
+
+    private func tabButton(_ index: Int, title: LocalizedStringKey, icon: String) -> some View {
+        let active = tab == index
+        return Button {
+            withAnimation(.keves) { tab = index }
+        } label: {
+            VStack(spacing: 2) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: active ? .semibold : .medium))
+                Text(title)
+                    .font(.system(size: 10, weight: active ? .semibold : .medium))
+            }
+            .foregroundStyle(active ? Color.accentColor : .secondary)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 5)
+            .background(active ? Color.accentColor.opacity(0.14) : Color.clear, in: .capsule)
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -85,8 +199,7 @@ struct TodayView: View {
                     list
                 }
             }
-            .navigationTitle(title)
-            .navigationSubtitle(subtitle)
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .sheet(item: $editing) { target in
@@ -118,6 +231,7 @@ struct TodayView: View {
             if let dayScore = store.data.dayProgress(day, today: store.today) {
                 Section {
                     TodaySummaryCard(
+                        dateText: subtitle,
                         score: dayScore,
                         tally: store.data.dayTally(day, today: store.today),
                         streak: store.data.currentStreak(for: nil, today: store.today),
@@ -193,21 +307,6 @@ struct TodayView: View {
         .listStyle(.insetGrouped)
         .listSectionSpacing(8)
         .contentMargins(.top, 8, for: .scrollContent)
-        .safeAreaInset(edge: .bottom) {
-            DayScrubberBar(
-                day: day,
-                isToday: isToday,
-                onStep: { delta in
-                    let next = day.advanced(by: delta)
-                    guard next <= store.today else { return }
-                    withAnimation(.keves) {
-                        selected = (next == store.today) ? nil : next
-                    }
-                }
-            )
-            .padding(.horizontal, 20)
-            .padding(.bottom, 6)
-        }
         .gesture(daySwipeGesture)
         .animation(.keves, value: day)
         .animation(.keves, value: store.data.log[day.key])
@@ -290,7 +389,7 @@ struct TodayView: View {
     }
 
     private var subtitle: String {
-        var parts = [day.noon().formatted(.dateTime.month(.wide).day())]
+        var parts = [day.noon().formatted(.dateTime.month(.abbreviated).day())]
         let settings = store.data.settings
         if settings.jewishCalendar {
             if settings.showsHebrewDate { parts.append(JewishCalendar.hebrewDate(day)) }
@@ -307,6 +406,9 @@ struct TodayView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button("Settings", systemImage: "gearshape") { showsSettings = true }
+        }
+        ToolbarItem(placement: .principal) {
+            KevesLogoLoop(size: 28)
         }
         if !isToday {
             ToolbarItem(placement: .topBarTrailing) {
@@ -834,6 +936,7 @@ private struct DayButton: View {
 // MARK: Summary, Active Timers & Reorder
 
 private struct TodaySummaryCard: View {
+    let dateText: String
     let score: Double
     let tally: (done: Int, total: Int)
     let streak: Int
@@ -844,9 +947,10 @@ private struct TodaySummaryCard: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            KevesIcon(size: 42, animated: true)
-
             VStack(alignment: .leading, spacing: 2) {
+                Text(dateText)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(Format.percent(score))
                         .font(.system(.title2, design: .rounded).weight(.bold))
@@ -967,42 +1071,39 @@ private struct ReorderHabitsSheet: View {
     }
 }
 
-/// Thumb-friendly bottom bar for swiping or tapping between days without hunting for gaps.
+/// Thumb-friendly bottom pill for swiping or tapping between days.
 private struct DayScrubberBar: View {
     let day: Day
     let isToday: Bool
     let onStep: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 6) {
             Button {
                 onStep(-1)
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
-                    .frame(width: 34, height: 34)
+                    .frame(width: 28, height: 28)
                     .contentShape(.circle)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Previous day")
 
-            Spacer(minLength: 8)
-
-            Text(dayLabel)
+            Text(day.noon().formatted(.dateTime.weekday(.abbreviated)))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
+                .frame(minWidth: 36)
                 .contentTransition(.numericText())
-
-            Spacer(minLength: 8)
 
             Button {
                 onStep(1)
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
-                    .frame(width: 34, height: 34)
+                    .frame(width: 28, height: 28)
                     .contentShape(.circle)
             }
             .buttonStyle(.plain)
@@ -1010,23 +1111,17 @@ private struct DayScrubberBar: View {
             .opacity(isToday ? 0.3 : 1)
             .accessibilityLabel("Next day")
         }
-        .frame(maxWidth: 236, minHeight: 44)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 4)
+        .frame(minHeight: 44)
+        .padding(.horizontal, 10)
         .glassEffect(.regular, in: .capsule)
         .contentShape(.capsule)
         .gesture(
-            DragGesture(minimumDistance: 20, coordinateSpace: .local)
+            DragGesture(minimumDistance: 16, coordinateSpace: .local)
                 .onEnded { value in
                     let dx = value.translation.width
-                    guard abs(dx) > 30 else { return }
+                    guard abs(dx) > 24 else { return }
                     onStep(dx < 0 ? 1 : -1)
                 }
         )
-    }
-
-    private var dayLabel: String {
-        if isToday { return String(localized: "Today") }
-        return day.noon().formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 }

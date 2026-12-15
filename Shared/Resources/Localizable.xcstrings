@@ -1,6 +1,7 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "": {},
     "  %@": {
       "localizations": {
         "es": {
@@ -461,6 +462,16 @@
         }
       }
     },
+    "All": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos"
+          }
+        }
+      }
+    },
     "All done": {
       "localizations": {
         "es": {
@@ -697,16 +708,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Algunos días"
-          }
-        }
-      }
-    },
-    "Charts": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gráficos"
           }
         }
       }
@@ -1281,6 +1282,16 @@
         }
       }
     },
+    "Groups": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grupos"
+          }
+        }
+      }
+    },
     "Habit": {
       "localizations": {
         "es": {
@@ -1367,6 +1378,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dentro del grupo"
+          }
+        }
+      }
+    },
+    "Insights": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insights"
           }
         }
       }
@@ -2427,16 +2448,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar en pantalla bloqueada"
-          }
-        }
-      }
-    },
-    "Showing": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrando"
           }
         }
       }
