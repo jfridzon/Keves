@@ -99,8 +99,8 @@ struct RootView: View {
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                 }
-                .frame(minHeight: 50)
-                .padding(.horizontal, 16)
+                .frame(minHeight: 54)
+                .padding(.horizontal, 18)
                 .glassEffect(.regular, in: .capsule)
             }
             .buttonStyle(.plain)
@@ -115,8 +115,8 @@ struct RootView: View {
                     Text(progressGroupsOnly ? "Groups" : "All")
                         .font(.subheadline.weight(.semibold))
                 }
-                .frame(minHeight: 50)
-                .padding(.horizontal, 16)
+                .frame(minHeight: 54)
+                .padding(.horizontal, 18)
                 .glassEffect(.regular, in: .capsule)
             }
             .buttonStyle(.plain)
@@ -140,13 +140,13 @@ struct RootView: View {
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: icon)
-                    .font(.system(size: 17, weight: active ? .semibold : .medium))
+                    .font(.system(size: 18, weight: active ? .semibold : .medium))
                 Text(title)
                     .font(.system(size: 11, weight: active ? .semibold : .medium))
             }
             .foregroundStyle(active ? Color.accentColor : .secondary)
-            .padding(.horizontal, 13)
-            .padding(.vertical, 7)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
             .background(active ? Color.accentColor.opacity(0.14) : Color.clear, in: .capsule)
         }
         .buttonStyle(.plain)
@@ -1119,8 +1119,8 @@ private struct DayScrubberBar: View {
             .opacity(isToday ? 0.3 : 1)
             .accessibilityLabel("Next day")
         }
-        .frame(minHeight: 50)
-        .padding(.horizontal, 14)
+        .frame(minHeight: 54)
+        .padding(.horizontal, 16)
         .glassEffect(.regular, in: .capsule)
         .contentShape(.capsule)
         .gesture(
