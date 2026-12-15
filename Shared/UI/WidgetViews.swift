@@ -409,24 +409,9 @@ struct TimerLockScreenView: View {
     private var color: Color { attributes.color.color }
 
     var body: some View {
-        Group {
-            if state.isPicking { picking } else { running }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-    }
-
-    /// Choosing when it started, laid out like the system Timer: the ruler, Start, the time.
-    private var picking: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                TimerHabitLabel(attributes: attributes)
-                Spacer(minLength: 6)
-                TimerSinceText(state: state)
-            }
-            TimerRulerRow(attributes: attributes, state: state, span: 12)
-            TimerStartRow(attributes: attributes, state: state, size: 40)
-        }
+        running
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
     }
 
     /// Running: the time so far, change its start, stop.
@@ -441,15 +426,17 @@ struct TimerLockScreenView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 6)
-            Button(intent: ChangeTimerStartIntent(habitID: attributes.habitID)) {
-                Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 48, height: 48)
-                    .background(.white.opacity(0.16), in: .circle)
+            if let url = TimerRoute.url(attributes.habitID) {
+                // Opens Keves on the start: minutes ago and the time side by side.
+                Link(destination: url) {
+                    Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 48, height: 48)
+                        .background(.white.opacity(0.16), in: .circle)
+                }
+                .accessibilityLabel("Change Start")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Change Start")
             Button(intent: StopTimerIntent(habitID: attributes.habitID)) {
                 Image(systemName: "stop.fill")
                     .font(.body.weight(.bold))
@@ -474,131 +461,6 @@ struct TimerHabitLabel: View {
             Text(attributes.name)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
-        }
-    }
-}
-
-/// "Since 4:40 PM": the clock time the chosen minutes make.
-struct TimerSinceText: View {
-    let state: TimerAttributes.ContentState
-
-    var body: some View {
-        if let start = state.pickedStart {
-            Text("Since \(start.formatted(date: .omitted, time: .shortened))")
-                .font(.footnote.weight(.medium).monospacedDigit())
-                .foregroundStyle(.secondary)
-                .contentTransition(.numericText())
-                .lineLimit(1)
-        }
-    }
-}
-
-/// The ruler of minutes, centred on the chosen one, between ‹ › (one minute) and « » (five).
-/// A Live Activity can't be dragged, so each minute is a button: tap a number to jump there.
-struct TimerRulerRow: View {
-    let attributes: TimerAttributes
-    let state: TimerAttributes.ContentState
-    let span: Int
-
-    private var minutes: Int { state.minutesAgo ?? 0 }
-    private var color: Color { attributes.color.color }
-    private let slot: CGFloat = 9
-
-    var body: some View {
-        HStack(spacing: 0) {
-            arrow(-5, "chevron.left.2")
-            arrow(-1, "chevron.left")
-            VStack(spacing: 1) {
-                HStack(spacing: 0) {
-                    ForEach(minutes - span...minutes + span, id: \.self, content: tick)
-                }
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.28),
-                                             .init(color: .black, location: 0.72), .init(color: .clear, location: 1)],
-                                     startPoint: .leading, endPoint: .trailing))
-                Image(systemName: "arrowtriangle.up.fill")
-                    .font(.system(size: 9))
-                    .foregroundStyle(color)
-            }
-            .frame(maxWidth: .infinity)
-            arrow(1, "chevron.right")
-            arrow(5, "chevron.right.2")
-        }
-    }
-
-    private func tick(_ minute: Int) -> some View {
-        let valid = (0...720).contains(minute)
-        let major = minute % 5 == 0
-        return Button(intent: PickTimerMinutesIntent(habitID: attributes.habitID, minutes: min(max(minute, 0), 720))) {
-            VStack(spacing: 3) {
-                Text(verbatim: major && valid ? "\(minute)" : "")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(minute == minutes ? color : color.opacity(0.75))
-                    .fixedSize()
-                    .frame(width: slot, height: 14)
-                Capsule()
-                    .fill(color.opacity(valid ? (minute == minutes ? 1 : 0.8) : 0))
-                    .frame(width: 2.5, height: major ? 26 : 20)
-                    .frame(width: slot, height: 26, alignment: .bottom)
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .disabled(!valid)
-        .accessibilityHidden(true)
-    }
-
-    private func arrow(_ step: Int, _ symbol: String) -> some View {
-        let disabled = step < 0 ? minutes == 0 : minutes >= 720
-        return Button(intent: NudgeTimerStartIntent(habitID: attributes.habitID, minutes: step)) {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.white.opacity(disabled ? 0.25 : 0.85))
-                .frame(width: 28, height: 44)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .accessibilityLabel(abs(step) == 1
-            ? (step > 0 ? "1 minute earlier" : "1 minute later")
-            : (step > 0 ? "5 minutes earlier" : "5 minutes later"))
-    }
-}
-
-/// × and Start on the left, the time so far large on the right, like the system Timer.
-struct TimerStartRow: View {
-    let attributes: TimerAttributes
-    let state: TimerAttributes.ContentState
-    let size: CGFloat
-
-    var body: some View {
-        let color = attributes.color.color
-        let minutes = state.minutesAgo ?? 0
-        HStack(alignment: .center, spacing: 8) {
-            Button(intent: CancelTimerStartIntent(habitID: attributes.habitID)) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .frame(width: 40, height: 40)
-                    .background(.white.opacity(0.16), in: .circle)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Cancel")
-            Button(intent: ConfirmTimerStartIntent(habitID: attributes.habitID)) {
-                Text(state.start == nil ? "Start Timer" : "Save")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(color)
-                    .padding(.horizontal, 16)
-                    .frame(height: 40)
-                    .background(color.opacity(0.22), in: .capsule)
-            }
-            .buttonStyle(.plain)
-            Spacer(minLength: 4)
-            Text(Duration.seconds(minutes * 60).formatted(.time(pattern: minutes >= 60 ? .hourMinuteSecond : .minuteSecond)))
-                .font(.system(size: size, weight: .light, design: .rounded).monospacedDigit())
-                .foregroundStyle(color)
-                .contentTransition(.numericText(value: Double(minutes)))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
         }
     }
 }

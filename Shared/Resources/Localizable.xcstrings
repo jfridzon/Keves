@@ -152,6 +152,22 @@
         }
       }
     },
+    "%lld %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld y %2$lld"
+          }
+        }
+      }
+    },
     "%lld h %lld min": {
       "localizations": {
         "en": {
@@ -174,6 +190,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld minutes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minutos"
           }
         }
       }
@@ -302,26 +328,6 @@
         }
       }
     },
-    "1 minute earlier": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 minuto antes"
-          }
-        }
-      }
-    },
-    "1 minute later": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 minuto después"
-          }
-        }
-      }
-    },
     "1Y": {
       "localizations": {
         "es": {
@@ -338,26 +344,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "30D"
-          }
-        }
-      }
-    },
-    "5 minutes earlier": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5 minutos antes"
-          }
-        }
-      }
-    },
-    "5 minutes later": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5 minutos después"
           }
         }
       }
@@ -602,6 +588,26 @@
         }
       }
     },
+    "Been Here Since": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llevo desde las…"
+          }
+        }
+      }
+    },
+    "Been Here for Minutes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llevo X minutos"
+          }
+        }
+      }
+    },
     "Best": {
       "localizations": {
         "es": {
@@ -722,16 +728,6 @@
         }
       }
     },
-    "Cancel Choosing a Start": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar la hora de inicio"
-          }
-        }
-      }
-    },
     "Certain Days": {
       "localizations": {
         "es": {
@@ -758,16 +754,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambiar inicio…"
-          }
-        }
-      }
-    },
-    "Change a Timer's Start": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cambiar el inicio de un timer"
           }
         }
       }
@@ -1392,6 +1378,16 @@
         }
       }
     },
+    "How long ago": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace"
+          }
+        }
+      }
+    },
     "How many minutes ago did you start?": {
       "localizations": {
         "es": {
@@ -1802,16 +1798,6 @@
         }
       }
     },
-    "Move a Timer's Start": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mover el inicio de un timer"
-          }
-        }
-      }
-    },
     "Muted until %@": {
       "localizations": {
         "es": {
@@ -1878,6 +1864,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Siguiente"
+          }
+        }
+      }
+    },
+    "No habit has a timer yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún hábito tiene timer todavía."
           }
         }
       }
@@ -2188,16 +2184,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Teléfono guardado a las 11"
-          }
-        }
-      }
-    },
-    "Pick a Timer's Start": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elegir el inicio de un timer"
           }
         }
       }
@@ -2542,16 +2528,6 @@
         }
       }
     },
-    "Set the start": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige el inicio"
-          }
-        }
-      }
-    },
     "Settings": {
       "localizations": {
         "es": {
@@ -2652,12 +2628,12 @@
         }
       }
     },
-    "Since %@": {
+    "Since": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desde las %@"
+            "value": "Desde las"
           }
         }
       }
@@ -2728,16 +2704,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empezar ${habit} a las ${time}"
-          }
-        }
-      }
-    },
-    "Start From the Chosen Time": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empezar desde la hora elegida"
           }
         }
       }
@@ -2822,6 +2788,16 @@
         }
       }
     },
+    "Started ${minutes} ago": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empecé hace ${minutes}"
+          }
+        }
+      }
+    },
     "Started At": {
       "localizations": {
         "es": {
@@ -2862,6 +2838,16 @@
         }
       }
     },
+    "Started at ${time}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empecé a las ${time}"
+          }
+        }
+      }
+    },
     "Starting week": {
       "localizations": {
         "es": {
@@ -2882,12 +2868,32 @@
         }
       }
     },
+    "Starts a habit's timer from a time on the clock, said in one phrase.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el timer de un hábito desde una hora, dicha en una sola frase."
+          }
+        }
+      }
+    },
     "Starts a habit's timer from some minutes ago, for time already spent.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Empieza el timer de un hábito desde hace unos minutos, por el tiempo que ya llevas."
+          }
+        }
+      }
+    },
+    "Starts a habit's timer from some minutes ago, said in one phrase.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el timer de un hábito desde hace unos minutos, dicho en una sola frase."
           }
         }
       }
@@ -3128,16 +3134,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hora"
-          }
-        }
-      }
-    },
-    "Time so far": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiempo que llevas"
           }
         }
       }
@@ -3542,6 +3538,26 @@
         }
       }
     },
+    "an hour": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "una hora"
+          }
+        }
+      }
+    },
+    "an hour and a half": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "una hora y media"
+          }
+        }
+      }
+    },
     "h": {
       "localizations": {
         "es": {
@@ -3568,6 +3584,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "su grupo"
+          }
+        }
+      }
+    },
+    "min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min"
+          }
+        }
+      }
+    },
+    "one hour": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 hora"
+          }
+        }
+      }
+    },
+    "three hours": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tres horas"
+          }
+        }
+      }
+    },
+    "two hours": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dos horas"
           }
         }
       }

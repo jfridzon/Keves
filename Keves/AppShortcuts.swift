@@ -27,6 +27,10 @@ struct KevesShortcuts: AppShortcutsProvider {
             phrases: [
                 "Start the \(\.$habit) timer in \(.applicationName)",
                 "Start a timer in \(.applicationName)",
+                "Start \(\.$habit) in \(.applicationName)",
+                "Time \(\.$habit) in \(.applicationName)",
+                "Start the timer in \(.applicationName)",
+                "Start the timer at the \(.applicationName)",
             ],
             shortTitle: "Start Timer",
             systemImageName: "timer"
@@ -39,6 +43,26 @@ struct KevesShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Started Earlier",
             systemImageName: "clock.arrow.circlepath"
+        )
+        AppShortcut(
+            intent: StartTimerMinutesAgoIntent(),
+            phrases: [
+                "I've been at \(.applicationName) for \(\.$minutes)",
+                "I've been at the \(.applicationName) for \(\.$minutes)",
+                "I started \(\.$minutes) ago in \(.applicationName)",
+            ],
+            shortTitle: "Been Here for Minutes",
+            systemImageName: "clock.arrow.circlepath"
+        )
+        AppShortcut(
+            intent: StartTimerSinceIntent(),
+            phrases: [
+                "I've been at \(.applicationName) since \(\.$time)",
+                "I've been at the \(.applicationName) since \(\.$time)",
+                "I started at \(\.$time) in \(.applicationName)",
+            ],
+            shortTitle: "Been Here Since",
+            systemImageName: "clock"
         )
         AppShortcut(
             intent: StartTimerAtIntent(),

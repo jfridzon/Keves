@@ -47,17 +47,11 @@ struct WidgetGallery: View {
         .background(backdrop)
     }
 
-    /// The timer's Live Activity on the Lock Screen: choosing its start, then running.
+    /// The timer's Live Activity on the Lock Screen.
     @ViewBuilder
     private func timerPreviews(_ habit: Habit) -> some View {
         let now = Date.now
         let attributes = TimerAttributes(habitID: habit.id, name: habit.name, symbol: habit.symbol, color: habit.color, start: now)
-        ForEach([0, 40], id: \.self) { minutes in
-            TimerLockScreenView(attributes: attributes, state: .init(running: false, minutesAgo: minutes, pickedAt: now))
-                .frame(width: 364)
-                .background(.black.opacity(0.75), in: .rect(cornerRadius: 24, style: .continuous))
-                .environment(\.colorScheme, .dark)
-        }
         TimerLockScreenView(attributes: attributes, state: .init(running: true, start: now.addingTimeInterval(-2400)))
             .frame(width: 364)
             .background(.black.opacity(0.75), in: .rect(cornerRadius: 24, style: .continuous))
