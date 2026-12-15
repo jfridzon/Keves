@@ -70,29 +70,37 @@ struct RootView: View {
         case 1:
             Menu {
                 Button("All habits") { insightsHabitID = nil }
+                Divider()
                 ForEach(store.data.topLevel) { habit in
-                    Button {
-                        insightsHabitID = habit.id
-                    } label: {
-                        Label(habit.name, systemImage: CustomSymbol.sfSymbolName(for: habit.symbol))
-                    }
                     if habit.isGroup {
-                        ForEach(store.data.children(of: habit.id)) { child in
-                            Button("  \(child.name)") { insightsHabitID = child.id }
+                        Menu {
+                            Button("All in \(habit.name)") { insightsHabitID = habit.id }
+                            Divider()
+                            ForEach(store.data.children(of: habit.id)) { child in
+                                Button(child.name) { insightsHabitID = child.id }
+                            }
+                        } label: {
+                            Label(habit.name, systemImage: CustomSymbol.sfSymbolName(for: habit.symbol))
+                        }
+                    } else {
+                        Button {
+                            insightsHabitID = habit.id
+                        } label: {
+                            Label(habit.name, systemImage: CustomSymbol.sfSymbolName(for: habit.symbol))
                         }
                     }
                 }
             } label: {
-                HStack(spacing: 5) {
+                HStack(spacing: 6) {
                     Image(systemName: "line.3.horizontal.decrease")
-                        .font(.caption.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.accentColor)
                     Text(insightsHabitID.flatMap { store.data.habit($0)?.name } ?? String(localized: "All habits"))
-                        .font(.caption.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                 }
-                .frame(minHeight: 44)
-                .padding(.horizontal, 14)
+                .frame(minHeight: 50)
+                .padding(.horizontal, 16)
                 .glassEffect(.regular, in: .capsule)
             }
             .buttonStyle(.plain)
@@ -100,15 +108,15 @@ struct RootView: View {
             Button {
                 withAnimation(.keves) { progressGroupsOnly.toggle() }
             } label: {
-                HStack(spacing: 5) {
+                HStack(spacing: 6) {
                     Image(systemName: progressGroupsOnly ? "square.stack.fill" : "square.grid.2x2")
-                        .font(.caption.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.accentColor)
                     Text(progressGroupsOnly ? "Groups" : "All")
-                        .font(.caption.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                 }
-                .frame(minHeight: 44)
-                .padding(.horizontal, 14)
+                .frame(minHeight: 50)
+                .padding(.horizontal, 16)
                 .glassEffect(.regular, in: .capsule)
             }
             .buttonStyle(.plain)
@@ -121,7 +129,7 @@ struct RootView: View {
             tabButton(1, title: "Insights", icon: "chart.xyaxis.line")
             tabButton(2, title: "Progress", icon: "square.grid.3x3.square")
         }
-        .padding(4)
+        .padding(5)
         .glassEffect(.regular, in: .capsule)
     }
 
@@ -132,13 +140,13 @@ struct RootView: View {
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: icon)
-                    .font(.system(size: 15, weight: active ? .semibold : .medium))
+                    .font(.system(size: 17, weight: active ? .semibold : .medium))
                 Text(title)
-                    .font(.system(size: 10, weight: active ? .semibold : .medium))
+                    .font(.system(size: 11, weight: active ? .semibold : .medium))
             }
             .foregroundStyle(active ? Color.accentColor : .secondary)
-            .padding(.horizontal, 11)
-            .padding(.vertical, 5)
+            .padding(.horizontal, 13)
+            .padding(.vertical, 7)
             .background(active ? Color.accentColor.opacity(0.14) : Color.clear, in: .capsule)
         }
         .buttonStyle(.plain)
@@ -408,7 +416,7 @@ struct TodayView: View {
             Button("Settings", systemImage: "gearshape") { showsSettings = true }
         }
         ToolbarItem(placement: .principal) {
-            KevesLogoLoop(size: 28)
+            KevesLogoLoop(size: 36)
         }
         if !isToday {
             ToolbarItem(placement: .topBarTrailing) {
@@ -1078,14 +1086,14 @@ private struct DayScrubberBar: View {
     let onStep: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Button {
                 onStep(-1)
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.caption.weight(.semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
-                    .frame(width: 28, height: 28)
+                    .frame(width: 32, height: 32)
                     .contentShape(.circle)
             }
             .buttonStyle(.plain)
@@ -1094,16 +1102,16 @@ private struct DayScrubberBar: View {
             Text(day.noon().formatted(.dateTime.weekday(.abbreviated)))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
-                .frame(minWidth: 36)
+                .frame(minWidth: 40)
                 .contentTransition(.numericText())
 
             Button {
                 onStep(1)
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
-                    .frame(width: 28, height: 28)
+                    .frame(width: 32, height: 32)
                     .contentShape(.circle)
             }
             .buttonStyle(.plain)
@@ -1111,8 +1119,8 @@ private struct DayScrubberBar: View {
             .opacity(isToday ? 0.3 : 1)
             .accessibilityLabel("Next day")
         }
-        .frame(minHeight: 44)
-        .padding(.horizontal, 10)
+        .frame(minHeight: 50)
+        .padding(.horizontal, 14)
         .glassEffect(.regular, in: .capsule)
         .contentShape(.capsule)
         .gesture(

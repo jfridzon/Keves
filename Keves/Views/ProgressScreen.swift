@@ -49,7 +49,7 @@ struct ProgressScreen: View {
                     Button("Settings", systemImage: "gearshape") { showsSettings = true }
                 }
                 ToolbarItem(placement: .principal) {
-                    KevesLogoLoop(size: 28)
+                    KevesLogoLoop(size: 36)
                 }
             }
             .sheet(isPresented: $showsSettings) { SettingsView() }
