@@ -42,7 +42,7 @@ struct RootView: View {
                 }
             }
             .sheet(item: $timerHabit) { habit in
-                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id)) { start in
+                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id), lastStop: store.data.lastTimerStop(habit.id)) { start in
                     store.change { $0.startTimer(habit.id, from: start) }
                 }
             }
@@ -251,7 +251,7 @@ struct TodayView: View {
             .sheet(isPresented: $showsPause) { PauseSheet() }
             .sheet(isPresented: $showsReorder) { ReorderHabitsSheet() }
             .sheet(item: $adjustingTimer) { habit in
-                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id)) { start in
+                TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id), lastStop: store.data.lastTimerStop(habit.id)) { start in
                     store.change { $0.startTimer(habit.id, from: start) }
                 }
             }
@@ -602,7 +602,7 @@ struct HabitRow: View {
         }
         .sheet(isPresented: $pausing) { PauseSheet(selected: [habit.id]) }
         .sheet(isPresented: $choosingStart) {
-            TimerStartSheet(habit: habit, current: timerStart) { start in
+            TimerStartSheet(habit: habit, current: timerStart, lastStop: store.data.lastTimerStop(habit.id)) { start in
                 store.change { $0.startTimer(habit.id, from: start) }
             }
         }

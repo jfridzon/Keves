@@ -7,6 +7,8 @@ struct TimerStartSheet: View {
     let habit: Habit
     /// The running timer's start, or nil to start a new one.
     let current: Date?
+    /// When the last shift ended, if today: the start can't go back past it.
+    var lastStop: Date? = nil
     let save: (Date) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -18,9 +20,10 @@ struct TimerStartSheet: View {
 
     static let maxMinutes = 12 * 60
 
-    init(habit: Habit, current: Date?, save: @escaping (Date) -> Void) {
+    init(habit: Habit, current: Date?, lastStop: Date? = nil, save: @escaping (Date) -> Void) {
         self.habit = habit
         self.current = current
+        self.lastStop = lastStop
         self.save = save
         let start = current ?? .now
         let minutes = Self.minutes(since: start)
@@ -33,9 +36,14 @@ struct TimerStartSheet: View {
         min(max(Int(now.timeIntervalSince(start) / 60), 0), maxMinutes)
     }
 
-    private var range: ClosedRange<Date> {
-        Date.now.addingTimeInterval(-Double(Self.maxMinutes) * 60)...Date.now
+    private var earliest: Date {
+        max(Date.now.addingTimeInterval(-Double(Self.maxMinutes) * 60), min(lastStop ?? .distantPast, .now))
     }
+
+    private var range: ClosedRange<Date> { earliest...Date.now }
+
+    /// The most minutes back the ruler goes: to the end of the last shift.
+    private var limit: Int { Self.minutes(since: earliest) }
 
     var body: some View {
         NavigationStack {
@@ -70,6 +78,15 @@ struct TimerStartSheet: View {
                     }
                 }
 
+                if let lastStop {
+                    Label("Last shift ended at \(lastStop.formatted(date: .omitted, time: .shortened))",
+                          systemImage: "arrow.uturn.backward")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 4)
+                }
+
                 ZStack {
                     if turningClock {
                         DatePicker("Started at", selection: $start, in: range, displayedComponents: .hourAndMinute)
@@ -77,7 +94,7 @@ struct TimerStartSheet: View {
                             .labelsHidden()
                             .transition(.blurReplace)
                     } else {
-                        MinuteRuler(minute: $minute, range: 0...Self.maxMinutes, tint: habit.tint)
+                        MinuteRuler(minute: $minute, range: 0...limit, tint: habit.tint)
                             .frame(height: 84)
                             .transition(.blurReplace)
                     }
@@ -113,7 +130,7 @@ struct TimerStartSheet: View {
                 }
             }
         }
-        .presentationDetents([.height(400)])
+        .presentationDetents([.height(lastStop == nil ? 400 : 428)])
         .presentationDragIndicator(.visible)
         // Minutes and the clock move together. Each only writes when the other is off by a
         // whole minute, so an exact time like 4:40 stays 4:40.
@@ -130,7 +147,7 @@ struct TimerStartSheet: View {
         .onChange(of: typed) { _, new in
             let digits = String(new.filter(\.isNumber).prefix(3))
             if digits != new { typed = digits; return }
-            let minutes = min(Int(digits) ?? 0, Self.maxMinutes)
+            let minutes = min(Int(digits) ?? 0, limit)
             if minutes != minute { minute = minutes }
         }
         .onChange(of: typing) { _, now in

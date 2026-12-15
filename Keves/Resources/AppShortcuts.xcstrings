@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Begin ${habit} in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el timer de ${habit} en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Check in at the ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llegué al ${applicationName}"
+          }
+        }
+      }
+    },
+    "Clock in at the ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el timer en el ${applicationName}"
+          }
+        }
+      }
+    },
+    "Clock in to ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el timer en ${applicationName}"
+          }
+        }
+      }
+    },
     "I already started ${habit} in ${applicationName}": {
       "localizations": {
         "es": {
@@ -31,6 +71,16 @@
         }
       }
     },
+    "I got to the ${applicationName} at ${time}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llegué al ${applicationName} a las ${time}"
+          }
+        }
+      }
+    },
     "I started ${minutes} ago in ${applicationName}": {
       "localizations": {
         "es": {
@@ -57,6 +107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ya llevo rato en ${applicationName}"
+          }
+        }
+      }
+    },
+    "I'm at the ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estoy en el ${applicationName}"
           }
         }
       }
@@ -101,6 +161,16 @@
         }
       }
     },
+    "I've been in the ${applicationName} for ${minutes}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya llevo ${minutes} en el ${applicationName}"
+          }
+        }
+      }
+    },
     "Log a habit in ${applicationName}": {
       "localizations": {
         "es": {
@@ -141,62 +211,12 @@
         }
       }
     },
-    "Start a timer in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empieza un timer en ${applicationName}"
-          }
-        }
-      }
-    },
     "Start my routine in ${applicationName}": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Empieza mi rutina en ${applicationName}"
-          }
-        }
-      }
-    },
-    "Start the ${habit} timer in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empieza el timer de ${habit} en ${applicationName}"
-          }
-        }
-      }
-    },
-    "Start the timer at the ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empieza el timer en el ${applicationName}"
-          }
-        }
-      }
-    },
-    "Start the timer in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empieza el timer en ${applicationName}"
-          }
-        }
-      }
-    },
-    "Time ${habit} in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prende el timer de ${habit} en ${applicationName}"
           }
         }
       }

@@ -118,14 +118,7 @@ struct StartTimerAtIntent: LiveActivityIntent {
         guard now.timeIntervalSince(start) <= 12 * 3600 else {
             return .result(dialog: "That's more than 12 hours ago. Set it in Keves.")
         }
-        var day = Day(ordinal: 0)
-        let data = StoreFile.update { data in
-            day = Day(.now, dayStart: data.settings.dayStart)
-            data.startTimer(habit.id, from: start)
-        }
-        await Sync.afterChange(data, day: day)
-        let clock = start.formatted(date: .omitted, time: .shortened)
-        return .result(dialog: "\(habit.name) counts from \(clock).")
+        return .result(dialog: await TimerStart.begin(habit, at: start))
     }
 
     /// Siri may hand over a time on another day; only its hour and minute count.
@@ -268,7 +261,7 @@ struct StartTimerMinutesAgoIntent: LiveActivityIntent {
     init() {}
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await TimerStart.begin(habit, at: .now.addingTimeInterval(-Double(minutes.id) * 60))
+        .result(dialog: await TimerStart.begin(habit, at: .now.addingTimeInterval(-Double(minutes.id) * 60)))
     }
 }
 
@@ -285,24 +278,27 @@ struct StartTimerSinceIntent: LiveActivityIntent {
     init() {}
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await TimerStart.begin(habit, at: time.lastTime())
+        .result(dialog: await TimerStart.begin(habit, at: time.lastTime()))
     }
 }
 
 /// Starts the asked-for habit's timer (or the first with a timer) from a moment, and says so.
 enum TimerStart {
-    static func begin(_ entity: HabitEntity?, at start: Date) async throws -> some IntentResult & ProvidesDialog {
+    static func begin(_ entity: HabitEntity?, at start: Date) async -> IntentDialog {
         var name: String?
+        var used = start
         var day = Day(ordinal: 0)
         let data = StoreFile.update { data in
             day = Day(.now, dayStart: data.settings.dayStart)
             guard let habit = data.timedHabit(entity) else { return }
             name = habit.name
-            data.startTimer(habit.id, from: min(start, .now))
+            data.startTimer(habit.id, from: start)
+            used = data.timerStart(habit.id) ?? start
         }
-        guard let name else { return .result(dialog: "No habit has a timer yet.") }
+        guard let name else { return "No habit has a timer yet." }
         await Sync.afterChange(data, day: day)
-        let clock = min(start, .now).formatted(date: .omitted, time: .shortened)
-        return .result(dialog: "\(name) counts from \(clock).")
+        // A start before the last shift ended moves up to where it ended.
+        let clock = used.formatted(date: .omitted, time: .shortened)
+        return "\(name) counts from \(clock)."
     }
 }

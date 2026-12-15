@@ -245,6 +245,8 @@ struct KevesData: Codable, Hashable, Sendable {
     var settings = Settings()
     /// Running timers: habit id → when it started.
     var timers: [String: Date] = [:]
+    /// When each habit's timer last stopped, so a later shift can't start before it ended.
+    var timerStops: [String: Date] = [:]
 
     init(habits: [Habit] = [], log: [String: [String: Entry]] = [:], settings: Settings = Settings()) {
         self.habits = habits
@@ -259,6 +261,7 @@ struct KevesData: Codable, Hashable, Sendable {
         log = try c.decodeIfPresent([String: [String: Entry]].self, forKey: .log) ?? [:]
         settings = try c.decodeIfPresent(Settings.self, forKey: .settings) ?? Settings()
         timers = try c.decodeIfPresent([String: Date].self, forKey: .timers) ?? [:]
+        timerStops = try c.decodeIfPresent([String: Date].self, forKey: .timerStops) ?? [:]
     }
 
     func entry(_ id: UUID, on day: Day) -> Entry? {

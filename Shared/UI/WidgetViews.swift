@@ -408,45 +408,43 @@ struct TimerLockScreenView: View {
 
     private var color: Color { attributes.color.color }
 
+    /// One thin row: the habit, the time so far, change its start, stop.
     var body: some View {
-        running
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-    }
-
-    /// Running: the time so far, change its start, stop.
-    private var running: some View {
-        HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                TimerHabitLabel(attributes: attributes)
-                Text(attributes.start(in: state), style: .timer)
-                    .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(color)
-                    .contentTransition(.numericText())
-                    .lineLimit(1)
-            }
+        HStack(spacing: 8) {
+            SymbolGlyph(symbol: attributes.symbol, size: 13, weight: .semibold)
+                .foregroundStyle(color)
+            Text(attributes.name)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
             Spacer(minLength: 6)
+            Text(attributes.start(in: state), style: .timer)
+                .font(.system(.headline, design: .rounded).weight(.semibold).monospacedDigit())
+                .foregroundStyle(color)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 80, alignment: .trailing)
             if let url = TimerRoute.url(attributes.habitID) {
                 // Opens Keves on the start: minutes ago and the time side by side.
                 Link(destination: url) {
                     Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
-                        .font(.body.weight(.semibold))
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(.white)
-                        .frame(width: 48, height: 48)
+                        .frame(width: 28, height: 28)
                         .background(.white.opacity(0.16), in: .circle)
                 }
                 .accessibilityLabel("Change Start")
             }
             Button(intent: StopTimerIntent(habitID: attributes.habitID)) {
                 Image(systemName: "stop.fill")
-                    .font(.body.weight(.bold))
+                    .font(.caption2.weight(.bold))
                     .foregroundStyle(.white)
-                    .frame(width: 48, height: 48)
+                    .frame(width: 28, height: 28)
                     .background(color, in: .circle)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Stop Timer")
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
     }
 }
 
