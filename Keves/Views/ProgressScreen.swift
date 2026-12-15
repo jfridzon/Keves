@@ -1,19 +1,93 @@
 import SwiftUI
 
+/// How far back Progress and Insights look.
+enum Period: Int, CaseIterable, Identifiable {
+    case week = 7
+    case month = 30
+    case quarter = 90
+    case year = 365
+
+    var id: Int { rawValue }
+
+    var label: LocalizedStringKey {
+        switch self {
+        case .week: "7D"
+        case .month: "30D"
+        case .quarter: "90D"
+        case .year: "1Y"
+        }
+    }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .week: "Last 7 days"
+        case .month: "Last 30 days"
+        case .quarter: "Last 90 days"
+        case .year: "Last year"
+        }
+    }
+
+    func days(endingOn today: Day) -> ClosedRange<Day> {
+        today.advanced(by: -(rawValue - 1))...today
+    }
+}
+
+/// The order of the cards in Progress.
+enum ProgressSort: String, CaseIterable, Identifiable {
+    case manual, best, worst, streak
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .manual: "My order"
+        case .best: "Best first"
+        case .worst: "Needs work first"
+        case .streak: "Longest streak"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .manual: "line.3.horizontal"
+        case .best: "arrow.down.right"
+        case .worst: "arrow.up.right"
+        case .streak: "flame"
+        }
+    }
+}
+
 struct ProgressScreen: View {
     @Environment(HabitStore.self) private var store
     @State private var path: [HabitLink] = []
     @State private var showsSettings = false
-    @Binding var groupsOnly: Bool
+    var period: Period = .month
+    var sort: ProgressSort = .manual
+    var groupsOnly = false
     var onOpenDay: (Day) -> Void = { _ in }
 
-    init(groupsOnly: Binding<Bool> = .constant(false), onOpenDay: @escaping (Day) -> Void = { _ in }) {
-        _groupsOnly = groupsOnly
-        self.onOpenDay = onOpenDay
-    }
-
     private var visibleTopLevel: [Habit] {
-        groupsOnly ? store.data.groups : store.data.topLevel
+        let data = store.data
+        let today = store.today
+        let list = groupsOnly ? data.groups : data.topLevel
+        switch sort {
+        case .manual:
+            return list
+        case .best, .worst:
+            let days = period.days(endingOn: today)
+            let score = Dictionary(uniqueKeysWithValues: list.map { ($0.id, data.average($0, days: days, today: today)) })
+            // Habits with nothing to score yet go last either way.
+            return list.sorted { a, b in
+                switch (score[a.id] ?? nil, score[b.id] ?? nil) {
+                case let (x?, y?): sort == .best ? x > y : x < y
+                case (.some, nil): true
+                default: false
+                }
+            }
+        case .streak:
+            let streak = Dictionary(uniqueKeysWithValues: list.map { ($0.id, data.currentStreak(for: $0, today: today)) })
+            return list.sorted { (streak[$0.id] ?? 0) > (streak[$1.id] ?? 0) }
+        }
     }
 
     var body: some View {
@@ -26,12 +100,12 @@ struct ProgressScreen: View {
                             .padding(.top, 80)
                     } else {
                         NavigationLink(value: HabitLink.all) {
-                            OverviewCard(habit: nil)
+                            OverviewCard(period: period)
                         }
                         .buttonStyle(.plain)
                         ForEach(visibleTopLevel) { habit in
                             NavigationLink(value: HabitLink.habit(habit.id)) {
-                                HabitSummaryCard(habit: habit)
+                                HabitSummaryCard(habit: habit, period: period)
                             }
                             .buttonStyle(.plain)
                         }
@@ -40,6 +114,7 @@ struct ProgressScreen: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
+                .animation(.keves, value: visibleTopLevel.map(\.id))
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("")
@@ -49,7 +124,7 @@ struct ProgressScreen: View {
                     Button("Settings", systemImage: "gearshape") { showsSettings = true }
                 }
                 ToolbarItem(placement: .principal) {
-                    KevesLogoLoop(size: 42)
+                    KevesLogoLoop()
                 }
             }
             .sheet(isPresented: $showsSettings) { SettingsView() }
@@ -63,12 +138,6 @@ struct ProgressScreen: View {
                 if LaunchScreen.name == "detail", let group = store.data.groups.first { path = [.habit(group.id)] }
             }
         }
-    }
-
-    private var subtitle: String {
-        let today = store.today
-        let avg = store.data.average(nil, days: today.advanced(by: -29)...today, today: today)
-        return String(localized: "Last 30 days · \(Format.percent(avg))")
     }
 }
 
@@ -112,7 +181,7 @@ struct FittedWeeksGrid: View {
 
 private struct OverviewCard: View {
     @Environment(HabitStore.self) private var store
-    let habit: Habit?
+    let period: Period
 
     var body: some View {
         let today = store.today
@@ -122,12 +191,12 @@ private struct OverviewCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("All habits")
                             .font(.headline)
-                        Text("Last 30 days")
+                        Text(period.title)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Text(Format.percent(store.data.average(nil, days: today.advanced(by: -29)...today, today: today)))
+                    Text(Format.percent(store.data.average(nil, days: period.days(endingOn: today), today: today)))
                         .font(.system(.title, design: .rounded).weight(.semibold))
                         .monospacedDigit()
                 }
@@ -141,6 +210,7 @@ private struct OverviewCard: View {
 private struct HabitSummaryCard: View {
     @Environment(HabitStore.self) private var store
     let habit: Habit
+    let period: Period
 
     var body: some View {
         let today = store.today
@@ -166,7 +236,7 @@ private struct HabitSummaryCard: View {
                                 .padding(.vertical, 2)
                                 .background(habit.tint.opacity(0.14), in: .capsule)
                         }
-                        Text(Format.percent(store.data.average(habit, days: today.advanced(by: -29)...today, today: today)))
+                        Text(Format.percent(store.data.average(habit, days: period.days(endingOn: today), today: today)))
                             .font(.headline)
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
@@ -347,7 +417,7 @@ struct HabitDetailView: View {
     private var legend: some View {
         HStack(spacing: 4) {
             Text("Less")
-            ForEach([0.0, 0.25, 0.5, 0.75, 1], id: \.self) { p in
+            ForEach([0.3, 0.65, 0.8, 0.9, 1], id: \.self) { p in
                 DayCell(value: .progress(p), color: habit?.tint ?? .accentColor)
                     .frame(width: 11, height: 11)
             }

@@ -35,7 +35,7 @@ Weighted groups, widgets you can tap, and a grid of how each day went. Native Sw
 
 **One tap, anywhere.** Mark a habit in the app, on a Home Screen widget, from Control Center or from the reminder itself. A Live Activity keeps a routine on the Lock Screen and in the Dynamic Island while you go through it.
 
-**A grid that shows effort.** Every day is a square whose color gets stronger the more you did. Days that don't count, like a day off in a "3 times a week" habit, stay pale instead of showing as misses.
+**A grid that shows effort.** Every day is a square whose color gets stronger the more you did, with most of the shading spent between 65% and 95%, and a ring on days you finished completely. Days that don't count, like a day off in a "3 times a week" habit, stay pale instead of showing as misses.
 
 **Some is better than none.** Mark a habit as partly done and the day counts half, so a short version still shows up in the grid.
 

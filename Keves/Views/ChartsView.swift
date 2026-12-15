@@ -3,7 +3,7 @@ import SwiftUI
 
 struct ChartsView: View {
     @Environment(HabitStore.self) private var store
-    @State private var range: RangeOption = .month
+    @State private var range: Period = .month
     @Binding var selectedHabitID: UUID?
     @State private var inspectedDate: Date?
     @State private var inspectedWeekday: Int?
@@ -12,23 +12,6 @@ struct ChartsView: View {
 
     init(selectedHabitID: Binding<UUID?> = .constant(nil)) {
         _selectedHabitID = selectedHabitID
-    }
-
-    enum RangeOption: Int, CaseIterable, Identifiable {
-        case week = 7
-        case month = 30
-        case quarter = 90
-        case year = 365
-
-        var id: Int { rawValue }
-        var label: LocalizedStringKey {
-            switch self {
-            case .week: "7D"
-            case .month: "30D"
-            case .quarter: "90D"
-            case .year: "1Y"
-            }
-        }
     }
 
     private var data: KevesData { store.data }
@@ -70,7 +53,7 @@ struct ChartsView: View {
                     Button("Settings", systemImage: "gearshape") { showsSettings = true }
                 }
                 ToolbarItem(placement: .principal) {
-                    KevesLogoLoop(size: 42)
+                    KevesLogoLoop()
                 }
             }
             .sheet(isPresented: $showsSettings) { SettingsView() }
@@ -81,7 +64,7 @@ struct ChartsView: View {
 
     private var controls: some View {
         Picker("Range", selection: $range) {
-            ForEach(RangeOption.allCases) { option in
+            ForEach(Period.allCases) { option in
                 Text(option.label).tag(option)
             }
         }

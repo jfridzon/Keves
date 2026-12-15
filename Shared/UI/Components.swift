@@ -90,7 +90,8 @@ enum CellValue: Hashable {
     case progress(Double)
 }
 
-/// One day. Color uses a non-linear ramp so partial days stay visibly lighter than 100%.
+/// One day. The color ramp spreads out the usual 65–95% band (see `visualIntensity`),
+/// and a complete day also gets a white inner ring, so 100% reads at a glance.
 struct DayCell: View {
     var value: CellValue
     var color: Color
@@ -98,16 +99,29 @@ struct DayCell: View {
     var isSelected = false
 
     var body: some View {
-        CellShape()
-            .fill(fill)
-            .overlay {
-                if isSelected {
-                    CellShape().strokeBorder(Color.primary, lineWidth: 1.75)
-                } else if isToday {
-                    CellShape().strokeBorder(Color.primary.opacity(0.35), lineWidth: 1)
+        ZStack {
+            CellShape()
+                .fill(fill)
+                .widgetAccentable(isAccent)
+            if isComplete {
+                // Its own layer, so on a tinted Home Screen it stays white instead of taking the tint.
+                GeometryReader { proxy in
+                    let side = min(proxy.size.width, proxy.size.height)
+                    CellShape(inset: max(1.5, side * 0.2))
+                        .stroke(Color.white.opacity(0.85), lineWidth: max(0.8, side * 0.065))
                 }
             }
-            .widgetAccentable(isAccent)
+            if isSelected {
+                CellShape().strokeBorder(Color.primary, lineWidth: 1.75)
+            } else if isToday {
+                CellShape().strokeBorder(Color.primary.opacity(0.35), lineWidth: 1)
+            }
+        }
+    }
+
+    private var isComplete: Bool {
+        if case .progress(let p) = value, p >= 1 { return true }
+        return false
     }
 
     private var isAccent: Bool {
@@ -377,6 +391,27 @@ extension KevesData {
             }
             return dayText
         }
+    }
+
+    /// "Today", "Yesterday" or the weekday.
+    func dayTitle(_ day: Day, today: Day) -> String {
+        if day == today { return String(localized: "Today") }
+        if day == today.advanced(by: -1) { return String(localized: "Yesterday") }
+        return day.noon().formatted(.dateTime.weekday(.wide))
+    }
+
+    /// "Dec 14", plus the Hebrew date and Shabbat or Yom Tov when the Jewish calendar is on.
+    func daySubtitle(_ day: Day) -> String {
+        var parts = [day.noon().formatted(.dateTime.month(.abbreviated).day())]
+        if settings.jewishCalendar {
+            if settings.showsHebrewDate { parts.append(JewishCalendar.hebrewDate(day)) }
+            if day.isShabbat {
+                parts.append(String(localized: "Shabbat"))
+            } else if JewishCalendar.isYomTov(day, diaspora: settings.diaspora) {
+                parts.append(String(localized: "Yom Tov"))
+            }
+        }
+        return parts.joined(separator: " · ")
     }
 
     /// The number inside the round control for count and amount habits.

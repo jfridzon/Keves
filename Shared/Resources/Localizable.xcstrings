@@ -2,16 +2,6 @@
   "sourceLanguage": "en",
   "strings": {
     "": {},
-    "  %@": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "  %@"
-          }
-        }
-      }
-    },
     "%@": {
       "localizations": {
         "es": {
@@ -80,6 +70,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ de %@"
+          }
+        }
+      }
+    },
+    "%@ · Groups": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Grupos"
           }
         }
       }
@@ -462,16 +462,6 @@
         }
       }
     },
-    "All": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todos"
-          }
-        }
-      }
-    },
     "All done": {
       "localizations": {
         "es": {
@@ -498,6 +488,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todos los hábitos en pausa"
+          }
+        }
+      }
+    },
+    "All in %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo en %@"
           }
         }
       }
@@ -608,6 +608,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mejor %lld d"
+          }
+        }
+      }
+    },
+    "Best first": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejores primero"
           }
         }
       }
@@ -1172,6 +1182,16 @@
         }
       }
     },
+    "Filter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtro"
+          }
+        }
+      }
+    },
     "Floss": {
       "localizations": {
         "es": {
@@ -1282,12 +1302,12 @@
         }
       }
     },
-    "Groups": {
+    "Groups Only": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grupos"
+            "value": "Solo grupos"
           }
         }
       }
@@ -1482,12 +1502,12 @@
         }
       }
     },
-    "Last 30 days · %@": {
+    "Last 7 days": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Últimos 30 días · %@"
+            "value": "Últimos 7 días"
           }
         }
       }
@@ -1502,12 +1522,32 @@
         }
       }
     },
+    "Last 90 days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 90 días"
+          }
+        }
+      }
+    },
     "Last day": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Último día"
+          }
+        }
+      }
+    },
+    "Last year": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último año"
           }
         }
       }
@@ -1548,6 +1588,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marcar un hábito"
+          }
+        }
+      }
+    },
+    "Longest streak": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Racha más larga"
           }
         }
       }
@@ -1722,6 +1772,16 @@
         }
       }
     },
+    "My order": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi orden"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "es": {
@@ -1738,6 +1798,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Azul marino"
+          }
+        }
+      }
+    },
+    "Needs work first": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por mejorar primero"
           }
         }
       }
@@ -1778,16 +1848,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Siguiente"
-          }
-        }
-      }
-    },
-    "Next day": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Día siguiente"
           }
         }
       }
@@ -2082,6 +2142,16 @@
         }
       }
     },
+    "Period": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo"
+          }
+        }
+      }
+    },
     "Phone away by 11": {
       "localizations": {
         "es": {
@@ -2128,16 +2198,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Horarios"
-          }
-        }
-      }
-    },
-    "Previous day": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Día anterior"
           }
         }
       }
@@ -2628,6 +2688,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sugerencias"
+          }
+        }
+      }
+    },
+    "Swipe to change the day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza para cambiar de día"
           }
         }
       }

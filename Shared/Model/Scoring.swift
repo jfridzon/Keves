@@ -213,22 +213,28 @@ extension KevesData {
         return total > 0 ? Double(max(habit.weight, 1)) / Double(total) : 0
     }
 
-    /// Share of a habit/group among items that actually count on `day`.
-    func dayShare(of habit: Habit, on day: Day, today: Day) -> Double {
-        let counted = topLevel.filter { progress($0, on: day, today: today) != nil }
-        let total = counted.reduce(0) { $0 + max($1.weight, 1) }
-        guard total > 0, progress(habit, on: day, today: today) != nil else { return 0 }
-        return Double(max(habit.weight, 1)) / Double(total)
+    /// How strongly a day is drawn, from its score.
+    ///
+    /// Most real days land between 65% and 95%, so that band gets most of the range:
+    /// 80% and 90% look clearly different, while 1% and 30% look almost the same
+    /// (both are weak days). 100% jumps to full color and also gets a ring in `DayCell`.
+    static func visualIntensity(for progress: Double) -> Double {
+        let p = min(max(progress, 0), 1)
+        if p <= 0 { return 0 }
+        if p >= 1 { return 1 }
+        let stops = intensityStops
+        for (a, b) in zip(stops, stops.dropFirst()) where p <= b.score {
+            let t = (p - a.score) / (b.score - a.score)
+            return a.opacity + (b.opacity - a.opacity) * t
+        }
+        return stops.last!.opacity
     }
 
-    /// Non-linear visual opacity curve for progress cells:
-    /// partial days stay noticeably lighter so 100% stands out unmistakably.
-    static func visualIntensity(for progress: Double) -> Double {
-        let clamped = min(max(progress, 0), 1)
-        if clamped <= 0 { return 0 }
-        if clamped >= 1 { return 1 }
-        return 0.15 + 0.45 * pow(clamped, 1.85)
-    }
+    /// Score → opacity, linear between stops. Ends at 0.88 so 100% always stands apart.
+    static let intensityStops: [(score: Double, opacity: Double)] = [
+        (0, 0.10), (0.30, 0.13), (0.50, 0.18), (0.65, 0.27),
+        (0.75, 0.42), (0.85, 0.60), (0.95, 0.80), (1, 0.88),
+    ]
 
     /// Earliest creation day across active habits (or `today` if none).
     func earliestDay(default today: Day) -> Day {

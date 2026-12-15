@@ -10,7 +10,10 @@ struct RootView: View {
     @State private var tab = LaunchScreen.name == "progress" || LaunchScreen.name == "detail" ? 2 : (LaunchScreen.name == "charts" || LaunchScreen.name == "insights" ? 1 : 0)
     @State private var selectedDay: Day?
     @State private var insightsHabitID: UUID?
-    @State private var progressGroupsOnly = false
+    @AppStorage("progressPeriod") private var progressPeriod = Period.month
+    @AppStorage("progressSort") private var progressSort = ProgressSort.manual
+    @AppStorage("progressGroupsOnly") private var progressGroupsOnly = false
+    @Namespace private var bar
 
     private var activeDay: Day { selectedDay ?? store.today }
     private var isToday: Bool { activeDay == store.today }
@@ -29,7 +32,7 @@ struct RootView: View {
                         .toolbarVisibility(.hidden, for: .tabBar)
                 }
                 Tab("Progress", systemImage: "square.grid.3x3.square", value: 2) {
-                    ProgressScreen(groupsOnly: $progressGroupsOnly) { day in
+                    ProgressScreen(period: progressPeriod, sort: progressSort, groupsOnly: progressGroupsOnly) { day in
                         selectedDay = (day == store.today) ? nil : day
                         tab = 0
                     }
@@ -38,27 +41,32 @@ struct RootView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 bottomBar
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 6)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 4)
             }
         }
     }
 
+    // MARK: Bottom bar
+
+    /// Two Liquid Glass bubbles that split the width: tabs pinned left, the tab's own control pinned right.
     private var bottomBar: some View {
-        GlassEffectContainer(spacing: 12) {
-            HStack(spacing: 12) {
-                leftBubble
+        GlassEffectContainer(spacing: 10) {
+            HStack(spacing: 10) {
                 tabBarBubble
+                    .glassBubble()
+                contextBubble
             }
         }
     }
 
     @ViewBuilder
-    private var leftBubble: some View {
+    private var contextBubble: some View {
         switch tab {
         case 0:
             DayScrubberBar(
-                day: activeDay,
+                title: store.data.dayTitle(activeDay, today: store.today),
+                subtitle: store.data.daySubtitle(activeDay),
                 isToday: isToday,
                 onStep: { delta in
                     let next = activeDay.advanced(by: delta)
@@ -92,47 +100,65 @@ struct RootView: View {
                     }
                 }
             } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "line.3.horizontal.decrease")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
-                    Text(insightsHabitID.flatMap { store.data.habit($0)?.name } ?? String(localized: "All habits"))
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                }
-                .frame(minHeight: 56)
-                .padding(.horizontal, 20)
-                .glassEffect(.regular.interactive(), in: .capsule)
+                bubbleLabel(icon: "line.3.horizontal.decrease",
+                            title: insightsHabitID.flatMap { store.data.habit($0)?.name } ?? String(localized: "All habits"),
+                            subtitle: String(localized: "Filter"))
             }
             .buttonStyle(.plain)
         default:
-            Button {
-                withAnimation(.keves) { progressGroupsOnly.toggle() }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: progressGroupsOnly ? "square.stack.fill" : "square.grid.2x2")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
-                    Text(progressGroupsOnly ? "Groups" : "All")
-                        .font(.subheadline.weight(.semibold))
+            Menu {
+                Picker("Period", selection: $progressPeriod) {
+                    ForEach(Period.allCases) { Text($0.title).tag($0) }
                 }
-                .frame(minHeight: 56)
-                .padding(.horizontal, 20)
-                .glassEffect(.regular.interactive(), in: .capsule)
+                Picker("Order", selection: $progressSort) {
+                    ForEach(ProgressSort.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                }
+                Divider()
+                Toggle("Groups Only", systemImage: "square.stack", isOn: $progressGroupsOnly)
+            } label: {
+                bubbleLabel(icon: "slider.horizontal.3",
+                            title: String(localized: progressPeriod.title),
+                            subtitle: progressGroupsOnly
+                                ? String(localized: "\(String(localized: progressSort.title)) · Groups")
+                                : String(localized: progressSort.title))
             }
             .buttonStyle(.plain)
         }
     }
 
+    private func bubbleLabel(icon: String, title: String, subtitle: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .contentTransition(.opacity)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
+        }
+        .padding(.horizontal, 20)
+        .glassBubble()
+        .contentShape(.capsule)
+    }
+
     private var tabBarBubble: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 0) {
             tabButton(0, label: "Today", icon: "checkmark.circle")
             tabButton(1, label: "Insights", icon: "chart.xyaxis.line")
             tabButton(2, label: "Progress", icon: "square.grid.3x3.square")
         }
         .padding(5)
-        .frame(minHeight: 56)
-        .glassEffect(.regular.interactive(), in: .capsule)
     }
 
     private func tabButton(_ index: Int, label: LocalizedStringKey, icon: String) -> some View {
@@ -141,14 +167,31 @@ struct RootView: View {
             withAnimation(.keves) { tab = index }
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 20, weight: active ? .semibold : .regular))
+                .font(.system(size: 22, weight: active ? .semibold : .regular))
+                .symbolVariant(active ? .fill : .none)
                 .foregroundStyle(active ? Color.accentColor : .primary)
-                .frame(width: 48, height: 46)
-                .background(active ? Color.accentColor.opacity(0.16) : Color.clear, in: .capsule)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background {
+                    if active {
+                        Capsule()
+                            .fill(Color.accentColor.opacity(0.16))
+                            .matchedGeometryEffect(id: "selection", in: bar)
+                    }
+                }
                 .contentShape(.capsule)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+}
+
+extension View {
+    /// One bubble of the bottom bar: half the width, system Liquid Glass that reacts to touch.
+    func glassBubble() -> some View {
+        frame(maxWidth: .infinity)
+            .frame(height: 62)
+            .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 
@@ -386,35 +429,13 @@ struct TodayView: View {
         return store.data.topLevel.filter { $0.pauses.contains(day) && day >= $0.created }
     }
 
-    // MARK: Header
-
-    private var title: String {
-        if isToday { return String(localized: "Today") }
-        if day == store.today.advanced(by: -1) { return String(localized: "Yesterday") }
-        return day.noon().formatted(.dateTime.weekday(.wide))
-    }
-
-    private var subtitle: String {
-        var parts = [day.noon().formatted(.dateTime.month(.abbreviated).day())]
-        let settings = store.data.settings
-        if settings.jewishCalendar {
-            if settings.showsHebrewDate { parts.append(JewishCalendar.hebrewDate(day)) }
-            if day.isShabbat {
-                parts.append(String(localized: "Shabbat"))
-            } else if JewishCalendar.isYomTov(day, diaspora: settings.diaspora) {
-                parts.append(String(localized: "Yom Tov"))
-            }
-        }
-        return parts.joined(separator: " · ")
-    }
-
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button("Settings", systemImage: "gearshape") { showsSettings = true }
         }
         ToolbarItem(placement: .principal) {
-            KevesLogoLoop(size: 42)
+            KevesLogoLoop()
         }
         if !isToday {
             ToolbarItem(placement: .topBarTrailing) {
@@ -1073,57 +1094,63 @@ private struct ReorderHabitsSheet: View {
     }
 }
 
-/// Thumb-friendly bottom pill for swiping or tapping between days.
+/// The whole bubble is one swipe surface: swipe right for the day before, left for the
+/// day after. The chevrons only hint at the gesture; the date follows the finger a little.
 private struct DayScrubberBar: View {
-    let day: Day
+    let title: String
+    let subtitle: String
     let isToday: Bool
     let onStep: (Int) -> Void
+    @GestureState private var drag: CGFloat = 0
 
     var body: some View {
-        HStack(spacing: 8) {
-            Button {
-                onStep(-1)
-            } label: {
-                Image(systemName: "chevron.left")
+        HStack(spacing: 0) {
+            Image(systemName: "chevron.compact.left")
+            VStack(spacing: 1) {
+                Text(title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 32, height: 32)
-                    .contentShape(.circle)
+                    .foregroundStyle(.primary)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Previous day")
-
-            Text(day.noon().formatted(.dateTime.weekday(.abbreviated)))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.primary)
-                .frame(minWidth: 40)
-                .contentTransition(.numericText())
-
-            Button {
-                onStep(1)
-            } label: {
-                Image(systemName: "chevron.right")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 32, height: 32)
-                    .contentShape(.circle)
-            }
-            .buttonStyle(.plain)
-            .disabled(isToday)
-            .opacity(isToday ? 0.3 : 1)
-            .accessibilityLabel("Next day")
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity)
+            .offset(x: drag)
+            .contentTransition(.numericText())
+            Image(systemName: "chevron.compact.right")
+                .opacity(isToday ? 0.3 : 1)
         }
-        .frame(minHeight: 56)
-        .padding(.horizontal, 18)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .font(.body.weight(.semibold))
+        .foregroundStyle(Color.accentColor)
+        .padding(.horizontal, 16)
+        .glassBubble()
         .contentShape(.capsule)
         .gesture(
-            DragGesture(minimumDistance: 16, coordinateSpace: .local)
-                .onEnded { value in
+            DragGesture(minimumDistance: 8, coordinateSpace: .local)
+                .updating($drag) { value, state, _ in
                     let dx = value.translation.width
-                    guard abs(dx) > 24 else { return }
+                    // Resist past today, and never travel far: it's a hint, not a carousel.
+                    let limit: CGFloat = isToday && dx < 0 ? 6 : 22
+                    state = max(-limit, min(limit, dx * 0.4))
+                }
+                .onEnded { value in
+                    let dx = value.predictedEndTranslation.width
+                    guard abs(dx) > 30 else { return }
                     onStep(dx < 0 ? 1 : -1)
                 }
         )
+        .animation(.keves, value: drag)
+        .sensoryFeedback(.selection, trigger: title + subtitle)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Swipe to change the day")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: onStep(1)
+            case .decrement: onStep(-1)
+            @unknown default: break
+            }
+        }
     }
 }

@@ -33,7 +33,7 @@ The actions themselves (`tap`, `setDone`, `setPartial`, `setCount`, `setAmount`,
 
 A day's overall score is the weighted average of its top-level habits and groups (`weight` 1 to 10). A day "does not count" (nil) when it is before the habit existed, in the future, not on the habit's schedule, inside a pause (the habit's, its group's, or an older "pause all"), a resting Shabbat or Yom Tov when the Jewish calendar is on, or a skipped day of an "X times a week" habit. Those days are drawn pale, not as misses, and are left out of averages.
 
-The grid color uses a non-linear opacity curve (`0.15 + 0.45 × score^1.85` for partial scores, jumping to `1.0` at 100%) so partial days stay visibly lighter than a complete day.
+The grid color comes from `KevesData.visualIntensity`, a piecewise curve that gives most of its range to the 65–95% band where real days land (80% and 90% differ clearly, 1% and 30% barely). Anything short of 100% stays under 0.88 opacity; a complete day is full color with a white inner ring, in the app and in the widgets.
 
 ## Jewish calendar
 

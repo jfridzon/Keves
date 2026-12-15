@@ -48,6 +48,33 @@ enum MarkGeometry {
         }
     }
 
+    /// The area the mark actually covers inside the 1024 square (most of the square is empty).
+    static let bounds: CGRect = {
+        var all = Path()
+        for c in dots { all.addPath(circle(c, radius)) }
+        for leg in legs { all.addPath(leg.path) }
+        all.addPath(head)
+        all.addPath(ear)
+        return all.boundingRect
+    }()
+
+    static var aspectRatio: CGFloat { bounds.width / bounds.height }
+
+    /// Seven levels that breathe in a seamless loop (same value and slope at 0 and `period`).
+    static let waveOrder = [2, 5, 0, 3, 6, 1, 4]
+    static let wavePeriod = 4.4
+
+    static func wave(at t: Double, floor: Double = 0.22, lowShare: Double = 0.36, ceiling: Double = 0.85) -> [Double] {
+        rest.enumerated().map { i, target in
+            let slot = Double(waveOrder.firstIndex(of: i) ?? 0)
+            let phase = (slot / Double(waveOrder.count)) * 2 * .pi
+            let wave = 0.5 + 0.5 * sin(2 * .pi * (t / wavePeriod) - phase)
+            let low = max(floor, target * lowShare)
+            let high = min(1.0, max(target, ceiling))
+            return low + (high - low) * wave
+        }
+    }
+
     static func circle(_ c: CGPoint, _ r: CGFloat) -> Path {
         Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
     }
@@ -131,16 +158,20 @@ enum MarkGeometry {
     }
 }
 
-/// The mark alone, in any color.
+/// The mark alone, in any color. With `cropped`, the lamb fills the frame
+/// instead of sitting inside the icon's empty square.
 struct KevesMark: View {
     var levels: [Double] = MarkGeometry.rest
     var color: Color = .white
+    var cropped = false
 
     var body: some View {
         Canvas { context, size in
-            let s = min(size.width, size.height) / 1024
-            context.translateBy(x: (size.width - 1024 * s) / 2, y: (size.height - 1024 * s) / 2)
+            let area = cropped ? MarkGeometry.bounds : CGRect(x: 0, y: 0, width: 1024, height: 1024)
+            let s = min(size.width / area.width, size.height / area.height)
+            context.translateBy(x: (size.width - area.width * s) / 2, y: (size.height - area.height * s) / 2)
             context.scaleBy(x: s, y: s)
+            context.translateBy(x: -area.minX, y: -area.minY)
             MarkGeometry.draw(in: &context, levels: levels, color: color)
         }
     }
@@ -161,13 +192,10 @@ struct KevesIcon: View {
     @State private var start = Date.now
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let order = [2, 5, 0, 3, 6, 1, 4]
-    private static let period = 4.4
-
     var body: some View {
         TimelineView(.animation(paused: !animated || reduceMotion || levelsOverride != nil)) { timeline in
             let t = timeline.date.timeIntervalSince(start)
-            icon(levels: levelsOverride ?? (animated && !reduceMotion ? waveLevels(at: t) : MarkGeometry.rest))
+            icon(levels: levelsOverride ?? (animated && !reduceMotion ? MarkGeometry.wave(at: t) : MarkGeometry.rest))
         }
         .frame(width: size, height: size)
         .onTapGesture {
@@ -186,46 +214,24 @@ struct KevesIcon: View {
         }
         .clipShape(.rect(cornerRadius: size * 0.2237, style: .continuous))
     }
-
-    private func waveLevels(at t: Double) -> [Double] {
-        MarkGeometry.rest.enumerated().map { i, target in
-            let slot = Double(Self.order.firstIndex(of: i) ?? 0)
-            let phase = (slot / Double(Self.order.count)) * 2 * .pi
-            // Pure sinusoidal cycle: identical value & slope at t = 0 and t = period -> seamless loop.
-            let wave = 0.5 + 0.5 * sin(2 * .pi * (t / Self.period) - phase)
-            let low = max(0.22, target * 0.36)
-            let high = min(1.0, max(target, 0.85))
-            return low + (high - low) * wave
-        }
-    }
 }
 
-/// Green lamb mark alone (no background) with a smooth continuous wave loop, for navigation bars.
+/// The green lamb alone (no background), cropped to its own shape and breathing
+/// in the same seamless loop, for the top of each tab.
 struct KevesLogoLoop: View {
-    var size: CGFloat = 28
+    /// Height of the lamb itself; the width follows its shape.
+    var height: CGFloat = 40
     @State private var start = Date.now
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let order = [2, 5, 0, 3, 6, 1, 4]
-    private static let period = 4.4
 
     var body: some View {
         TimelineView(.animation(paused: reduceMotion)) { timeline in
             let t = timeline.date.timeIntervalSince(start)
-            KevesMark(levels: reduceMotion ? MarkGeometry.rest : waveLevels(at: t), color: .accentColor)
+            KevesMark(levels: reduceMotion ? MarkGeometry.rest : MarkGeometry.wave(at: t, floor: 0.25, lowShare: 0.38, ceiling: 0.88),
+                      color: .accentColor, cropped: true)
         }
-        .frame(width: size, height: size)
+        .frame(width: height * MarkGeometry.aspectRatio, height: height)
+        .accessibilityElement()
         .accessibilityLabel("Keves")
-    }
-
-    private func waveLevels(at t: Double) -> [Double] {
-        MarkGeometry.rest.enumerated().map { i, target in
-            let slot = Double(Self.order.firstIndex(of: i) ?? 0)
-            let phase = (slot / Double(Self.order.count)) * 2 * .pi
-            let wave = 0.5 + 0.5 * sin(2 * .pi * (t / Self.period) - phase)
-            let low = max(0.25, target * 0.38)
-            let high = min(1.0, max(target, 0.88))
-            return low + (high - low) * wave
-        }
     }
 }
