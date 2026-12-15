@@ -37,7 +37,7 @@ The grid color comes from `KevesData.visualIntensity`, a piecewise curve that gi
 
 ## Jewish calendar
 
-Off by default. `JewishCalendar` uses Foundation's Hebrew calendar. Yom Tov is Rosh Hashana, Yom Kippur, the first and last days of Sukkot, Pesach and Shavuot, with the second days outside Israel. Nothing needs the internet.
+Off by default. `JewishCalendar` uses Foundation's Hebrew calendar. Yom Tov is Rosh Hashana, Yom Kippur, the first and last days of Sukkot, Pesach and Shavuot, with the second days outside Israel. Nothing needs the internet. With it on, the Today bubble shows "Shabbat" instead of Saturday and the holiday instead of the weekday (`JewishCalendar.holiday`: also the middle days of Sukkot and Pesach, Hanukkah with its night, Purim and Tisha B'Av).
 
 ## Reminders
 
@@ -54,3 +54,7 @@ Widget views are plain SwiftUI in `Shared/UI/WidgetViews.swift`, so the app can 
 ## Signing without a paid account
 
 `scripts/install.sh` finds your personal team in Xcode's settings, finds a paired iPhone that is reachable over Wi-Fi or cable, and builds with `-allowProvisioningUpdates`. Once a day has passed since the last install it removes the old profile, so Xcode issues a new 7-day one. Any day the Mac and the iPhone meet restarts the 7 days, and the Mac shows a notification when 2 days are left and the iPhone has not been in reach. `scripts/auto-renew.sh on` runs it every 30 minutes through `launchd`, from a copy of the repository outside Desktop (background jobs cannot read Desktop) that pulls from GitHub, so pushed changes reach the phone by themselves.
+
+## Backups
+
+The data file lives in the app group, which a Mac can't read. So the app also writes `Documents/Backups/latest.json` and one file per day for the last week (`Backup.swift`), whenever it opens or saves a change. They show in Files under On My iPhone › Keves. While renewing, `scripts/install.sh` copies `latest.json` to `~/Library/Application Support/Keves/backups` once a day over the local network and keeps 60 days, so deleting the app doesn't lose the history. Restore with Settings › Import Data.

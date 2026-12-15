@@ -27,14 +27,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
+    // Notification callbacks arrive off the main actor; they only touch the file and reminders.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
         -> UNNotificationPresentationOptions {
         [.banner, .sound]
     }
 
     /// "Done" on a reminder marks the habit without opening the app.
     /// A timer reminder starts or stops the timer, from its button or by tapping it.
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let request = response.notification.request
         let action = response.actionIdentifier
         let tapped = action == UNNotificationDefaultActionIdentifier
@@ -82,6 +83,7 @@ final class HabitStore {
         now = .now
         reloadFromDisk()
         scheduleReminders()
+        Backup.save(data, today: today)
         Task {
             await RoutineActivity.refresh(data)
             await TimerActivity.sync(data)
@@ -120,6 +122,7 @@ final class HabitStore {
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
             await Reminders.reschedule(data)
+            Backup.save(data, today: Day(.now, dayStart: data.settings.dayStart))
         }
     }
 

@@ -3,7 +3,8 @@ import SwiftUI
 
 struct ChartsView: View {
     @Environment(HabitStore.self) private var store
-    @State private var range: Period = .month
+    /// Shared with Progress: picking 90D here shows 90 days there too.
+    @AppStorage("period") private var range = Period.month
     @Binding var selectedHabitID: UUID?
     @State private var inspectedDate: Date?
     @State private var inspectedWeekday: Int?

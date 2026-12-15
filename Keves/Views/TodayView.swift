@@ -10,7 +10,7 @@ struct RootView: View {
     @State private var tab = LaunchScreen.name == "progress" || LaunchScreen.name == "detail" ? 2 : (LaunchScreen.name == "charts" || LaunchScreen.name == "insights" ? 1 : 0)
     @State private var selectedDay: Day?
     @State private var insightsHabitID: UUID?
-    @AppStorage("progressPeriod") private var progressPeriod = Period.month
+    @AppStorage("period") private var progressPeriod = Period.month
     @AppStorage("progressSort") private var progressSort = ProgressSort.manual
     @AppStorage("progressGroupsOnly") private var progressGroupsOnly = false
     @Namespace private var bar
@@ -65,7 +65,7 @@ struct RootView: View {
         switch tab {
         case 0:
             DayScrubberBar(
-                weekday: activeDay.noon().formatted(.dateTime.weekday(.wide)).capitalized(with: .current),
+                weekday: store.data.dayName(activeDay),
                 isToday: isToday,
                 onStep: { delta in
                     let next = activeDay.advanced(by: delta)
@@ -280,6 +280,7 @@ struct TodayView: View {
                         tally: store.data.dayTally(day, today: store.today),
                         streak: store.data.currentStreak(for: nil, today: store.today),
                         remainingShare: max(0, 1 - dayScore),
+                        day: day,
                         isToday: isToday
                     )
                     .contentShape(.rect)
@@ -498,6 +499,8 @@ struct HabitRow: View {
     private var data: KevesData { store.data }
     private var progress: Double { data.progress(habit, on: day, today: store.today) ?? 0 }
 
+    private struct Tick: Equatable { var day: Day; var progress: Double }
+
     var body: some View {
         HStack(spacing: 12) {
             Button {
@@ -574,8 +577,11 @@ struct HabitRow: View {
             .accessibilityLabel(habit.isGroup ? "Toggle \(habit.name)" : "Mark \(habit.name)")
         }
         .padding(.leading, isChild ? 10 : 0)
-        .sensoryFeedback(trigger: progress) { old, new in
-            new >= 1 && old < 1 ? .success : .selection
+        // A light tap when a habit is completed, a tick for partial steps,
+        // and nothing when the row only changed because you moved to another day.
+        .sensoryFeedback(trigger: Tick(day: day, progress: progress)) { old, new in
+            guard old.day == new.day, new.progress != old.progress else { return nil }
+            return new.progress >= 1 && old.progress < 1 ? .impact(weight: .light, intensity: 0.6) : .selection
         }
         .contextMenu { menu }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -962,9 +968,12 @@ private struct TodaySummaryCard: View {
     let tally: (done: Int, total: Int)
     let streak: Int
     let remainingShare: Double
+    let day: Day
     let isToday: Bool
 
     private var isPerfect: Bool { score >= 1 - 1e-9 }
+
+    private struct Perfect: Equatable { var day: Day; var on: Bool }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -1004,7 +1013,10 @@ private struct TodaySummaryCard: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
-        .sensoryFeedback(.success, trigger: isPerfect)
+        // Once, when the day you're on reaches 100%. Browsing to a perfect day stays quiet.
+        .sensoryFeedback(trigger: Perfect(day: day, on: isPerfect)) { old, new in
+            old.day == new.day && new.on && !old.on ? .success : nil
+        }
     }
 }
 
@@ -1130,7 +1142,6 @@ private struct DayScrubberBar: View {
                 }
         )
         .animation(.keves, value: drag)
-        .sensoryFeedback(.selection, trigger: weekday)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Swipe to change the day")
         .accessibilityAdjustableAction { direction in

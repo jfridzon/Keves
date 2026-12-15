@@ -43,6 +43,27 @@ struct CalendarTests {
         #expect(JewishCalendar.isYomTov(Day(year: 2026, month: 9, day: 13), diaspora: false))
         #expect(!JewishCalendar.isYomTov(Day(year: 2026, month: 12, day: 7), diaspora: true))
     }
+
+    @Test func namesHolidays() {
+        let h = { (y: Int, m: Int, d: Int, diaspora: Bool) in JewishCalendar.holiday(Day(year: y, month: m, day: d), diaspora: diaspora) }
+        // Hanukkah 5787: December 5 to 12, 2026.
+        #expect(h(2026, 12, 4, true) == nil)
+        #expect(h(2026, 12, 5, true) == .hanukkah(night: 1))
+        #expect(h(2026, 12, 12, true) == .hanukkah(night: 8))
+        #expect(h(2026, 12, 13, true) == nil)
+        // Pesach 5786 began April 2, 2026; the 8th day is only outside Israel.
+        #expect(h(2026, 4, 5, false) == .pesach)
+        #expect(h(2026, 4, 9, true) == .pesach)
+        #expect(h(2026, 4, 9, false) == nil)
+        // Purim 5787 (a leap year, so in Adar II): March 23, 2027.
+        #expect(h(2027, 3, 23, true) == .purim)
+        #expect(h(2026, 9, 21, true) == .yomKippur)
+        // Sukkot 5787 began September 26, 2026. In Israel Shemini Atzeret is Simchat Torah.
+        #expect(h(2026, 10, 3, true) == .sheminiAtzeret)
+        #expect(h(2026, 10, 3, false) == .simchatTorah)
+        #expect(h(2026, 10, 4, true) == .simchatTorah)
+        #expect(h(2026, 10, 4, false) == nil)
+    }
 }
 
 struct ScoringTests {

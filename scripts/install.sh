@@ -78,7 +78,26 @@ if [[ -z "${DEVICE_ID:-}" ]]; then
   exit 0
 fi
 
-# 3. Decide: new code, or a day has passed since the last signature.
+BUNDLE=$( (cat Config/Base.xcconfig Config/Local.xcconfig 2>/dev/null || true) | sed -nE 's/^KEVES_ID_PREFIX *= *(.*)$/\1/p' | tail -1).keves
+
+# 3. Backup: once a day, copy the app's latest backup to this Mac over the local network.
+# Keeps 60 days in ~/Library/Application Support/Keves/backups. Never committed.
+BACKUPS="$HOME/Library/Application Support/Keves/backups"
+TODAY_BACKUP="$BACKUPS/keves-$(date +%F).json"
+if [[ ! -s "$TODAY_BACKUP" ]]; then
+  mkdir -p "$BACKUPS"
+  if xcrun devicectl device copy from --device "$DEVICE_ID" --domain-type appDataContainer \
+       --domain-identifier "$BUNDLE" --source Documents/Backups/latest.json \
+       --destination "$TODAY_BACKUP.part" >/dev/null 2>&1 && [[ -s "$TODAY_BACKUP.part" ]]; then
+    mv "$TODAY_BACKUP.part" "$TODAY_BACKUP"
+    log "Backed up to $TODAY_BACKUP"
+    ls -1 "$BACKUPS"/keves-*.json(N) | sort | head -n -60 2>/dev/null | while read -r old; do rm -f "$old"; done
+  else
+    rm -f "$TODAY_BACKUP.part"
+  fi
+fi
+
+# 4. Decide: new code, or a day has passed since the last signature.
 HEAD=$(git rev-parse HEAD 2>/dev/null || echo none)
 NOW=$(date +%s)
 EXPIRES=$(cat "$STATE/expires" 2>/dev/null || echo 0)
@@ -109,7 +128,6 @@ if [[ "$HAS_ACCOUNT" != "1" ]]; then
 fi
 
 if (( EXPIRES - NOW < RENEW_BELOW )); then
-  BUNDLE=$( (cat Config/Base.xcconfig Config/Local.xcconfig 2>/dev/null || true) | sed -nE 's/^KEVES_ID_PREFIX *= *(.*)$/\1/p' | tail -1).keves
   for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
     [[ -d "$dir" ]] || continue
     for p in "$dir"/*.mobileprovision(N); do
@@ -118,7 +136,7 @@ if (( EXPIRES - NOW < RENEW_BELOW )); then
   done
 fi
 
-# 4. Build and install.
+# 5. Build and install.
 BUILD="$REPO/build/device"
 if ! xcodebuild -project Keves.xcodeproj -scheme Keves -configuration Release \
      -destination "id=$DEVICE_UDID" -derivedDataPath "$BUILD" \

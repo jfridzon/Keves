@@ -32,6 +32,7 @@
 		74B42103C7EBEF22FE0A6176 /* KevesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BE20FB0B09BCEA16C2FABF /* KevesTests.swift */; };
 		769038369FA248A369BCDE10 /* RoutineActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C802C61382DB0A3764A54B9 /* RoutineActivity.swift */; };
 		7B035CA3D17DE0355DF8C802 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A53B7C6C2D584EE357F0185 /* WidgetViews.swift */; };
+		7F0FECC316243AB739AAA008 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A9DB27519DB446D4AEF7308 /* Backup.swift */; };
 		80A1D65C060495D89BDFFAD0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 22EED013C248EC3054436F48 /* Assets.xcassets */; };
 		833526DE3FB29CC82CBE3F4A /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A53B7C6C2D584EE357F0185 /* WidgetViews.swift */; };
 		8463A2A913CE1143CC3279D2 /* KevesMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF26C1E6F68087BD429CB219 /* KevesMark.swift */; };
@@ -100,6 +101,7 @@
 		48D8E3D3EBEB780D4915B646 /* KevesWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KevesWidgets.entitlements; sourceTree = "<group>"; };
 		4BA503193AE090E9F22440CC /* KevesTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KevesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JewishCalendar.swift; sourceTree = "<group>"; };
+		6A9DB27519DB446D4AEF7308 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
 		752CB6FA1A58ED219309C92A /* Habit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Habit.swift; sourceTree = "<group>"; };
 		754B92FE335D3DCB5F9ED282 /* Day.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Day.swift; sourceTree = "<group>"; };
 		7AC9EBC852542BB92F96F1C9 /* KevesWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KevesWidgets.swift; sourceTree = "<group>"; };
@@ -181,6 +183,7 @@
 			isa = PBXGroup;
 			children = (
 				C5B15DC32DF130FB8A3E338C /* AppShortcuts.swift */,
+				6A9DB27519DB446D4AEF7308 /* Backup.swift */,
 				8DFDBD0B34C7E7D5464E7D48 /* Info.plist */,
 				E02B9F23635EFFF9DEC9142A /* Keves.entitlements */,
 				26CFEC6E2E8452BDE22FE157 /* KevesApp.swift */,
@@ -410,6 +413,7 @@
 				60271A17D021B8349CF05DCF /* Actions.swift in Sources */,
 				3A402DA4FD365BCA3B6EAF3D /* Analytics.swift in Sources */,
 				2BFEA89F4620D7F2F84928FF /* AppShortcuts.swift in Sources */,
+				7F0FECC316243AB739AAA008 /* Backup.swift in Sources */,
 				919C762DF316AB71D9D6E632 /* ChartsView.swift in Sources */,
 				C90DD3AF0BE12D176F49161A /* Components.swift in Sources */,
 				3D93FA1F45AEA768AD863D71 /* CustomIcons.swift in Sources */,
@@ -613,7 +617,7 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -716,7 +720,7 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;

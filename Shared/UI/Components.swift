@@ -315,6 +315,38 @@ struct HabitIcon: View {
 
 // MARK: Text helpers
 
+extension JewishCalendar.Holiday {
+    var name: String {
+        switch self {
+        case .roshHashana: String(localized: "Rosh Hashana")
+        case .yomKippur: String(localized: "Yom Kippur")
+        case .sukkot: String(localized: "Sukkot")
+        case .sheminiAtzeret: String(localized: "Shemini Atzeret")
+        case .simchatTorah: String(localized: "Simchat Torah")
+        case .hanukkah(let night): String(localized: "Hanukkah \(night)")
+        case .purim: String(localized: "Purim")
+        case .pesach: String(localized: "Pesach")
+        case .shavuot: String(localized: "Shavuot")
+        case .tishaBav: String(localized: "Tisha B’Av")
+        }
+    }
+}
+
+extension KevesData {
+    /// The day's name for the Today bubble: the weekday, or with the Jewish calendar on,
+    /// "Shabbat" and the holiday instead ("Pesach", "Shabbat · Hanukkah 3").
+    func dayName(_ day: Day) -> String {
+        let weekday = day.noon().formatted(.dateTime.weekday(.wide)).capitalized(with: .current)
+        guard settings.jewishCalendar else { return weekday }
+        let holiday = JewishCalendar.holiday(day, diaspora: settings.diaspora)?.name
+        if day.isShabbat {
+            let shabbat = String(localized: "Shabbat")
+            return holiday.map { "\(shabbat) · \($0)" } ?? shabbat
+        }
+        return holiday ?? weekday
+    }
+}
+
 enum Format {
     static func clock(_ minutes: Int) -> String {
         let date = Calendar.current.date(from: DateComponents(hour: minutes / 60, minute: minutes % 60)) ?? .now

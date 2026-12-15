@@ -1332,6 +1332,16 @@
         }
       }
     },
+    "Hanukkah %lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Janucá %lld"
+          }
+        }
+      }
+    },
     "Hours": {
       "localizations": {
         "es": {
@@ -2142,6 +2152,16 @@
         }
       }
     },
+    "Pesach": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesaj"
+          }
+        }
+      }
+    },
     "Phone away by 11": {
       "localizations": {
         "es": {
@@ -2198,6 +2218,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Progreso"
+          }
+        }
+      }
+    },
+    "Purim": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purim"
           }
         }
       }
@@ -2332,6 +2362,16 @@
         }
       }
     },
+    "Rosh Hashana": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosh Hashaná"
+          }
+        }
+      }
+    },
     "Routine & Time": {
       "localizations": {
         "es": {
@@ -2452,6 +2492,16 @@
         }
       }
     },
+    "Shabbat": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shabat"
+          }
+        }
+      }
+    },
     "Shabbat and Yom Tov": {
       "localizations": {
         "es": {
@@ -2468,6 +2518,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aporte al día: %@. Un peso mayor hace que un hábito o grupo valga más en tu puntaje diario."
+          }
+        }
+      }
+    },
+    "Shavuot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shavuot"
+          }
+        }
+      }
+    },
+    "Shemini Atzeret": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shminí Atzéret"
           }
         }
       }
@@ -2498,6 +2568,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muestra los hábitos de un grupo en la pantalla bloqueada para marcarlos uno por uno."
+          }
+        }
+      }
+    },
+    "Simchat Torah": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simjat Torá"
           }
         }
       }
@@ -2672,6 +2752,16 @@
         }
       }
     },
+    "Sukkot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sucot"
+          }
+        }
+      }
+    },
     "Swipe to change the day": {
       "localizations": {
         "es": {
@@ -2828,6 +2918,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Veces por semana"
+          }
+        }
+      }
+    },
+    "Tisha B’Av": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tishá BeAv"
           }
         }
       }
@@ -3148,6 +3248,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amarillo"
+          }
+        }
+      }
+    },
+    "Yom Kippur": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yom Kipur"
           }
         }
       }

@@ -38,8 +38,11 @@ enum RoutineActivity {
         guard let group = data.habit(groupID), group.isGroup else { return }
         let today = Day(now, dayStart: data.settings.dayStart)
         // One routine at a time per group.
-        for activity in Activity<RoutineAttributes>.activities where activity.attributes.groupID == groupID {
-            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        // Only the ID crosses into the task, so this is safe under Swift 6.
+        Task {
+            for activity in Activity<RoutineAttributes>.activities where activity.attributes.groupID == groupID {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
         }
         let attributes = RoutineAttributes(groupID: groupID, name: group.name, symbol: group.symbol,
                                            color: group.color, day: today.key)
