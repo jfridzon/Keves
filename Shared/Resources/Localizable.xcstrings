@@ -292,6 +292,26 @@
         }
       }
     },
+    "+%lld min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld min"
+          }
+        }
+      }
+    },
+    "+5": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+5"
+          }
+        }
+      }
+    },
     "0": {
       "localizations": {
         "es": {
@@ -392,12 +412,32 @@
         }
       }
     },
+    "Add 5 minutes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumar 5 minutos"
+          }
+        }
+      }
+    },
     "Add Habit": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Añadir hábito"
+          }
+        }
+      }
+    },
+    "Add Minutes to a Timer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumar minutos a un timer"
           }
         }
       }
@@ -1952,16 +1992,6 @@
         }
       }
     },
-    "Opens Keves to set when you started. The timer keeps going from there.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre Keves para poner a qué hora empezaste. El timer sigue desde ahí."
-          }
-        }
-      }
-    },
     "Opens Keves to start a habit's timer from when you began.": {
       "localizations": {
         "es": {
@@ -2808,6 +2838,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empieza o para el timer de un hábito."
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar"
           }
         }
       }

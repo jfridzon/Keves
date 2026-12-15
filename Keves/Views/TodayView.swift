@@ -20,9 +20,6 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// A timer whose start is being set, from a control or Siri.
     @State private var timerHabit: Habit?
-    /// Where the finger is on the tabs while it slides across them.
-    @State private var lensX: CGFloat?
-    @State private var lensStartTab = 0
 
     private var activeDay: Day { selectedDay ?? store.today }
     private var isToday: Bool { activeDay == store.today }
@@ -158,78 +155,17 @@ struct RootView: View {
         progressHabitID = store.data.habit(id)?.parentID
     }
 
-    private var tabItems: [(label: LocalizedStringKey, icon: String)] {
-        [("Today", "checkmark.circle"), ("Progress", "chart.xyaxis.line")]
+    private var tabItems: [(icon: String, title: String)] {
+        [("checkmark.circle", String(localized: "Today")), ("chart.xyaxis.line", String(localized: "Progress"))]
     }
 
-    /// The tabs. Tap one, or press and slide: a glass lens follows the finger and the tab
-    /// under it is chosen on release. A quick flick moves one tab over.
+    /// The tabs: the system's segmented control, so sliding across them is the real Liquid Glass.
     private var tabBarBubble: some View {
-        let items = tabItems
-        return GeometryReader { proxy in
-            let width = proxy.size.width
-            let height = proxy.size.height
-            let slot = width / CGFloat(items.count)
-            let index = { (x: CGFloat) in min(max(Int(x / slot), 0), items.count - 1) }
-            let hovered = lensX.map(index)
-            let shown = hovered ?? tab
-            HStack(spacing: 0) {
-                ForEach(items.indices, id: \.self) { i in
-                    let active = shown == i
-                    Image(systemName: items[i].icon)
-                        .font(.system(size: 22, weight: active ? .semibold : .regular))
-                        .symbolVariant(active ? .fill : .none)
-                        .foregroundStyle(active ? Color.accentColor : .primary)
-                        .scaleEffect(active && lensX != nil ? 1.15 : 1)
-                        .frame(width: slot, height: height)
-                        .accessibilityElement()
-                        .accessibilityLabel(items[i].label)
-                        .accessibilityAddTraits(tab == i ? [.isButton, .isSelected] : .isButton)
-                        .accessibilityAction { withAnimation(.keves) { if tab == i { tappedCurrentTab() } else { tab = i } } }
-                }
-            }
-            .background(alignment: .leading) {
-                Capsule()
-                    .fill(Color.accentColor.opacity(0.16))
-                    .frame(width: slot, height: height)
-                    .offset(x: CGFloat(shown) * slot)
-            }
-            .overlay(alignment: .leading) {
-                if let lensX {
-                    let lensWidth = slot + 14
-                    Capsule()
-                        .fill(Color.accentColor.opacity(0.08))
-                        .frame(width: lensWidth, height: height + 20)
-                        .glassEffect(.clear, in: .capsule)
-                        .offset(x: min(max(lensX, slot / 2), width - slot / 2) - lensWidth / 2)
-                        .allowsHitTesting(false)
-                        .transition(.scale(scale: 0.7).combined(with: .opacity))
-                }
-            }
-            .contentShape(.capsule)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        if lensX == nil { lensStartTab = tab }
-                        withAnimation(.interactiveSpring(response: 0.28, dampingFraction: 0.78)) {
-                            lensX = value.location.x
-                        }
-                    }
-                    .onEnded { value in
-                        var target = index(value.location.x)
-                        let flick = value.predictedEndTranslation.width
-                        if target == lensStartTab, abs(value.translation.width) > 12, abs(flick) > slot * 0.6 {
-                            target = min(max(lensStartTab + (flick > 0 ? 1 : -1), 0), items.count - 1)
-                        }
-                        withAnimation(.spring(response: 0.34, dampingFraction: 0.8)) {
-                            lensX = nil
-                            if target == tab && target == lensStartTab { tappedCurrentTab() } else { tab = target }
-                        }
-                    }
-            )
-            .sensoryFeedback(.selection, trigger: shown)
-        }
-        .padding(5)
+        TabSegments(selection: Binding(get: { tab }, set: { new in withAnimation(.keves) { tab = new } }),
+                    items: tabItems,
+                    reselect: tappedCurrentTab)
+            .padding(5)
+            .sensoryFeedback(.selection, trigger: tab)
     }
 }
 

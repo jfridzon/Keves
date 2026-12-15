@@ -404,6 +404,7 @@ struct RoutineSteps: View {
 
 struct TimerLockScreenView: View {
     let attributes: TimerAttributes
+    let state: TimerAttributes.ContentState
 
     var body: some View {
         HStack(spacing: 10) {
@@ -413,9 +414,20 @@ struct TimerLockScreenView: View {
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
             Spacer(minLength: 6)
-            Text(attributes.start, style: .timer)
+            Text(attributes.start(in: state), style: .timer)
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .foregroundStyle(attributes.color.color)
+                .contentTransition(.numericText())
+            // Time already spent before the timer was started.
+            Button(intent: AddTimerMinutesIntent(habitID: attributes.habitID, minutes: 5)) {
+                Text("+5")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(attributes.color.color)
+                    .frame(width: 34, height: 26)
+                    .background(attributes.color.color.opacity(0.18), in: .capsule)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Add 5 minutes")
             Button(intent: StopTimerIntent(habitID: attributes.habitID)) {
                 Image(systemName: "stop.fill")
                     .font(.caption2.weight(.bold))

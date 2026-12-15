@@ -26,10 +26,6 @@ enum TimerRoute {
 }
 
 extension HabitEntity {
-    /// Stands in when no habit has a timer yet; the app then opens without a sheet.
-    static let noTimer = HabitEntity(id: UUID(uuidString: "00000000-0000-0000-0000-000000000000")!,
-                                     name: String(localized: "Timer"), symbol: "timer")
-
     init(id: UUID, name: String, symbol: String) {
         self.id = id
         self.name = name
@@ -119,6 +115,33 @@ struct StartTimerAtIntent: LiveActivityIntent {
         let calendar = Calendar.current
         let parts = calendar.dateComponents([.hour, .minute], from: time)
         return calendar.date(bySettingHour: parts.hour ?? 0, minute: parts.minute ?? 0, second: 0, of: now) ?? time
+    }
+}
+
+/// "+5 min" on the Live Activity: the timer counts from that much earlier.
+struct AddTimerMinutesIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource { "Add Minutes to a Timer" }
+    static var isDiscoverable: Bool { false }
+
+    @Parameter(title: "Habit") var habitID: String
+    @Parameter(title: "Minutes") var minutes: Int
+
+    init() {}
+    init(habitID: UUID, minutes: Int) {
+        self.habitID = habitID.uuidString
+        self.minutes = minutes
+    }
+
+    func perform() async throws -> some IntentResult {
+        guard let id = UUID(uuidString: habitID) else { return .result() }
+        var day = Day(ordinal: 0)
+        let data = StoreFile.update { data in
+            day = Day(.now, dayStart: data.settings.dayStart)
+            guard let start = data.timerStart(id) else { return }
+            data.moveTimerStart(id, to: start.addingTimeInterval(-Double(minutes) * 60))
+        }
+        await Sync.afterChange(data, day: day)
+        return .result()
     }
 }
 

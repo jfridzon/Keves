@@ -85,6 +85,8 @@ enum RoutineActivity {
 struct TimerAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var running: Bool = true
+        /// Where the timer counts from once it has been moved back; nil keeps `start`.
+        var start: Date?
     }
 
     var habitID: UUID
@@ -92,15 +94,23 @@ struct TimerAttributes: ActivityAttributes {
     var symbol: String
     var color: HabitColor
     var start: Date
+
+    /// Where the timer counts from right now.
+    func start(in state: ContentState) -> Date { state.start ?? start }
 }
 
 enum TimerActivity {
     static func sync(_ data: KevesData) async {
-        // End activities whose timer is no longer running, or started at another time.
+        // End activities whose timer stopped; move the ones whose start moved.
         for activity in Activity<TimerAttributes>.activities {
-            if let start = data.timerStart(activity.attributes.habitID),
-               abs(start.timeIntervalSince(activity.attributes.start)) <= 1 { continue }
-            await activity.end(nil, dismissalPolicy: .immediate)
+            guard let start = data.timerStart(activity.attributes.habitID) else {
+                await activity.end(nil, dismissalPolicy: .immediate)
+                continue
+            }
+            let shown = activity.attributes.start(in: activity.content.state)
+            if abs(start.timeIntervalSince(shown)) > 1 {
+                await activity.update(.init(state: .init(running: true, start: start), staleDate: nil))
+            }
         }
         // Start an activity for any running timer that doesn't have one yet.
         for (idString, start) in data.timers {
@@ -108,10 +118,9 @@ enum TimerActivity {
                   let habit = data.habit(id),
                   !Activity<TimerAttributes>.activities.contains(where: {
                       $0.attributes.habitID == id && $0.activityState == .active
-                          && abs($0.attributes.start.timeIntervalSince(start)) <= 1
                   }) else { continue }
             let attributes = TimerAttributes(habitID: id, name: habit.name, symbol: habit.symbol, color: habit.color, start: start)
-            _ = try? Activity.request(attributes: attributes, content: .init(state: .init(running: true), staleDate: nil))
+            _ = try? Activity.request(attributes: attributes, content: .init(state: .init(running: true, start: start), staleDate: nil))
         }
     }
 }

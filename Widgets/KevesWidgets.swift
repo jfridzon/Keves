@@ -10,7 +10,6 @@ struct KevesWidgets: WidgetBundle {
         GridWidget()
         HabitControl()
         TimerToggleControl()
-        TimerEarlierControl()
         RoutineLiveActivity()
         TimerLiveActivity()
     }
@@ -130,10 +129,11 @@ private struct GridEntryView: View {
 struct TimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimerAttributes.self) { context in
-            TimerLockScreenView(attributes: context.attributes)
+            TimerLockScreenView(attributes: context.attributes, state: context.state)
                 .activityBackgroundTint(nil)
         } dynamicIsland: { context in
             let color = context.attributes.color.color
+            let start = context.attributes.start(in: context.state)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 6) {
@@ -145,27 +145,40 @@ struct TimerLiveActivity: Widget {
                     .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(context.attributes.start, style: .timer)
+                    Text(start, style: .timer)
                         .font(.subheadline.weight(.bold).monospacedDigit())
                         .foregroundStyle(color)
                         .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Button(intent: StopTimerIntent(habitID: context.attributes.habitID)) {
-                        Label("Stop Timer", systemImage: "stop.fill")
-                            .font(.caption.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
+                    // Time already spent before it was started, then stop.
+                    HStack(spacing: 8) {
+                        ForEach([5, 15], id: \.self) { minutes in
+                            Button(intent: AddTimerMinutesIntent(habitID: context.attributes.habitID, minutes: minutes)) {
+                                Text("+\(minutes) min")
+                                    .font(.caption.weight(.semibold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 6)
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(color)
+                        }
+                        Button(intent: StopTimerIntent(habitID: context.attributes.habitID)) {
+                            Label("Stop", systemImage: "stop.fill")
+                                .font(.caption.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(color)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(color)
                 }
             } compactLeading: {
                 SymbolGlyph(symbol: context.attributes.symbol, size: 13, weight: .semibold)
                     .foregroundStyle(color)
             } compactTrailing: {
                 // Sized to its digits; `Text(_:style: .timer)` takes the whole width of the island.
-                Text(.currentDate, format: .timer(countingUpIn: context.attributes.start..<Date.distantFuture))
+                Text(.currentDate, format: .timer(countingUpIn: start..<Date.distantFuture))
                     .font(.caption2.weight(.semibold).monospacedDigit())
                     .foregroundStyle(color)
                     .frame(maxWidth: 52)

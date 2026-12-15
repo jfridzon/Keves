@@ -3,6 +3,7 @@ import SwiftUI
 import WidgetKit
 
 /// Starts or stops a habit's timer from Control Center, the Lock Screen or the Action button.
+/// Starting it brings up its Live Activity, where "+5 min" adds time already spent.
 struct TimerToggleControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(kind: "timer-toggle", provider: TimerControlProvider()) { value in
@@ -19,20 +20,6 @@ struct TimerToggleControl: ControlWidget {
         }
         .displayName("Habit Timer")
         .description("Starts or stops a habit's timer.")
-    }
-}
-
-/// Opens Keves on the timer's start time, for when it was forgotten.
-struct TimerEarlierControl: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        AppIntentControlConfiguration(kind: "timer-earlier", provider: TimerControlProvider()) { value in
-            ControlWidgetButton(action: OpenTimerIntent(value.habit ?? .noTimer)) {
-                Label("Started Earlier", systemImage: "clock.arrow.circlepath")
-            }
-            .tint(value.tint)
-        }
-        .displayName("Started Earlier")
-        .description("Opens Keves to set when you started. The timer keeps going from there.")
     }
 }
 
