@@ -21,6 +21,10 @@ struct RootView: View {
     /// A timer whose start is being set, from a control or Siri.
     @State private var timerHabit: Habit?
 
+    /// Room under each tab's last row for the bubbles at the bottom: the inset on the
+    /// TabView doesn't reach the tabs' scroll views.
+    static let barRoom: CGFloat = 76
+
     private var activeDay: Day { selectedDay ?? store.today }
     private var isToday: Bool { activeDay == store.today }
 
@@ -32,6 +36,7 @@ struct RootView: View {
                 Tab("Today", systemImage: "checkmark.circle", value: 0) {
                     TodayView(selected: $selectedDay)
                         .toolbarVisibility(.hidden, for: .tabBar)
+                        .safeAreaPadding(.bottom, Self.barRoom)
                 }
                 Tab("Progress", systemImage: "chart.xyaxis.line", value: 1) {
                     ProgressScreen(selectedHabitID: $progressHabitID) { day in
@@ -39,6 +44,7 @@ struct RootView: View {
                         withAnimation(.keves) { tab = 0 }
                     }
                     .toolbarVisibility(.hidden, for: .tabBar)
+                    .safeAreaPadding(.bottom, Self.barRoom)
                 }
             }
             .sheet(item: $timerHabit) { habit in
