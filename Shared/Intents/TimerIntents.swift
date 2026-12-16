@@ -176,8 +176,10 @@ struct MinutesAgoEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation { "Minutes" }
     static var defaultQuery: MinutesAgoQuery { MinutesAgoQuery() }
 
-    /// What Siri listens for: every minute to an hour, then every ten to three hours.
-    static let spoken = Array(1...60) + Array(stride(from: 70, through: 180, by: 10))
+    /// What Siri listens for: every minute to half an hour, every five to an hour, then the
+    /// usual quarters to three hours. Kept short: Siri takes at most 1,000 phrases from an app,
+    /// counting each value of each phrase, and drops the rest.
+    static let spoken = Array(1...30) + Array(stride(from: 35, through: 60, by: 5)) + [75, 90, 105, 120, 150, 180]
 
     var id: Int
 

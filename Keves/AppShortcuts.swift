@@ -1,7 +1,8 @@
 import AppIntents
 
 /// Siri phrases, in English here and in Spanish in `AppShortcuts.xcstrings`.
-/// Each needs the app's name.
+/// Each needs the app's name. A phrase with a value counts once per value, and Siri takes at
+/// most 1,000 in all: keep the lists behind `minutes` and `time` short.
 struct KevesShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -47,7 +48,6 @@ struct KevesShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: StartTimerMinutesAgoIntent(),
             phrases: [
-                "I've been at \(.applicationName) for \(\.$minutes)",
                 "I've been at the \(.applicationName) for \(\.$minutes)",
                 "I started \(\.$minutes) ago in \(.applicationName)",
                 "I've been in the \(.applicationName) for \(\.$minutes)",
@@ -58,9 +58,7 @@ struct KevesShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: StartTimerSinceIntent(),
             phrases: [
-                "I've been at \(.applicationName) since \(\.$time)",
                 "I've been at the \(.applicationName) since \(\.$time)",
-                "I started at \(\.$time) in \(.applicationName)",
                 "I got to the \(.applicationName) at \(\.$time)",
             ],
             shortTitle: "Been Here Since",

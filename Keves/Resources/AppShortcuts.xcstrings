@@ -91,16 +91,6 @@
         }
       }
     },
-    "I started at ${time} in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empecé a las ${time} en ${applicationName}"
-          }
-        }
-      }
-    },
     "I started earlier in ${applicationName}": {
       "localizations": {
         "es": {
@@ -117,26 +107,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estoy en el ${applicationName}"
-          }
-        }
-      }
-    },
-    "I've been at ${applicationName} for ${minutes}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Llevo ${minutes} en ${applicationName}"
-          }
-        }
-      }
-    },
-    "I've been at ${applicationName} since ${time}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Llevo desde las ${time} en ${applicationName}"
           }
         }
       }

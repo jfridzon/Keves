@@ -418,11 +418,15 @@ struct TimerLockScreenView: View {
                 .lineLimit(1)
                 .layoutPriority(-1)
             Spacer(minLength: 6)
-            Text(.currentDate, format: .timer(countingUpIn: attributes.start(in: state)..<Date.distantFuture))
+            // A set width: the lock screen sizes a running timer by its longest possible text,
+            // so letting it size itself pushes the buttons off. One line, smaller if it must.
+            Text(attributes.start(in: state), style: .timer)
                 .font(.system(.headline, design: .rounded).weight(.semibold).monospacedDigit())
                 .foregroundStyle(color)
+                .multilineTextAlignment(.trailing)
                 .lineLimit(1)
-                .fixedSize()
+                .minimumScaleFactor(0.6)
+                .frame(width: 84, alignment: .trailing)
             if let url = TimerRoute.url(attributes.habitID) {
                 // Opens Keves on the start: minutes ago and the time side by side.
                 Link(destination: url) {
