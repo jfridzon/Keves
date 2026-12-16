@@ -734,6 +734,16 @@
         }
       }
     },
+    "By hand": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mano"
+          }
+        }
+      }
+    },
     "Calendar": {
       "localizations": {
         "es": {
@@ -840,6 +850,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Borrar"
+          }
+        }
+      }
+    },
+    "Clock In": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar entrada"
+          }
+        }
+      }
+    },
+    "Clock in since ${since}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar entrada desde ${since}"
           }
         }
       }
@@ -1184,16 +1214,6 @@
         }
       }
     },
-    "Entered by hand": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puesto a mano"
-          }
-        }
-      }
-    },
     "Evening": {
       "localizations": {
         "es": {
@@ -1450,6 +1470,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Hace cuántos minutos empezaste?"
+          }
+        }
+      }
+    },
+    "I didn't get that. Say now, a number of minutes, or a time like 4:25.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No te entendí. Di ahora, cuántos minutos, o una hora como 4:25."
           }
         }
       }
@@ -2704,6 +2734,16 @@
         }
       }
     },
+    "Since when? Say now, how many minutes ago, or the time you got there.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desde cuándo? Di ahora, hace cuántos minutos, o la hora a la que llegaste."
+          }
+        }
+      }
+    },
     "Slate": {
       "localizations": {
         "es": {
@@ -2980,6 +3020,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empieza el timer de un hábito desde la hora en que empezaste, por el tiempo que ya llevas."
+          }
+        }
+      }
+    },
+    "Starts a habit's timer from when you got there: now, some minutes ago or a time on the clock.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el timer de un hábito desde que llegaste: ahora, hace unos minutos o a una hora."
           }
         }
       }

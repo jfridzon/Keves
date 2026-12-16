@@ -21,8 +21,8 @@ struct RootView: View {
     /// A timer whose start is being set, from a control or Siri.
     @State private var timerHabit: Habit?
 
-    /// Room under each tab's last row for the bubbles at the bottom: the inset on the
-    /// TabView doesn't reach the tabs' scroll views.
+    /// Room under each tab's last row for the bubbles at the bottom. Set on each scroll view:
+    /// an inset from outside doesn't pass through a NavigationStack to its scroll view.
     static let barRoom: CGFloat = 76
 
     private var activeDay: Day { selectedDay ?? store.today }
@@ -36,7 +36,6 @@ struct RootView: View {
                 Tab("Today", systemImage: "checkmark.circle", value: 0) {
                     TodayView(selected: $selectedDay)
                         .toolbarVisibility(.hidden, for: .tabBar)
-                        .safeAreaPadding(.bottom, Self.barRoom)
                 }
                 Tab("Progress", systemImage: "chart.xyaxis.line", value: 1) {
                     ProgressScreen(selectedHabitID: $progressHabitID) { day in
@@ -44,7 +43,6 @@ struct RootView: View {
                         withAnimation(.keves) { tab = 0 }
                     }
                     .toolbarVisibility(.hidden, for: .tabBar)
-                    .safeAreaPadding(.bottom, Self.barRoom)
                 }
             }
             .sheet(item: $timerHabit) { habit in
@@ -59,6 +57,8 @@ struct RootView: View {
                 if let id = TimerRoute.habit(in: url) { TimerRoute.request(id) }
             }
             .onChange(of: scenePhase) { _, phase in if phase == .active { takeTimerRoute() } }
+            // Screenshots of the end of each screen: `-demo -bottom` opens them scrolled down.
+            .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-bottom") ? .bottom : nil)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 10) {
                     bottomBar
@@ -282,6 +282,7 @@ struct TodayView: View {
     // MARK: List
 
     private var list: some View {
+        ScrollViewReader { proxy in
         List {
             if let dayScore = store.data.dayProgress(day, today: store.today) {
                 Section {
@@ -358,6 +359,14 @@ struct TodayView: View {
                     }
                 }
             }
+
+            // Room to scroll the last row clear of the bubbles at the bottom.
+            Color.clear
+                .frame(height: RootView.barRoom - 16)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .accessibilityHidden(true)
+                .id("end")
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(8)
@@ -366,6 +375,15 @@ struct TodayView: View {
         .animation(.keves, value: day)
         .animation(.keves, value: store.data.log[day.key])
         .sensoryFeedback(.impact(flexibility: .soft), trigger: day)
+        .task {
+            // Screenshots of the end of the list: `-demo -bottom`.
+            guard ProcessInfo.processInfo.arguments.contains("-bottom") else { return }
+            for _ in 0..<3 {
+                try? await Task.sleep(for: .seconds(1.5))
+                withAnimation { proxy.scrollTo("end", anchor: .bottom) }
+            }
+        }
+        }
     }
 
     private var activeTimerHabits: [Habit] {

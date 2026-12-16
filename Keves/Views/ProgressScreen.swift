@@ -89,6 +89,7 @@ struct ProgressScreen: View {
                 .padding(.bottom, 28)
                 .animation(.keves, value: selectedHabitID)
             }
+            .contentMargins(.bottom, RootView.barRoom, for: .scrollContent)
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)

@@ -292,6 +292,29 @@ struct StartTimerSinceIntent: LiveActivityIntent {
     }
 }
 
+/// "I'm at the library" → "Since when?" → "now", "14 minutes", "since 4:25", "hace media hora".
+/// One short phrase to start, then an answer in any words: Siri matches phrases strictly,
+/// but takes an answer as it's said.
+struct ClockInIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource { "Clock In" }
+    static var description: IntentDescription { "Starts a habit's timer from when you got there: now, some minutes ago or a time on the clock." }
+
+    @Parameter(title: "Since", requestValueDialog: "Since when? Say now, how many minutes ago, or the time you got there.")
+    var since: String
+    @Parameter(title: "Habit", query: TimedHabitQuery()) var habit: HabitEntity?
+
+    static var parameterSummary: some ParameterSummary { Summary("Clock in since \(\.$since)") { \.$habit } }
+
+    init() {}
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let start = SpokenStart.start(since, now: .now) else {
+            throw $since.needsValueError("I didn't get that. Say now, a number of minutes, or a time like 4:25.")
+        }
+        return try await TimerStart.begin(habit, at: start)
+    }
+}
+
 /// Starts the asked-for habit's timer (or the first with a timer) from a moment, and says so.
 enum TimerStart {
     static func begin(_ entity: HabitEntity?, at start: Date) async throws -> some IntentResult & ProvidesDialog {

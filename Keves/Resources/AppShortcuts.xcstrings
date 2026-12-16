@@ -16,7 +16,17 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llegué al ${applicationName}"
+            "value": "Marca entrada en la ${applicationName}"
+          }
+        }
+      }
+    },
+    "Clock In": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar entrada"
           }
         }
       }
@@ -26,7 +36,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empieza el timer en el ${applicationName}"
+            "value": "Llegué a la ${applicationName}"
           }
         }
       }
@@ -36,17 +46,17 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empieza el timer en ${applicationName}"
+            "value": "Ya llegué a la ${applicationName}"
           }
         }
       }
     },
-    "I already started ${habit} in ${applicationName}": {
+    "I arrived at the ${applicationName}": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya empecé ${habit} en ${applicationName}"
+            "value": "Estoy en ${applicationName}"
           }
         }
       }
@@ -71,32 +81,12 @@
         }
       }
     },
-    "I got to the ${applicationName} at ${time}": {
+    "I got to the ${applicationName}": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llegué al ${applicationName} a las ${time}"
-          }
-        }
-      }
-    },
-    "I started ${minutes} ago in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empecé hace ${minutes} en ${applicationName}"
-          }
-        }
-      }
-    },
-    "I started earlier in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya llevo rato en ${applicationName}"
+            "value": "Entré a la ${applicationName}"
           }
         }
       }
@@ -106,37 +96,37 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estoy en el ${applicationName}"
+            "value": "Estoy en la ${applicationName}"
           }
         }
       }
     },
-    "I've been at the ${applicationName} for ${minutes}": {
+    "I'm in the ${applicationName}": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llevo ${minutes} en el ${applicationName}"
+            "value": "Ya estoy en la ${applicationName}"
           }
         }
       }
     },
-    "I've been at the ${applicationName} since ${time}": {
+    "I've been at the ${applicationName}": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llevo desde las ${time} en el ${applicationName}"
+            "value": "Llevo rato en la ${applicationName}"
           }
         }
       }
     },
-    "I've been in the ${applicationName} for ${minutes}": {
+    "I've been in the ${applicationName}": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya llevo ${minutes} en el ${applicationName}"
+            "value": "Llevo un rato en la ${applicationName}"
           }
         }
       }
@@ -157,6 +147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marca ${habit} en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Start ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza ${applicationName}"
           }
         }
       }
@@ -187,6 +187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empieza mi rutina en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Start the ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza la ${applicationName}"
           }
         }
       }

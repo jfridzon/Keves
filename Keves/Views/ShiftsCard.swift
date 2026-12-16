@@ -163,24 +163,29 @@ struct ShiftsCard: View {
             .padding(.bottom, 6)
             ForEach(rows) { row in
                 Divider()
-                HStack(alignment: .firstTextBaseline) {
-                    Text(row.day.noon(), format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                        .font(.subheadline)
-                    Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 2) {
+                // Date with its times under it, the total on the right: each on one line.
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(row.day.noon(), format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
+                            .font(.subheadline.weight(.medium))
                         if row.shifts.isEmpty {
-                            Text("Entered by hand")
+                            Text("By hand")
+                                .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(row.shifts) { shift in
                             Text(times(shift))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
                         }
                     }
-                    .font(.subheadline.monospacedDigit())
+                    .lineLimit(1)
+                    Spacer(minLength: 8)
                     Text(Format.amount(row.amount, unit: habit.unit))
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(habit.tint)
-                        .frame(minWidth: 70, alignment: .trailing)
+                        .lineLimit(1)
+                        .fixedSize()
                 }
                 .padding(.vertical, 8)
             }
@@ -195,7 +200,7 @@ struct ShiftsCard: View {
     private func text(_ rows: [Row]) -> String {
         rows.reversed().map { row in
             let day = row.day.noon().formatted(.dateTime.weekday(.abbreviated).month(.defaultDigits).day())
-            let spans = row.shifts.isEmpty ? String(localized: "Entered by hand") : row.shifts.map(times).joined(separator: ", ")
+            let spans = row.shifts.isEmpty ? String(localized: "By hand") : row.shifts.map(times).joined(separator: ", ")
             return "\(day): \(spans) (\(Format.amount(row.amount, unit: habit.unit)))"
         }
         .joined(separator: "\n")

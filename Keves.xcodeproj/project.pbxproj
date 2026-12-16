@@ -29,6 +29,7 @@
 		646B0316F11D9442F369276A /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8909EA4D51380A46604904 /* Reminders.swift */; };
 		655BFE84FC7811FFBC4A203C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 376554869E7FEDD10F317A58 /* Localizable.xcstrings */; };
 		6784B800EBA4BF90844CF944 /* KevesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26CFEC6E2E8452BDE22FE157 /* KevesApp.swift */; };
+		6DBAFF356033BC054CBAD6DF /* SpokenStart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4870C5A90F189C3D999A79AA /* SpokenStart.swift */; };
 		719AF72AC2BEE6EE4046EC3E /* HabitEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D98FE082FDC17AFE463AC38A /* HabitEditor.swift */; };
 		74B18A0663B903A9EAD86347 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 376554869E7FEDD10F317A58 /* Localizable.xcstrings */; };
 		74B42103C7EBEF22FE0A6176 /* KevesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BE20FB0B09BCEA16C2FABF /* KevesTests.swift */; };
@@ -55,6 +56,7 @@
 		CA0B191FF6C4A2B33B7916BD /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 752CB6FA1A58ED219309C92A /* Habit.swift */; };
 		CBB12D24B84AB701F377EFD8 /* HabitIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F7DF1B820E7BCBB84FB68E /* HabitIntents.swift */; };
 		D687AD687621065B0A1F5B87 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2A607050D9C8D28D1699E0 /* Store.swift */; };
+		DB6F77C5C95D2090428B523D /* SpokenStart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4870C5A90F189C3D999A79AA /* SpokenStart.swift */; };
 		DF972FF1B4D5D650B361D40B /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = D72EC0ACC63E9BB160BEDC05 /* Components.swift */; };
 		E62FEA16DC37B9FFB7D304FC /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8A709BAEA4853FD493E1488 /* SettingsView.swift */; };
 		E7C5469633C974835A5E5B52 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 207FFBC98F975D7DC65B163B /* TodayView.swift */; };
@@ -106,6 +108,7 @@
 		3342120A03334BCA8AE3DA67 /* KevesWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KevesWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		376554869E7FEDD10F317A58 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		37BBB38ABFAD7889CE3FBEC6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4870C5A90F189C3D999A79AA /* SpokenStart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStart.swift; sourceTree = "<group>"; };
 		48D8E3D3EBEB780D4915B646 /* KevesWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KevesWidgets.entitlements; sourceTree = "<group>"; };
 		4BA503193AE090E9F22440CC /* KevesTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KevesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JewishCalendar.swift; sourceTree = "<group>"; };
@@ -245,6 +248,7 @@
 				55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */,
 				8D8909EA4D51380A46604904 /* Reminders.swift */,
 				B0CDD0F142F309031BE726E2 /* Scoring.swift */,
+				4870C5A90F189C3D999A79AA /* SpokenStart.swift */,
 				9D2A607050D9C8D28D1699E0 /* Store.swift */,
 				1E13D3C91BA01639D3522474 /* Templates.swift */,
 			);
@@ -447,6 +451,7 @@
 				9839D7545F4E52FE1523445F /* Scoring.swift in Sources */,
 				E62FEA16DC37B9FFB7D304FC /* SettingsView.swift in Sources */,
 				0E0FEF2882262F37084AC48F /* ShiftsCard.swift in Sources */,
+				6DBAFF356033BC054CBAD6DF /* SpokenStart.swift in Sources */,
 				ADA9A398F3F3E79C8D814519 /* Store.swift in Sources */,
 				632045BBA4E1C091F66FC97B /* TabSegments.swift in Sources */,
 				19D284CC66C2B400357BCA66 /* Templates.swift in Sources */,
@@ -476,6 +481,7 @@
 				646B0316F11D9442F369276A /* Reminders.swift in Sources */,
 				5407A6150459A7EC7BF1AF5B /* RoutineActivity.swift in Sources */,
 				4BA17EFA432685806FBB5A4F /* Scoring.swift in Sources */,
+				DB6F77C5C95D2090428B523D /* SpokenStart.swift in Sources */,
 				D687AD687621065B0A1F5B87 /* Store.swift in Sources */,
 				B67DBF45179920A461B649A0 /* Templates.swift in Sources */,
 				93BC059EA96D631F3BA7BE78 /* TimerControls.swift in Sources */,

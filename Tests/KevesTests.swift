@@ -511,3 +511,39 @@ struct WeightedAndAnalyticsTests {
         #expect(data.weekTotal(lib, containing: friday, today: friday, firstWeekday: 1) == 7.5)
     }
 }
+
+struct SpokenStartTests {
+    let now = Day(year: 2026, month: 12, day: 15).midnight().addingTimeInterval(18.5 * 3600) // 6:30 PM
+
+    func minutesAgo(_ said: String) -> Int? {
+        SpokenStart.start(said, now: now).map { Int((now.timeIntervalSince($0) / 60).rounded()) }
+    }
+
+    @Test func understandsNowAndMinutes() {
+        #expect(minutesAgo("now") == 0)
+        #expect(minutesAgo("Ahora") == 0)
+        #expect(minutesAgo("14 minutes") == 14)
+        #expect(minutesAgo("14 minutos") == 14)
+        #expect(minutesAgo("hace 20 minutos") == 20)
+        #expect(minutesAgo("twenty five minutes ago") == 25)
+        #expect(minutesAgo("quince minutos") == 15)
+        #expect(minutesAgo("14") == 14)
+        #expect(minutesAgo("half an hour") == 30)
+        #expect(minutesAgo("media hora") == 30)
+        #expect(minutesAgo("an hour and a half") == 90)
+        #expect(minutesAgo("una hora y media") == 90)
+        #expect(minutesAgo("2 hours") == 120)
+        #expect(minutesAgo("1 hour 10 minutes") == 70)
+    }
+
+    @Test func understandsTimesOnTheClock() {
+        #expect(minutesAgo("since 4:25") == 125)
+        #expect(minutesAgo("desde las 4:25") == 125)
+        #expect(minutesAgo("4 25") == 125)
+        #expect(minutesAgo("6:15 pm") == 15)
+        #expect(minutesAgo("desde las 4 y media") == 120)
+        #expect(minutesAgo("16:25") == 125)
+        #expect(minutesAgo("at 12:30") == 360)
+        #expect(minutesAgo("banana") == nil)
+    }
+}
