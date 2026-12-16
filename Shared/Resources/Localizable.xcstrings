@@ -100,6 +100,22 @@
         }
       }
     },
+    "%@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@"
+          }
+        }
+      }
+    },
     "%@, late": {
       "localizations": {
         "es": {
@@ -698,6 +714,16 @@
         }
       }
     },
+    "By day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por día"
+          }
+        }
+      }
+    },
     "By default, this habit follows %@.": {
       "localizations": {
         "es": {
@@ -1088,6 +1114,16 @@
         }
       }
     },
+    "Earlier": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes"
+          }
+        }
+      }
+    },
     "Edit": {
       "localizations": {
         "es": {
@@ -1144,6 +1180,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escribe una cantidad"
+          }
+        }
+      }
+    },
+    "Entered by hand": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puesto a mano"
           }
         }
       }
@@ -1244,6 +1290,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Para un viaje o un descanso. El hábito y su historial se quedan, y los días en pausa no cuentan como fallados."
+          }
+        }
+      }
+    },
+    "From": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De"
           }
         }
       }
@@ -1574,6 +1630,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Último año"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después"
           }
         }
       }
@@ -2118,12 +2184,12 @@
         }
       }
     },
-    "Pause habits for a trip or a break: nothing is deleted and paused days don’t count as missed. Ordered by time, habits follow their reminder or planned time.": {
+    "Pause habits for a trip or a break: nothing is deleted and paused days don’t count as missed. Ordered by time, habits follow their reminder or planned time. The flame counts days in a row that reach the streak percentage.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pausa hábitos durante un viaje o un descanso: no se borra nada y los días en pausa no cuentan como fallados. Ordenados por hora, los hábitos siguen su recordatorio u horario."
+            "value": "Pausa hábitos durante un viaje o un descanso: no se borra nada y los días en pausa no cuentan como fallados. Ordenados por hora, los hábitos siguen su recordatorio u horario. La llama cuenta los días seguidos que llegan al porcentaje de racha."
           }
         }
       }
@@ -2978,6 +3044,16 @@
         }
       }
     },
+    "Streak Counts a Day At": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La racha cuenta el día desde"
+          }
+        }
+      }
+    },
     "Stretch": {
       "localizations": {
         "es": {
@@ -3148,6 +3224,16 @@
         }
       }
     },
+    "Timed shifts show up here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí salen los turnos que tomes con el timer."
+          }
+        }
+      }
+    },
     "Timer": {
       "localizations": {
         "es": {
@@ -3184,6 +3270,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tishá BeAv"
+          }
+        }
+      }
+    },
+    "To": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para"
           }
         }
       }

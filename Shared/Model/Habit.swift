@@ -206,6 +206,15 @@ struct Entry: Codable, Hashable, Sendable {
     var time: Date?
 }
 
+/// One stretch of a timed habit, like a shift at work: from when to when.
+struct Shift: Codable, Hashable, Sendable, Identifiable {
+    var start: Date
+    var end: Date
+
+    var id: Date { start }
+    var minutes: Double { max(end.timeIntervalSince(start), 0) / 60 }
+}
+
 struct Settings: Codable, Hashable, Sendable {
     /// Minutes after midnight when a new day starts. Default 3:00.
     var dayStart = 180
@@ -220,6 +229,8 @@ struct Settings: Codable, Hashable, Sendable {
     var ordersByTime = true
     /// Groups in Today start collapsed unless expanded by the user.
     var groupsCollapsedByDefault = true
+    /// How much of a day must be done for it to count toward a streak.
+    var streakThreshold = 0.85
 
     init() {}
 
@@ -232,6 +243,7 @@ struct Settings: Codable, Hashable, Sendable {
         diaspora = try c.decodeIfPresent(Bool.self, forKey: .diaspora) ?? true
         ordersByTime = try c.decodeIfPresent(Bool.self, forKey: .ordersByTime) ?? true
         groupsCollapsedByDefault = try c.decodeIfPresent(Bool.self, forKey: .groupsCollapsedByDefault) ?? true
+        streakThreshold = try c.decodeIfPresent(Double.self, forKey: .streakThreshold) ?? 0.85
     }
 }
 
@@ -245,6 +257,8 @@ struct KevesData: Codable, Hashable, Sendable {
     var settings = Settings()
     /// Running timers: habit id → when it started.
     var timers: [String: Date] = [:]
+    /// Each stretch a timer ran, from when to when: habit id → shifts, oldest first.
+    var shifts: [String: [Shift]] = [:]
 
     init(habits: [Habit] = [], log: [String: [String: Entry]] = [:], settings: Settings = Settings()) {
         self.habits = habits
@@ -259,6 +273,7 @@ struct KevesData: Codable, Hashable, Sendable {
         log = try c.decodeIfPresent([String: [String: Entry]].self, forKey: .log) ?? [:]
         settings = try c.decodeIfPresent(Settings.self, forKey: .settings) ?? Settings()
         timers = try c.decodeIfPresent([String: Date].self, forKey: .timers) ?? [:]
+        shifts = try c.decodeIfPresent([String: [Shift]].self, forKey: .shifts) ?? [:]
     }
 
     func entry(_ id: UUID, on day: Day) -> Entry? {

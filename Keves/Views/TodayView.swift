@@ -157,6 +157,8 @@ struct RootView: View {
     }
 
     /// Tapping Progress while it is open goes back up: a habit to its group, a group to all habits.
+    /// Tapping the open tab again goes back up: in Progress a habit to its group, a group to
+    /// all habits; in the money tab to its first page.
     private func tappedCurrentTab() {
         guard tab == 1, let id = progressHabitID else { return }
         progressHabitID = store.data.habit(id)?.parentID

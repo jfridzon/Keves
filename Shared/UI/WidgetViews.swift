@@ -416,12 +416,13 @@ struct TimerLockScreenView: View {
             Text(attributes.name)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
+                .layoutPriority(-1)
             Spacer(minLength: 6)
-            Text(attributes.start(in: state), style: .timer)
+            Text(.currentDate, format: .timer(countingUpIn: attributes.start(in: state)..<Date.distantFuture))
                 .font(.system(.headline, design: .rounded).weight(.semibold).monospacedDigit())
                 .foregroundStyle(color)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 80, alignment: .trailing)
+                .lineLimit(1)
+                .fixedSize()
             if let url = TimerRoute.url(attributes.habitID) {
                 // Opens Keves on the start: minutes ago and the time side by side.
                 Link(destination: url) {

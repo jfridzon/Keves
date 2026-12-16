@@ -302,6 +302,8 @@ struct TimerPartialOrderTests {
         data.moveTimerStart(habit.id, to: at(8, 45), now: at(9, 13))
         data.stopTimer(habit.id, at: at(9, 15))
         #expect(data.entry(habit.id, on: today)?.value == 30)
+        // The shift is kept from when to when, for the timesheet.
+        #expect(data.shifts(habit.id, on: today) == [Shift(start: at(8, 45), end: at(9, 15))])
         // Nothing to move once it has stopped.
         data.moveTimerStart(habit.id, to: at(8, 0))
         #expect(data.timerStart(habit.id) == nil)

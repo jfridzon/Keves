@@ -112,6 +112,11 @@ extension KevesData {
     mutating func stopTimer(_ id: UUID, at now: Date = .now) -> Double? {
         guard let habit = habit(id), let start = timers.removeValue(forKey: id.uuidString) else { return nil }
         let seconds = max(now.timeIntervalSince(start), 0)
+        if seconds >= 30 {
+            var list = shifts[id.uuidString] ?? []
+            list.append(Shift(start: start, end: now))
+            shifts[id.uuidString] = Array(list.suffix(600))
+        }
         let added = habit.timerCountsMinutes ? seconds / 60 : seconds / 3600
         let day = Day(start, dayStart: settings.dayStart)
         setAmount(id, on: day, to: (entry(id, on: day)?.value ?? 0) + added)
@@ -127,6 +132,11 @@ extension KevesData {
     /// Starts a timer at `start`, or moves it there if it is already running.
     mutating func startTimer(_ id: UUID, from start: Date, now: Date = .now) {
         if timerStart(id) != nil { moveTimerStart(id, to: start, now: now) } else { startTimer(id, at: min(start, now)) }
+    }
+
+    /// The shifts that started on a day.
+    func shifts(_ id: UUID, on day: Day) -> [Shift] {
+        (shifts[id.uuidString] ?? []).filter { Day($0.start, dayStart: settings.dayStart) == day }
     }
 
     mutating func cancelTimer(_ id: UUID) {

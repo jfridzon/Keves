@@ -40,10 +40,19 @@ struct SettingsView: View {
                     Button("Pause Habits", systemImage: "pause.circle") { pausing = true }
                     Toggle("Order Today by Time", isOn: setting(\.ordersByTime))
                     Toggle("Collapse Groups by Default", isOn: setting(\.groupsCollapsedByDefault))
+                    Picker("Streak Counts a Day At", selection: Binding {
+                        store.data.settings.streakThreshold
+                    } set: { value in
+                        store.change { $0.settings.streakThreshold = value }
+                    }) {
+                        ForEach([0.7, 0.8, 0.85, 0.9, 1.0], id: \.self) { value in
+                            Text(Format.percent(value)).tag(value)
+                        }
+                    }
                 } header: {
                     Text("Today")
                 } footer: {
-                    Text("Pause habits for a trip or a break: nothing is deleted and paused days don’t count as missed. Ordered by time, habits follow their reminder or planned time.")
+                    Text("Pause habits for a trip or a break: nothing is deleted and paused days don’t count as missed. Ordered by time, habits follow their reminder or planned time. The flame counts days in a row that reach the streak percentage.")
                 }
 
                 Section {

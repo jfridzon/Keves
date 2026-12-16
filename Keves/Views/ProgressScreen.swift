@@ -76,7 +76,11 @@ struct ProgressScreen: View {
                             timeCard(for: timeHabit)
                         }
                         if let amountHabit = targetAmountHabit {
-                            amountCard(for: amountHabit)
+                            if amountHabit.isTimed {
+                                ShiftsCard(data: data, habit: amountHabit, today: today)
+                            } else {
+                                amountCard(for: amountHabit)
+                            }
                         }
                     }
                 }

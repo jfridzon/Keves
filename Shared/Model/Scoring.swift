@@ -228,10 +228,11 @@ extension KevesData {
         active.map(\.created).min() ?? today
     }
 
-    /// Current streak of counted days meeting `threshold` (default 1.0 = perfect/done).
+    /// Current streak of counted days meeting `threshold` (the setting, 85% unless changed).
     /// Skips days that don't count (paused, unscheduled, rest days). If today is not yet
     /// meeting the threshold, checks streak ending yesterday.
-    func currentStreak(for habit: Habit?, today: Day, threshold: Double = 1.0) -> Int {
+    func currentStreak(for habit: Habit?, today: Day, threshold: Double? = nil) -> Int {
+        let threshold = threshold ?? settings.streakThreshold
         let floorDay = habit?.created ?? earliestDay(default: today)
         guard floorDay <= today else { return 0 }
         var day = today
@@ -253,7 +254,8 @@ extension KevesData {
     }
 
     /// Longest streak of counted days meeting `threshold`.
-    func bestStreak(for habit: Habit?, today: Day, threshold: Double = 1.0) -> Int {
+    func bestStreak(for habit: Habit?, today: Day, threshold: Double? = nil) -> Int {
+        let threshold = threshold ?? settings.streakThreshold
         let floorDay = habit?.created ?? earliestDay(default: today)
         guard floorDay <= today else { return 0 }
         var best = 0, current = 0
@@ -294,8 +296,8 @@ extension KevesData {
     }
 
     func streakSummary(for habit: Habit?, today: Day, threshold: Double? = nil, firstWeekday: Int = Calendar.current.firstWeekday) -> StreakSummary {
-        // Overall daily streak rewards hitting >= 70% weighted score; individual habits require 100%.
-        let effectiveThreshold = threshold ?? (habit == nil ? 0.70 : 1.0)
+        // A day counts once it reaches the streak threshold in Settings (85% unless changed).
+        let effectiveThreshold = threshold ?? settings.streakThreshold
         let current = currentStreak(for: habit, today: today, threshold: effectiveThreshold)
         let best = bestStreak(for: habit, today: today, threshold: effectiveThreshold)
         let todayScore = score(habit, on: today, today: today)
