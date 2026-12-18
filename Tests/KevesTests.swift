@@ -309,6 +309,23 @@ struct TimerPartialOrderTests {
         #expect(data.timerStart(habit.id) == nil)
     }
 
+    @Test func monthlyHabitsFallOnTheirDays() {
+        var data = KevesData()
+        let rent = Habit(name: "Rent", kind: .check, schedule: Schedule(mode: .monthly, monthDays: [1]),
+                         created: Day(year: 2026, month: 1, day: 1))
+        let late = Habit(name: "Card", kind: .check, schedule: Schedule(mode: .monthly, monthDays: [20, 31]),
+                         created: Day(year: 2026, month: 1, day: 1))
+        data.habits = [rent, late]
+        #expect(data.isScheduled(rent, on: Day(year: 2026, month: 12, day: 1)))
+        #expect(!data.isScheduled(rent, on: Day(year: 2026, month: 12, day: 2)))
+        #expect(data.isScheduled(late, on: Day(year: 2026, month: 12, day: 20)))
+        // The 31st falls on the last day of a shorter month.
+        #expect(data.isScheduled(late, on: Day(year: 2026, month: 2, day: 28)))
+        #expect(!data.isScheduled(late, on: Day(year: 2026, month: 2, day: 27)))
+        #expect(data.isScheduled(late, on: Day(year: 2026, month: 12, day: 31)))
+        #expect(!data.isScheduled(late, on: Day(year: 2026, month: 12, day: 30)))
+    }
+
     @Test func shiftsCanBeEditedByHand() {
         var data = KevesData()
         var habit = Habit(name: "Library", kind: .amount, created: today)

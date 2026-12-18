@@ -59,8 +59,16 @@ struct HabitEditor: View {
                     Section {
                         Toggle("Custom schedule", isOn: $draft.overridesSchedule)
                         if draft.overridesSchedule {
-                            WeekdayChoice(days: $draft.schedule.weekdays, color: draft.tint)
-                                .onAppear { draft.schedule.mode = .weekdays }
+                            Picker("Repeat", selection: $draft.schedule.mode) {
+                                Text("Certain Days").tag(Schedule.Mode.weekdays)
+                                Text("Monthly").tag(Schedule.Mode.monthly)
+                            }
+                            .onAppear { if draft.schedule.mode != .monthly { draft.schedule.mode = .weekdays } }
+                            if draft.schedule.mode == .monthly {
+                                MonthDayChoice(days: $draft.schedule.monthDays, color: draft.tint)
+                            } else {
+                                WeekdayChoice(days: $draft.schedule.weekdays, color: draft.tint)
+                            }
                         }
                         if store.data.settings.jewishCalendar {
                             Toggle("Pause on Shabbat and Yom Tov", isOn: $draft.pausesOnRestDays)
@@ -315,6 +323,7 @@ struct HabitEditor: View {
                 Text("Certain Days").tag(Schedule.Mode.weekdays)
                 Text("Every 2 Weeks").tag(Schedule.Mode.biweekly)
                 Text("Times a Week").tag(Schedule.Mode.perWeek)
+                Text("Monthly").tag(Schedule.Mode.monthly)
             }
             switch draft.schedule.mode {
             case .weekdays:
@@ -329,6 +338,8 @@ struct HabitEditor: View {
                 Stepper(value: $draft.schedule.perWeek, in: 1...6) {
                     LabeledContent("Times a week", value: "\(draft.schedule.perWeek)")
                 }
+            case .monthly:
+                MonthDayChoice(days: $draft.schedule.monthDays, color: draft.tint)
             case .daily:
                 EmptyView()
             }
@@ -469,6 +480,42 @@ private struct ColorChoice: View {
             }
         }
         .padding(.vertical, 6)
+    }
+}
+
+/// Days of the month, 1 to 31, in rows of seven like a calendar page.
+private struct MonthDayChoice: View {
+    @Binding var days: Set<Int>
+    var color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
+                ForEach(1...31, id: \.self) { day in
+                    let on = days.contains(day)
+                    Button {
+                        withAnimation(.keves) {
+                            if on { if days.count > 1 { days.remove(day) } } else { days.insert(day) }
+                        }
+                    } label: {
+                        Text(verbatim: "\(day)")
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(on ? .white : .primary)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .background(on ? color : Color.primary.opacity(0.07), in: .circle)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            if days.contains(where: { $0 > 28 }) {
+                Text("In shorter months it falls on the last day.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+        .sensoryFeedback(.selection, trigger: days)
     }
 }
 

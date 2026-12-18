@@ -31,6 +31,7 @@ extension KevesData {
         switch scheduleRule.schedule.mode {
         case .daily, .perWeek: return true
         case .weekdays: return scheduleRule.schedule.weekdays.contains(day.weekday)
+        case .monthly: return scheduleRule.schedule.isMonthDay(day)
         case .biweekly:
             guard scheduleRule.schedule.weekdays.contains(day.weekday) else { return false }
             let anchor = scheduleRule.schedule.anchor ?? scheduleRule.created
@@ -179,6 +180,29 @@ extension KevesData {
             if complete { done += 1 }
         }
         return (done, total)
+    }
+
+    /// How many groups are complete, and how many single habits, inside groups or not.
+    func dayCounts(_ day: Day, today: Day) -> (groups: (done: Int, total: Int), habits: (done: Int, total: Int)) {
+        var groups = (done: 0, total: 0), habits = (done: 0, total: 0)
+        func count(_ habit: Habit) {
+            let complete = isComplete(habit, on: day, today: today)
+            if governing(habit).schedule.mode == .perWeek && !complete { return }
+            habits.total += 1
+            if complete { habits.done += 1 }
+        }
+        for habit in topLevel where isScheduled(habit, on: day) {
+            if habit.isGroup {
+                let kids = children(of: habit.id).filter { !$0.isGroup && isScheduled($0, on: day) }
+                guard !kids.isEmpty else { continue }
+                groups.total += 1
+                if isComplete(habit, on: day, today: today) { groups.done += 1 }
+                kids.forEach(count)
+            } else {
+                count(habit)
+            }
+        }
+        return (groups, habits)
     }
 
     /// Average over a range of days, counting only days that count.

@@ -10,15 +10,6 @@ enum Period: Int, CaseIterable, Identifiable {
 
     var id: Int { rawValue }
 
-    var label: LocalizedStringKey {
-        switch self {
-        case .week: "7D"
-        case .month: "30D"
-        case .quarter: "90D"
-        case .year: "1Y"
-        }
-    }
-
     var title: LocalizedStringResource {
         switch self {
         case .week: "Last 7 days"
@@ -42,7 +33,6 @@ struct ProgressScreen: View {
     @Binding var selectedHabitID: UUID?
     /// Goes up by one each time the open tab is tapped: back to the top.
     var toTop = 0
-    @State private var position = ScrollPosition(edge: .top)
     var onOpenDay: (Day) -> Void = { _ in }
     @AppStorage("period") private var range = Period.month
     @State private var inspectedDate: Date?
@@ -51,6 +41,8 @@ struct ProgressScreen: View {
     @State private var showsSettings = false
     @State private var editing: EditTarget?
     @State private var copiedAmount = false
+    /// The timed habit whose hours are open.
+    @State private var hoursHabit: Habit?
 
     private var data: KevesData { store.data }
     private var today: Day { store.today }
@@ -67,7 +59,6 @@ struct ProgressScreen: View {
                                                description: Text("Your progress appears here as you mark habits."))
                             .padding(.top, 80)
                     } else {
-                        controls
                         gridCard
                         summaryRow
                         if selectedHabit == nil || selectedHabit?.isGroup == true {
@@ -80,7 +71,7 @@ struct ProgressScreen: View {
                         }
                         if let amountHabit = targetAmountHabit {
                             if amountHabit.isTimed {
-                                ShiftsCard(data: data, habit: amountHabit, today: today)
+                                ShiftsCard(data: data, habit: amountHabit, today: today) { hoursHabit = amountHabit }
                             } else {
                                 amountCard(for: amountHabit)
                             }
@@ -93,8 +84,7 @@ struct ProgressScreen: View {
                 .animation(.keves, value: selectedHabitID)
             }
             .contentMargins(.bottom, RootView.barRoom, for: .scrollContent)
-            .scrollPosition($position)
-            .onChange(of: toTop) { withAnimation(.keves) { position.scrollTo(edge: .top) } }
+            .scrollsToTop(on: toTop)
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -113,10 +103,15 @@ struct ProgressScreen: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Edit") { editing = .existing(selectedHabit) }
                     }
+                } else if let timed = data.active.first(where: \.isTimed) {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(timed.name, systemImage: timed.symbol) { hoursHabit = timed }
+                    }
                 }
             }
             .sheet(isPresented: $showsSettings) { SettingsView() }
             .sheet(item: $editing) { HabitEditor(target: $0) }
+            .sheet(item: $hoursHabit) { HoursView(habitID: $0.id) }
             .onChange(of: selectedHabitID) { _, _ in
                 inspectedDay = nil
                 inspectedDate = nil
@@ -124,7 +119,8 @@ struct ProgressScreen: View {
             }
             .task {
                 if LaunchScreen.name == "detail", let group = data.groups.first { selectedHabitID = group.id }
-                if LaunchScreen.name.hasPrefix("shifts"), let timed = data.active.first(where: \.isTimed) { selectedHabitID = timed.id }
+                if LaunchScreen.name == "shifts", let timed = data.active.first(where: \.isTimed) { selectedHabitID = timed.id }
+                if LaunchScreen.name == "hours", let timed = data.active.first(where: \.isTimed) { hoursHabit = timed }
             }
         }
     }
@@ -145,15 +141,6 @@ struct ProgressScreen: View {
 
     // MARK: Controls
 
-    private var controls: some View {
-        Picker("Range", selection: $range) {
-            ForEach(Period.allCases) { option in
-                Text(option.label).tag(option)
-            }
-        }
-        .pickerStyle(.segmented)
-    }
-
     // MARK: Grid
 
     /// The heat map of every day, with the period's score. Tap a day to see it,
@@ -170,9 +157,23 @@ struct ProgressScreen: View {
                         Text(habit?.name ?? String(localized: "All habits"))
                             .font(.headline)
                             .lineLimit(2)
-                        Text(range.title)
+                        Menu {
+                            Picker("Range", selection: $range) {
+                                ForEach(Period.allCases) { option in
+                                    Text(option.title).tag(option)
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 3) {
+                                Text(range.title)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption2.weight(.semibold))
+                            }
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                            .contentShape(.rect)
+                        }
+                        .sensoryFeedback(.selection, trigger: range)
                     }
                     Spacer()
                     Text(Format.percent(data.average(habit, days: days, today: today)))

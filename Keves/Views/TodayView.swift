@@ -6,7 +6,7 @@ enum LaunchScreen {
 
     static var tab: Int {
         switch name {
-        case "progress", "detail", "insights", "charts", "shifts", "shiftsedit": 1
+        case "progress", "detail", "insights", "charts", "shifts", "hours": 1
         default: 0
         }
     }
@@ -219,7 +219,6 @@ struct TodayView: View {
     @State private var showsReorder = false
     @State private var adjustingTimer: Habit?
     @State private var toggledGroups: Set<UUID> = []
-    @State private var position = ScrollPosition(edge: .top)
     var toTop = 0
 
     init(selected: Binding<Day?> = .constant(nil), toTop: Int = 0) {
@@ -294,7 +293,7 @@ struct TodayView: View {
                 Section {
                     TodaySummaryCard(
                         score: dayScore,
-                        tally: store.data.dayTally(day, today: store.today),
+                        counts: store.data.dayCounts(day, today: store.today),
                         streak: store.data.currentStreak(for: nil, today: store.today),
                         remainingShare: max(0, 1 - dayScore),
                         day: day,
@@ -377,8 +376,7 @@ struct TodayView: View {
         .listStyle(.insetGrouped)
         .listSectionSpacing(8)
         .contentMargins(.top, 8, for: .scrollContent)
-        .scrollPosition($position)
-        .onChange(of: toTop) { withAnimation(.keves) { position.scrollTo(edge: .top) } }
+        .scrollsToTop(on: toTop)
         .gesture(daySwipeGesture)
         .animation(.keves, value: day)
         .animation(.keves, value: store.data.log[day.key])
@@ -624,8 +622,12 @@ struct HabitRow: View {
                 .presentationDetents([.height(320)])
         }
         .sheet(isPresented: $enteringAmount) {
-            AmountSheet(habit: habit, day: day)
-                .presentationDetents([.height(300)])
+            if habit.isTimed {
+                HoursView(habitID: habit.id, start: day)
+            } else {
+                AmountSheet(habit: habit, day: day)
+                    .presentationDetents([.height(300)])
+            }
         }
         .sheet(isPresented: $pausing) { PauseSheet(selected: [habit.id]) }
         .sheet(isPresented: $choosingStart) {
@@ -999,7 +1001,7 @@ private struct DayButton: View {
 
 private struct TodaySummaryCard: View {
     let score: Double
-    let tally: (done: Int, total: Int)
+    let counts: (groups: (done: Int, total: Int), habits: (done: Int, total: Int))
     let streak: Int
     let remainingShare: Double
     let day: Day
@@ -1008,6 +1010,22 @@ private struct TodaySummaryCard: View {
     private var isPerfect: Bool { score >= 1 - 1e-9 }
 
     private struct Perfect: Equatable { var day: Day; var on: Bool }
+
+    /// "▣ 2/4": a small symbol, then done of total, green once all are done.
+    private func count(_ value: (done: Int, total: Int), symbol: String, label: LocalizedStringResource) -> some View {
+        let all = value.total > 0 && value.done == value.total
+        return HStack(spacing: 3) {
+            Image(systemName: symbol)
+                .font(.caption2)
+                .foregroundStyle(all ? Color.accentColor : .secondary)
+            Text(verbatim: "\(value.done)/\(value.total)")
+                .monospacedDigit()
+                .foregroundStyle(all ? Color.accentColor : .secondary)
+                .contentTransition(.numericText())
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(value.done) of \(value.total) \(String(localized: label))"))
+    }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -1027,9 +1045,11 @@ private struct TodaySummaryCard: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                HStack(spacing: 6) {
-                    Text("\(tally.done) of \(tally.total) done")
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    if counts.groups.total > 0 {
+                        count(counts.groups, symbol: "square.stack.fill", label: "groups")
+                    }
+                    count(counts.habits, symbol: "checkmark.circle.fill", label: "habits")
                     if isToday && streak > 0 {
                         Text("·").foregroundStyle(.tertiary)
                         Label("\(streak)d", systemImage: "flame.fill")

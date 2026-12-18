@@ -7,7 +7,7 @@ struct PauseSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selected: Set<UUID>
     @State private var unit: Unit = .days
-    @State private var count = 3
+    @State private var count = 1
     @State private var until = Date.now.addingTimeInterval(7 * 86400)
 
     enum Unit: Hashable, CaseIterable {

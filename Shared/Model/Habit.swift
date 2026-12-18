@@ -23,7 +23,7 @@ enum HabitColor: String, Codable, CaseIterable, Identifiable, Sendable {
 
 struct Schedule: Codable, Hashable, Sendable {
     enum Mode: String, Codable, CaseIterable, Identifiable, Sendable {
-        case daily, weekdays, perWeek, biweekly
+        case daily, weekdays, perWeek, biweekly, monthly
         var id: String { rawValue }
     }
 
@@ -33,12 +33,25 @@ struct Schedule: Codable, Hashable, Sendable {
     var perWeek: Int = 3
     /// Anchor day for `.biweekly` schedules (every 14 days from this week).
     var anchor: Day?
+    /// Days of the month for `.monthly`, like the 1st for rent. 31 also means the last day
+    /// of a shorter month, so "the 31st" happens every month.
+    var monthDays: Set<Int> = [1]
 
-    init(mode: Mode = .daily, weekdays: Set<Int> = Set(1...7), perWeek: Int = 3, anchor: Day? = nil) {
+    init(mode: Mode = .daily, weekdays: Set<Int> = Set(1...7), perWeek: Int = 3, anchor: Day? = nil, monthDays: Set<Int> = [1]) {
         self.mode = mode
         self.weekdays = weekdays
         self.perWeek = perWeek
         self.anchor = anchor
+        self.monthDays = monthDays
+    }
+
+    /// Whether a monthly schedule falls on a day.
+    func isMonthDay(_ day: Day) -> Bool {
+        let c = day.components
+        if monthDays.contains(c.day) { return true }
+        // The last day of a short month stands in for the days it doesn't have.
+        let isLast = day.advanced(by: 1).components.month != c.month
+        return isLast && monthDays.contains { $0 > c.day }
     }
 
     init(from decoder: Decoder) throws {
@@ -47,6 +60,7 @@ struct Schedule: Codable, Hashable, Sendable {
         weekdays = try c.decodeIfPresent(Set<Int>.self, forKey: .weekdays) ?? Set(1...7)
         perWeek = try c.decodeIfPresent(Int.self, forKey: .perWeek) ?? 3
         anchor = try c.decodeIfPresent(Day.self, forKey: .anchor)
+        monthDays = try c.decodeIfPresent(Set<Int>.self, forKey: .monthDays) ?? [1]
     }
 }
 

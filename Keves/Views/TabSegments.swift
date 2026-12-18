@@ -24,7 +24,10 @@ struct TabSegments: UIViewRepresentable {
         control.setTitleTextAttributes([.foregroundColor: UIColor.label], for: .normal)
         control.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
         // Watches for taps on the open tab without competing with the control's own touch handling.
-        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped))
+        // A press with no wait, so the tap on the open tab is seen the moment the finger lifts.
+        let tap = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pressed(_:)))
+        tap.minimumPressDuration = 0
+        tap.allowableMovement = 12
         tap.cancelsTouchesInView = false
         tap.delaysTouchesBegan = false
         tap.delaysTouchesEnded = false
@@ -63,12 +66,21 @@ struct TabSegments: UIViewRepresentable {
             parent.selection = control.selectedSegmentIndex
         }
 
-        /// A tap that didn't change the tab was on the open one. The change, if any, can
-        /// arrive just after the tap, so look a moment later.
-        @objc func tapped() {
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(80))
-                if Date.now.timeIntervalSince(lastChange) > 0.3 { parent.reselect() }
+        private var openAtDown = -1
+
+        /// A tap that starts and ends on the tab that was already open.
+        @objc func pressed(_ press: UILongPressGestureRecognizer) {
+            guard let control = press.view as? UISegmentedControl, control.numberOfSegments > 0 else { return }
+            let width = control.bounds.width / CGFloat(control.numberOfSegments)
+            let touched = min(max(Int(press.location(in: control).x / width), 0), control.numberOfSegments - 1)
+            switch press.state {
+            case .began:
+                openAtDown = control.selectedSegmentIndex
+            case .ended:
+                if touched == openAtDown && Date.now.timeIntervalSince(lastChange) > 0.3 { parent.reselect() }
+                openAtDown = -1
+            default:
+                break
             }
         }
     }
