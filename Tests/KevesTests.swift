@@ -317,13 +317,58 @@ struct TimerPartialOrderTests {
                          created: Day(year: 2026, month: 1, day: 1))
         data.habits = [rent, late]
         #expect(data.isScheduled(rent, on: Day(year: 2026, month: 12, day: 1)))
-        #expect(!data.isScheduled(rent, on: Day(year: 2026, month: 12, day: 2)))
+        // Other days don't count on their own.
+        let today = Day(year: 2026, month: 12, day: 31)
+        #expect(data.progress(rent, on: Day(year: 2026, month: 12, day: 2), today: today) == nil)
         #expect(data.isScheduled(late, on: Day(year: 2026, month: 12, day: 20)))
         // The 31st falls on the last day of a shorter month.
         #expect(data.isScheduled(late, on: Day(year: 2026, month: 2, day: 28)))
-        #expect(!data.isScheduled(late, on: Day(year: 2026, month: 2, day: 27)))
+        #expect(data.progress(late, on: Day(year: 2026, month: 2, day: 27), today: today) == nil)
         #expect(data.isScheduled(late, on: Day(year: 2026, month: 12, day: 31)))
-        #expect(!data.isScheduled(late, on: Day(year: 2026, month: 12, day: 30)))
+        #expect(data.progress(late, on: Day(year: 2026, month: 12, day: 30), today: today) == nil)
+    }
+
+    @Test func monthlyHabitsStayUntilDone() {
+        var data = KevesData()
+        let rent = Habit(name: "Rent", kind: .check, schedule: Schedule(mode: .monthly, monthDays: [1]),
+                         created: Day(year: 2026, month: 1, day: 1))
+        data.habits = [rent]
+        let first = Day(year: 2026, month: 12, day: 1)
+        let today = Day(year: 2026, month: 12, day: 10)
+        // Not paid on the 1st: still there on the 3rd, as a day that doesn't count by itself.
+        #expect(data.isScheduled(rent, on: first.advanced(by: 2)))
+        #expect(data.overdueSince(rent, on: first.advanced(by: 2)) == first)
+        #expect(data.progress(rent, on: first.advanced(by: 2), today: today) == nil)
+        #expect(data.progress(rent, on: first, today: today) == 0)
+        // Paid on the 3rd: the 1st counts as done, and it is gone from the 4th.
+        data.setDone(rent.id, on: first.advanced(by: 2), done: true)
+        #expect(data.progress(rent, on: first, today: today) == 1)
+        #expect(data.isScheduled(rent, on: first.advanced(by: 2)))
+        #expect(!data.isScheduled(rent, on: first.advanced(by: 3)))
+        #expect(data.overdueSince(rent, on: first.advanced(by: 2)) == nil)
+    }
+
+    @Test func eveningHabitsSkipTheDayBeforeShabbat() {
+        var data = KevesData()
+        data.settings.jewishCalendar = true
+        var arvit = Habit(name: "Arvit", created: Day(year: 2026, month: 1, day: 1))
+        arvit.pausesOnRestEves = true
+        var minja = Habit(name: "Minja", created: Day(year: 2026, month: 1, day: 1))
+        minja.pausesOnRestDays = true
+        minja.pausesOnRestEves = true
+        data.habits = [arvit, minja]
+        let friday = Day(year: 2026, month: 12, day: 11), shabbat = friday.advanced(by: 1)
+        #expect(!data.isScheduled(arvit, on: friday))
+        #expect(data.isScheduled(arvit, on: shabbat))
+        #expect(!data.isScheduled(minja, on: friday) && !data.isScheduled(minja, on: shabbat))
+        #expect(data.isScheduled(minja, on: friday.advanced(by: -1)))
+        // Sending a habit again under its id updates it.
+        var changed = arvit
+        changed.pausesOnRestEves = false
+        var file = KevesData()
+        file.habits = [changed]
+        #expect(data.addHabits(from: file) == ["Arvit"])
+        #expect(data.isScheduled(data.habit(arvit.id)!, on: friday))
     }
 
     @Test func shiftsCanBeEditedByHand() {

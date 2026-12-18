@@ -100,6 +100,22 @@
         }
       }
     },
+    "%@ – %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ – %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ – %@"
+          }
+        }
+      }
+    },
     "%@, late": {
       "localizations": {
         "es": {
@@ -318,6 +334,16 @@
         }
       }
     },
+    "+%lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        }
+      }
+    },
     "0": {
       "localizations": {
         "es": {
@@ -518,6 +544,26 @@
         }
       }
     },
+    "Arrive & Leave Alerts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos al llegar y salir"
+          }
+        }
+      }
+    },
+    "Arrived · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llegaste · %@"
+          }
+        }
+      }
+    },
     "Asleep by 11:30": {
       "localizations": {
         "es": {
@@ -608,6 +654,16 @@
         }
       }
     },
+    "Block · 150 m": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuadra · 150 m"
+          }
+        }
+      }
+    },
     "Blue": {
       "localizations": {
         "es": {
@@ -634,6 +690,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marrón"
+          }
+        }
+      }
+    },
+    "Building · 100 m": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edificio · 100 m"
           }
         }
       }
@@ -718,6 +784,16 @@
         }
       }
     },
+    "Change End…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar salida…"
+          }
+        }
+      }
+    },
     "Change Start": {
       "localizations": {
         "es": {
@@ -744,6 +820,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambia cuándo empezó el timer"
+          }
+        }
+      }
+    },
+    "Choose Always when iOS asks, so Keves notices even when it's closed. You can change it in Settings › Keves › Location.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige Siempre cuando iOS pregunte, para que Keves lo note aunque esté cerrada. Puedes cambiarlo en Ajustes › Keves › Ubicación."
           }
         }
       }
@@ -914,6 +1000,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cuenta como cumplido salvo que marques un fallo. En un buen día no tocas nada."
+          }
+        }
+      }
+    },
+    "Counts as usual": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta normal"
           }
         }
       }
@@ -1118,6 +1214,16 @@
         }
       }
     },
+    "Due %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vencía el %@"
+          }
+        }
+      }
+    },
     "Edit": {
       "localizations": {
         "es": {
@@ -1144,6 +1250,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Editar hábito"
+          }
+        }
+      }
+    },
+    "Edit Shift": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar turno"
           }
         }
       }
@@ -1288,6 +1404,16 @@
         }
       }
     },
+    "Getting there asks to start the timer from that moment; leaving asks to stop it when you left. iOS notices within a minute or two, so each lets you adjust the time.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al llegar te pregunta si iniciar el timer desde ese momento; al salir, si pararlo a la hora en que saliste. iOS lo nota en un minuto o dos, así que siempre puedes ajustar la hora."
+          }
+        }
+      }
+    },
     "Goal": {
       "localizations": {
         "es": {
@@ -1384,6 +1510,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Timer de hábito"
+          }
+        }
+      }
+    },
+    "Habit deleted": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hábito borrado"
           }
         }
       }
@@ -1528,6 +1664,16 @@
         }
       }
     },
+    "Keep Going": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir"
+          }
+        }
+      }
+    },
     "Keep it alive": {
       "localizations": {
         "es": {
@@ -1658,12 +1804,32 @@
         }
       }
     },
+    "Left · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saliste · %@"
+          }
+        }
+      }
+    },
     "Less": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Menos"
+          }
+        }
+      }
+    },
+    "Location is off for Keves. Turn it on in Settings › Keves › Location, and choose Always.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación está apagada para Keves. Actívala en Ajustes › Keves › Ubicación y elige Siempre."
           }
         }
       }
@@ -1928,6 +2094,16 @@
         }
       }
     },
+    "New Shift": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo turno"
+          }
+        }
+      }
+    },
     "New day starts at": {
       "localizations": {
         "es": {
@@ -2188,6 +2364,16 @@
         }
       }
     },
+    "Paste coordinates, like 40.7580, -73.9855": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega coordenadas, como 40.7580, -73.9855"
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "es": {
@@ -2224,16 +2410,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pausa hábitos durante un viaje o un descanso: no se borra nada y los días en pausa no cuentan como fallados. Ordenados por hora, los hábitos siguen su recordatorio u horario. La llama cuenta los días seguidos que llegan al porcentaje de racha."
-          }
-        }
-      }
-    },
-    "Pause on Shabbat and Yom Tov": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausar en Shabat y Iom Tov"
           }
         }
       }
@@ -2294,6 +2470,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rosa"
+          }
+        }
+      }
+    },
+    "Place": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lugar"
           }
         }
       }
@@ -2528,6 +2714,16 @@
         }
       }
     },
+    "Running since %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corriendo desde las %@"
+          }
+        }
+      }
+    },
     "Sage": {
       "localizations": {
         "es": {
@@ -2544,6 +2740,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guardar"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado"
           }
         }
       }
@@ -2658,6 +2864,16 @@
         }
       }
     },
+    "Shabbat & Yom Tov": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shabbat y Yom Tov"
+          }
+        }
+      }
+    },
     "Shabbat and Yom Tov": {
       "localizations": {
         "es": {
@@ -2694,6 +2910,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shminí Atzéret"
+          }
+        }
+      }
+    },
+    "Shift End": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida"
+          }
+        }
+      }
+    },
+    "Shift Start": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada"
+          }
+        }
+      }
+    },
+    "Shift added": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turno añadido"
+          }
+        }
+      }
+    },
+    "Shift changed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turno cambiado"
+          }
+        }
+      }
+    },
+    "Shift deleted": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turno borrado"
           }
         }
       }
@@ -2754,6 +3020,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Desde cuándo? Di ahora, hace cuántos minutos, o la hora a la que llegaste."
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño"
+          }
+        }
+      }
+    },
+    "Skip both": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltar ambos"
+          }
+        }
+      }
+    },
+    "Skip the day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltar el día"
+          }
+        }
+      }
+    },
+    "Skip the day before": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltar la víspera"
           }
         }
       }
@@ -2914,6 +3220,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empezar el timer de ${habit}"
+          }
+        }
+      }
+    },
+    "Start the timer from %@?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Iniciar el timer desde las %@?"
           }
         }
       }
@@ -3088,12 +3404,38 @@
         }
       }
     },
+    "Stop at %@? %@ in all.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Stop at %1$@? %2$@ in all."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Parar a las %@? %@ en total."
+          }
+        }
+      }
+    },
     "Stop the ${habit} timer": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Parar el timer de ${habit}"
+          }
+        }
+      }
+    },
+    "Stopped at": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paró a las"
           }
         }
       }
@@ -3308,12 +3650,52 @@
         }
       }
     },
+    "Time by hand changed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo a mano cambiado"
+          }
+        }
+      }
+    },
     "Timer": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Temporizador"
+          }
+        }
+      }
+    },
+    "Timer discarded": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer descartado"
+          }
+        }
+      }
+    },
+    "Timer started": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer iniciado"
+          }
+        }
+      }
+    },
+    "Timer stopped": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer parado"
           }
         }
       }
@@ -3418,6 +3800,16 @@
         }
       }
     },
+    "Turn on Precise Location for Keves in Settings, or iOS can't notice a single building.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa Ubicación exacta para Keves en Ajustes, o iOS no puede notar un solo edificio."
+          }
+        }
+      }
+    },
     "Turn on for the Hebrew date, and to pause habits and reminders on Shabbat and Yom Tov.": {
       "localizations": {
         "es": {
@@ -3444,6 +3836,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tipo"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
           }
         }
       }
@@ -3524,6 +3926,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hasta que los reanudes. Los días en pausa no cuentan como fallados y no se envían recordatorios."
+          }
+        }
+      }
+    },
+    "Use Where I Am Now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar dónde estoy ahora"
           }
         }
       }
@@ -3648,6 +4060,16 @@
         }
       }
     },
+    "Wide · 250 m": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amplio · 250 m"
+          }
+        }
+      }
+    },
     "Widget tap adds": {
       "localizations": {
         "es": {
@@ -3738,6 +4160,16 @@
         }
       }
     },
+    "ends the next day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "termina al día siguiente"
+          }
+        }
+      }
+    },
     "groups": {
       "localizations": {
         "es": {
@@ -3808,16 +4240,6 @@
         }
       }
     },
-    "since %@": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "desde las %@"
-          }
-        }
-      }
-    },
     "three hours": {
       "localizations": {
         "es": {
@@ -3864,6 +4286,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "−%@"
+          }
+        }
+      }
+    },
+    "−%lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%lld"
+          }
+        }
+      }
+    },
+    "−%lld min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%lld min"
           }
         }
       }

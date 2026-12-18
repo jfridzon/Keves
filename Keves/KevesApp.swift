@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         Reminders.registerCategory()
+        PlaceWatcher.shared.start()
         return true
     }
 
@@ -38,6 +39,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let request = response.notification.request
         let action = response.actionIdentifier
+        if await PlaceWatcher.handle(response) { return }
         let tapped = action == UNNotificationDefaultActionIdentifier
         if let id = Reminders.timerHabit(request.identifier) {
             let now = Date.now
@@ -82,7 +84,7 @@ final class HabitStore {
     func becameActive() {
         now = .now
         reloadFromDisk()
-        for file in HabitInbox.take() { change { $0.addHabits(from: file) } }
+        for file in HabitInbox.take() { change(undo: nil) { $0.addHabits(from: file) } }
         scheduleReminders()
         Backup.save(data, today: today)
         Task {
@@ -100,8 +102,17 @@ final class HabitStore {
         if fresh != data { data = fresh }
     }
 
-    /// Every edit from the UI goes through here.
-    func change(on day: Day? = nil, _ body: (inout KevesData) -> Void) {
+    /// The last change, for the Undo toast: what it was and the data before it.
+    struct UndoStep: Identifiable, Equatable {
+        let id = UUID()
+        let label: String
+        let before: KevesData
+    }
+    private(set) var undoStep: UndoStep?
+
+    /// Every edit from the UI goes through here. `undo` names it in the Undo toast; nil shows none.
+    func change(on day: Day? = nil, undo label: String? = String(localized: "Saved"), _ body: (inout KevesData) -> Void) {
+        let before = data
         if StoreFile.isDemo {
             body(&data)
         } else {
@@ -113,10 +124,25 @@ final class HabitStore {
         if !StoreFile.isDemo { Task { await Sync.afterChange(data, day: day) } }
         scheduleReminders()
         KevesShortcuts.updateAppShortcutParameters()
+        PlaceWatcher.shared.sync(data)
+        if let label, data != before { undoStep = UndoStep(label: label, before: before) }
+    }
+
+    /// Puts back what the last change replaced. Leaves the money tab's entries as they are now.
+    func undo() {
+        guard let step = undoStep else { return }
+        undoStep = nil
+        change(undo: nil) { current in
+            current = step.before
+        }
+    }
+
+    func dismissUndo(_ id: UUID) {
+        if undoStep?.id == id { undoStep = nil }
     }
 
     func tap(_ habit: Habit, on day: Day) {
-        change(on: day) { $0.tap(habit.id, on: day) }
+        change(on: day, undo: habit.name) { $0.tap(habit.id, on: day) }
     }
 
     private func scheduleReminders() {
@@ -132,6 +158,6 @@ final class HabitStore {
     }
 
     func importData(_ imported: KevesData) {
-        change { $0 = imported }
+        change(undo: nil) { $0 = imported }
     }
 }

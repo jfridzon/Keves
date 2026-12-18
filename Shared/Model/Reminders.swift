@@ -11,6 +11,9 @@ enum Reminders {
     static let startAction = "start"
     static let stopCategory = "timer-stop"
     static let stopAction = "stop"
+    static let arriveCategory = "place-arrive"
+    static let leaveCategory = "place-leave"
+    static let adjustAction = "adjust"
     private static let prefix = "r."
     private static let startPrefix = "t."
     private static let stopPrefix = "x."
@@ -20,7 +23,14 @@ enum Reminders {
         let done = UNNotificationAction(identifier: doneAction, title: String(localized: "Done"), options: [])
         let start = UNNotificationAction(identifier: startAction, title: String(localized: "Start Timer"), options: [])
         let stop = UNNotificationAction(identifier: stopAction, title: String(localized: "Stop Timer"), options: [])
+        // Starting opens Keves so its Live Activity can begin; stopping works from the lock screen.
+        let arriveStart = UNNotificationAction(identifier: startAction, title: String(localized: "Start Timer"), options: [.foreground])
+        let arriveAdjust = UNNotificationAction(identifier: adjustAction, title: String(localized: "Change Start…"), options: [.foreground])
+        let leaveStop = UNNotificationAction(identifier: stopAction, title: String(localized: "Stop Timer"), options: [])
+        let leaveAdjust = UNNotificationAction(identifier: adjustAction, title: String(localized: "Change End…"), options: [.foreground])
         UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: arriveCategory, actions: [arriveStart, arriveAdjust], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: leaveCategory, actions: [leaveStop, leaveAdjust], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: category, actions: [done], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: startCategory, actions: [start], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: stopCategory, actions: [stop], intentIdentifiers: [], options: []),

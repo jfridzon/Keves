@@ -46,21 +46,28 @@ struct TimerStartSheet: View {
                             TextField("0", text: $typed)
                                 .keyboardType(.numberPad)
                                 .focused($typing)
+                                // The tile decides: first tap shows the ruler, a second one types.
+                                .allowsHitTesting(typing)
                                 .font(.system(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
-                                .foregroundStyle(habit.tint)
+                                .foregroundStyle(Color.keves)
                                 .fixedSize()
                             Text("min")
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
                     } tap: {
-                        withAnimation(.snappy) { turningClock = false }
-                        typing = true
+                        // Back from Since: the ruler. Tapped again while it shows: the keypad.
+                        if turningClock {
+                            withAnimation(.snappy) { turningClock = false }
+                            typing = false
+                        } else {
+                            typing = true
+                        }
                     }
                     tile("Since", selected: turningClock) {
                         Text(start, format: .dateTime.hour().minute())
                             .font(.system(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
-                            .foregroundStyle(habit.tint)
+                            .foregroundStyle(Color.keves)
                             .contentTransition(.numericText())
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
@@ -77,7 +84,7 @@ struct TimerStartSheet: View {
                             .labelsHidden()
                             .transition(.blurReplace)
                     } else {
-                        MinuteRuler(minute: $minute, range: 0...Self.maxMinutes, tint: habit.tint)
+                        MinuteRuler(minute: $minute, range: 0...Self.maxMinutes, tint: Color.keves)
                             .frame(height: 84)
                             .transition(.blurReplace)
                     }
@@ -96,7 +103,7 @@ struct TimerStartSheet: View {
                 }
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
-                .tint(habit.tint)
+                .tint(Color.keves)
             }
             .padding(.horizontal, 20)
             .padding(.top, 4)
@@ -155,7 +162,7 @@ struct TimerStartSheet: View {
         .background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 18, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(habit.tint.opacity(selected ? 0.9 : 0), lineWidth: 2)
+                .strokeBorder(Color.keves.opacity(selected ? 0.9 : 0), lineWidth: 2)
         }
         .contentShape(.rect)
         .onTapGesture(perform: tap)

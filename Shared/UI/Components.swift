@@ -414,6 +414,9 @@ extension KevesData {
         }
         switch habit.kind {
         case .check:
+            if let due = overdueSince(habit, on: day) {
+                return String(localized: "Due \(due.noon().formatted(.dateTime.month(.abbreviated).day()))")
+            }
             if leafValue(habit, on: day) == 0.5 { return String(localized: "Partly done") }
             if governing(habit).schedule.mode == .perWeek {
                 let count = weekCount(habit, containing: day, firstWeekday: Calendar.current.firstWeekday)

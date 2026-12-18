@@ -27,6 +27,22 @@ enum TimerRoute {
         return UUID(uuidString: url.lastPathComponent)
     }
 
+    private static let endKey = "route.timerEnd"
+
+    /// Asks the app to show when a running timer should stop, starting at `at`.
+    static func requestEnd(_ id: UUID, at: Date) {
+        defaults.set("\(id.uuidString)|\(at.timeIntervalSince1970)", forKey: endKey)
+        NotificationCenter.default.post(name: notification, object: nil)
+    }
+
+    static func takeEnd() -> (id: UUID, at: Date)? {
+        guard let value = defaults.string(forKey: endKey) else { return nil }
+        defaults.removeObject(forKey: endKey)
+        let parts = value.split(separator: "|")
+        guard parts.count == 2, let id = UUID(uuidString: String(parts[0])), let t = Double(parts[1]) else { return nil }
+        return (id, Date(timeIntervalSince1970: t))
+    }
+
     static func take() -> UUID? {
         guard let value = defaults.string(forKey: key) else { return nil }
         defaults.removeObject(forKey: key)

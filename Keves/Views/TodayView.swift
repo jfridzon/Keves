@@ -6,7 +6,7 @@ enum LaunchScreen {
 
     static var tab: Int {
         switch name {
-        case "progress", "detail", "insights", "charts", "shifts", "hours": 1
+        case "progress", "detail", "insights", "charts", "shifts", "hours", "shift": 1
         default: 0
         }
     }
@@ -20,6 +20,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// A timer whose start is being set, from a control or Siri.
     @State private var timerHabit: Habit?
+    /// A timer whose stop time is being set, from leaving its place.
+    @State private var endingTimer: TimerEnd?
     /// Counts taps on the open tab, so its screen scrolls back to the top.
     @State private var toTop = [0, 0, 0]
 
@@ -49,11 +51,22 @@ struct RootView: View {
             }
             .sheet(item: $timerHabit) { habit in
                 TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id)) { start in
-                    store.change { $0.startTimer(habit.id, from: start) }
+                    store.change(undo: String(localized: "Timer started")) { $0.startTimer(habit.id, from: start) }
+                }
+            }
+            .sheet(item: $endingTimer) { end in
+                TimerStopSheet(habit: end.habit, start: store.data.timerStart(end.habit.id) ?? end.at, suggested: end.at) { time in
+                    store.change(undo: String(localized: "Timer stopped")) { $0.stopTimer(end.habit.id, at: time) }
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: TimerRoute.notification)) { _ in takeTimerRoute() }
-            .task { takeTimerRoute() }
+            .task {
+                takeTimerRoute()
+                // Screenshots of the stop sheet: `-demo -screen stop`.
+                if LaunchScreen.name == "stop", let habit = store.data.active.first(where: { store.data.timerStart($0.id) != nil }) {
+                    endingTimer = TimerEnd(habit: habit, at: .now.addingTimeInterval(-4 * 60))
+                }
+            }
             .onOpenURL { url in
                 // A tap on the timer's Live Activity while choosing its start: the ruler.
                 if let id = TimerRoute.habit(in: url) { TimerRoute.request(id) }
@@ -63,6 +76,7 @@ struct RootView: View {
             .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-bottom") ? .bottom : nil)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 10) {
+                    UndoSlot()
                     bottomBar
                 }
                 .padding(.horizontal, 14)
@@ -159,6 +173,11 @@ struct RootView: View {
 
     /// Opens the start time of the timer a control or Siri asked for.
     private func takeTimerRoute() {
+        if let end = TimerRoute.takeEnd(), let habit = store.data.habit(end.id), store.data.timerStart(end.id) != nil {
+            withAnimation(.keves) { tab = 0 }
+            endingTimer = TimerEnd(habit: habit, at: end.at)
+            return
+        }
         guard let id = TimerRoute.take(), let habit = store.data.timedHabit(HabitEntity(id: id, name: "", symbol: "")) else { return }
         withAnimation(.keves) { tab = 0 }
         timerHabit = habit
@@ -265,7 +284,7 @@ struct TodayView: View {
             .sheet(isPresented: $showsReorder) { ReorderHabitsSheet() }
             .sheet(item: $adjustingTimer) { habit in
                 TimerStartSheet(habit: habit, current: store.data.timerStart(habit.id)) { start in
-                    store.change { $0.startTimer(habit.id, from: start) }
+                    store.change(undo: String(localized: "Timer started")) { $0.startTimer(habit.id, from: start) }
                 }
             }
             .onChange(of: store.data.settings.groupsCollapsedByDefault) { _, _ in
@@ -319,7 +338,7 @@ struct TodayView: View {
                     ForEach(activeTimerHabits) { item in
                         if let start = store.data.timerStart(item.id) {
                             ActiveTimerBanner(habit: item, start: start, adjust: { adjustingTimer = item }) {
-                                store.change { $0.stopTimer(item.id) }
+                                store.change(undo: String(localized: "Timer stopped")) { $0.stopTimer(item.id) }
                             }
                             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                             .listRowBackground(Color.clear)
@@ -632,7 +651,7 @@ struct HabitRow: View {
         .sheet(isPresented: $pausing) { PauseSheet(selected: [habit.id]) }
         .sheet(isPresented: $choosingStart) {
             TimerStartSheet(habit: habit, current: timerStart) { start in
-                store.change { $0.startTimer(habit.id, from: start) }
+                store.change(undo: String(localized: "Timer started")) { $0.startTimer(habit.id, from: start) }
             }
         }
         .accessibilityElement(children: .ignore)
@@ -685,7 +704,7 @@ struct HabitRow: View {
     private var timerButton: some View {
         let running = timerStart != nil
         return Button {
-            if running { store.change { $0.stopTimer(habit.id) } } else { choosingStart = true }
+            if running { store.change(undo: String(localized: "Timer stopped")) { $0.stopTimer(habit.id) } } else { choosingStart = true }
         } label: {
             Image(systemName: running ? "stop.fill" : "play.fill")
                 .font(.system(size: checkSize * 0.36, weight: .semibold))
@@ -722,12 +741,12 @@ struct HabitRow: View {
         }
         if habit.isTimed && day == store.today {
             if timerStart != nil {
-                Button("Stop Timer", systemImage: "stop") { store.change { $0.stopTimer(habit.id) } }
+                Button("Stop Timer", systemImage: "stop") { store.change(undo: String(localized: "Timer stopped")) { $0.stopTimer(habit.id) } }
                 Button("Change Start…", systemImage: "clock.arrow.circlepath") { choosingStart = true }
-                Button("Discard Timer", systemImage: "xmark", role: .destructive) { store.change { $0.cancelTimer(habit.id) } }
+                Button("Discard Timer", systemImage: "xmark", role: .destructive) { store.change(undo: String(localized: "Timer discarded")) { $0.cancelTimer(habit.id) } }
             } else {
                 Button("Start Timer…", systemImage: "play") { choosingStart = true }
-                Button("Start Now", systemImage: "play.fill") { store.change { $0.startTimer(habit.id) } }
+                Button("Start Now", systemImage: "play.fill") { store.change(undo: String(localized: "Timer started")) { $0.startTimer(habit.id) } }
             }
         }
         if habit.isGroup && day == store.today {
@@ -1132,7 +1151,7 @@ private struct ReorderHabitsSheet: View {
                     Section {
                         Toggle("Order Today by Time", isOn: Binding(
                             get: { store.data.settings.ordersByTime },
-                            set: { on in store.change { $0.settings.ordersByTime = on } }
+                            set: { on in store.change(undo: nil) { $0.settings.ordersByTime = on } }
                         ))
                     } footer: {
                         Text("Turn off “Order Today by Time” so Today uses your custom order below.")

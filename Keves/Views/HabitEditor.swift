@@ -71,13 +71,16 @@ struct HabitEditor: View {
                             }
                         }
                         if store.data.settings.jewishCalendar {
-                            Toggle("Pause on Shabbat and Yom Tov", isOn: $draft.pausesOnRestDays)
+                            RestDayChoice(days: $draft.pausesOnRestDays, eves: $draft.pausesOnRestEves)
                         }
                     } footer: {
                         Text("By default, this habit follows \(parent?.name ?? String(localized: "its group")).")
                     }
                 }
-                if draft.isTimed { sessionsSection }
+                if draft.isTimed {
+                    sessionsSection
+                    PlaceSection(place: $draft.place, color: draft.tint)
+                }
                 if !draft.isTimed { reminderSection }
                 if parent == nil && !isNew { pauseSection }
                 if !isNew {
@@ -344,13 +347,13 @@ struct HabitEditor: View {
                 EmptyView()
             }
             if store.data.settings.jewishCalendar {
-                Toggle("Pause on Shabbat and Yom Tov", isOn: $draft.pausesOnRestDays)
+                RestDayChoice(days: $draft.pausesOnRestDays, eves: $draft.pausesOnRestEves)
             }
         } header: {
             Text("Schedule")
         } footer: {
             if store.data.settings.jewishCalendar {
-                Text(draft.pausesOnRestDays
+                Text(draft.pausesOnRestDays || draft.pausesOnRestEves
                      ? "Those days are left out instead of counting as missed."
                      : "You can fill in Shabbat after it ends. Tap a day at the top of Today.")
             }
@@ -437,7 +440,7 @@ struct HabitEditor: View {
             onDelete()
         } else {
             let id = draft.id
-            store.change { $0.delete(id) }
+            store.change(undo: String(localized: "Habit deleted")) { $0.delete(id) }
         }
         dismiss()
     }
@@ -516,6 +519,25 @@ private struct MonthDayChoice: View {
         }
         .padding(.vertical, 4)
         .sensoryFeedback(.selection, trigger: days)
+    }
+}
+
+/// What a habit does around Shabbat and Yom Tov: counts as usual, or is left out on the
+/// day itself, the day before (for evening things, like Arvit on Friday), or both.
+private struct RestDayChoice: View {
+    @Binding var days: Bool
+    @Binding var eves: Bool
+
+    var body: some View {
+        Picker("Shabbat & Yom Tov", selection: Binding(
+            get: { (days ? 1 : 0) + (eves ? 2 : 0) },
+            set: { days = $0 & 1 != 0; eves = $0 & 2 != 0 }
+        )) {
+            Text("Counts as usual").tag(0)
+            Text("Skip the day").tag(1)
+            Text("Skip the day before").tag(2)
+            Text("Skip both").tag(3)
+        }
     }
 }
 

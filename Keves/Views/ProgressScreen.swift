@@ -70,11 +70,8 @@ struct ProgressScreen: View {
                             timeCard(for: timeHabit)
                         }
                         if let amountHabit = targetAmountHabit {
-                            if amountHabit.isTimed {
-                                ShiftsCard(data: data, habit: amountHabit, today: today) { hoursHabit = amountHabit }
-                            } else {
-                                amountCard(for: amountHabit)
-                            }
+                            // A timed habit's hours have their own screen, from the button at the top.
+                            if !amountHabit.isTimed { amountCard(for: amountHabit) }
                         }
                     }
                 }
@@ -105,7 +102,11 @@ struct ProgressScreen: View {
                     }
                 } else if let timed = data.active.first(where: \.isTimed) {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(timed.name, systemImage: timed.symbol) { hoursHabit = timed }
+                        Button { hoursHabit = timed } label: {
+                            Image(systemName: timed.symbol)
+                                .font(.system(size: 15, weight: .medium))
+                                .accessibilityLabel(timed.name)
+                        }
                     }
                 }
             }
@@ -120,7 +121,7 @@ struct ProgressScreen: View {
             .task {
                 if LaunchScreen.name == "detail", let group = data.groups.first { selectedHabitID = group.id }
                 if LaunchScreen.name == "shifts", let timed = data.active.first(where: \.isTimed) { selectedHabitID = timed.id }
-                if LaunchScreen.name == "hours", let timed = data.active.first(where: \.isTimed) { hoursHabit = timed }
+                if LaunchScreen.name == "hours" || LaunchScreen.name == "shift", let timed = data.active.first(where: \.isTimed) { hoursHabit = timed }
             }
         }
     }

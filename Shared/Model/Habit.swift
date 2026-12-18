@@ -64,6 +64,14 @@ struct Schedule: Codable, Hashable, Sendable {
     }
 }
 
+/// Where a timed habit happens, like a library: arriving offers to start its timer, leaving to stop it.
+struct Place: Codable, Hashable, Sendable {
+    var latitude: Double
+    var longitude: Double
+    /// Meters. iOS notices crossings reliably from about 100.
+    var radius: Double = 100
+}
+
 /// A planned stretch of time for a timed habit, like work from 5:45 to 6:45 PM on Mondays.
 /// A reminder to start the timer comes at `start`, and one to stop it at `end`.
 struct Session: Codable, Hashable, Sendable, Identifiable {
@@ -142,6 +150,9 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
     var overridesSchedule = false
     /// On Shabbat and Yom Tov the day is left out instead of counting as missed.
     var pausesOnRestDays = false
+    /// Left out on the day before Shabbat or Yom Tov, for what happens in its evening,
+    /// like Minja and Arvit on Friday.
+    var pausesOnRestEves = false
     /// Minutes after midnight, or nil for no reminder.
     var reminder: Int?
     var pauses: [Pause] = []
@@ -151,6 +162,8 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
     var timer = false
     /// For timed habits: when it usually happens. Reminders to start and stop the timer.
     var sessions: [Session] = []
+    /// For a timed habit: the place that starts and stops it.
+    var place: Place?
     var order: Int = 0
     var archived = false
     var created: Day
@@ -195,11 +208,13 @@ struct Habit: Codable, Identifiable, Hashable, Sendable {
         schedule = try c.decodeIfPresent(Schedule.self, forKey: .schedule) ?? Schedule()
         overridesSchedule = try c.decodeIfPresent(Bool.self, forKey: .overridesSchedule) ?? false
         pausesOnRestDays = try c.decodeIfPresent(Bool.self, forKey: .pausesOnRestDays) ?? false
+        pausesOnRestEves = try c.decodeIfPresent(Bool.self, forKey: .pausesOnRestEves) ?? false
         reminder = try c.decodeIfPresent(Int.self, forKey: .reminder)
         pauses = try c.decodeIfPresent([Pause].self, forKey: .pauses) ?? []
         quietUntil = try c.decodeIfPresent(Date.self, forKey: .quietUntil)
         timer = try c.decodeIfPresent(Bool.self, forKey: .timer) ?? false
         sessions = try c.decodeIfPresent([Session].self, forKey: .sessions) ?? []
+        place = try c.decodeIfPresent(Place.self, forKey: .place)
         order = try c.decodeIfPresent(Int.self, forKey: .order) ?? 0
         archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         created = try c.decodeIfPresent(Day.self, forKey: .created) ?? Day(ordinal: 0)

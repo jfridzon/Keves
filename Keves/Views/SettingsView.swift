@@ -35,7 +35,7 @@ struct SettingsView: View {
                 Section {
                     if let pause = store.data.settings.pauses.active(on: store.today) {
                         LabeledContent("All habits paused", value: pause.untilText)
-                        Button("Resume") { store.change { $0.resumeAll(on: store.today) } }
+                        Button("Resume") { store.change(undo: nil) { $0.resumeAll(on: store.today) } }
                     }
                     Button("Pause Habits", systemImage: "pause.circle") { pausing = true }
                     Toggle("Order Today by Time", isOn: setting(\.ordersByTime))
@@ -43,7 +43,7 @@ struct SettingsView: View {
                     Picker("Streak Counts a Day At", selection: Binding {
                         store.data.settings.streakThreshold
                     } set: { value in
-                        store.change { $0.settings.streakThreshold = value }
+                        store.change(undo: nil) { $0.settings.streakThreshold = value }
                     }) {
                         ForEach([0.7, 0.8, 0.85, 0.9, 1.0], id: \.self) { value in
                             Text(Format.percent(value)).tag(value)
@@ -147,7 +147,7 @@ struct SettingsView: View {
             let c = Calendar.current.dateComponents([.hour, .minute], from: date)
             // Keep it in the early morning: a "day" that starts at noon would be confusing.
             let minutes = min((c.hour ?? 0) * 60 + (c.minute ?? 0), 6 * 60)
-            store.change { $0.settings.dayStart = minutes }
+            store.change(undo: nil) { $0.settings.dayStart = minutes }
         }
     }
 
@@ -155,7 +155,7 @@ struct SettingsView: View {
         Binding {
             store.data.settings[keyPath: keyPath]
         } set: { value in
-            store.change { $0.settings[keyPath: keyPath] = value }
+            store.change(undo: nil) { $0.settings[keyPath: keyPath] = value }
         }
     }
 

@@ -41,6 +41,8 @@ targets:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSSupportsLiveActivities: true
+        NSLocationWhenInUseUsageDescription: Keves can remind you to start a timer when you get to the place it happens, like a library.
+        NSLocationAlwaysAndWhenInUseUsageDescription: To notice when you arrive at or leave a timed habit's place, even when Keves is closed. Keves only checks that one place and never stores where you go.
         ITSAppUsesNonExemptEncryption: false
         KevesAppGroup: $(KEVES_APP_GROUP)
         UIApplicationSupportsIndirectInputEvents: true

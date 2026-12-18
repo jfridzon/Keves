@@ -145,7 +145,7 @@ struct PauseSheet: View {
     private func pause() {
         let ids = Array(selected)
         let length = length
-        store.change { $0.pause(ids, for: length) }
+        store.change(undo: String(localized: "Paused")) { $0.pause(ids, for: length) }
         dismiss()
     }
 }

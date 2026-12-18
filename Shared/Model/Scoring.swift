@@ -27,11 +27,19 @@ extension KevesData {
         if day < habit.created || day < rule.created { return false }
         if isPaused(habit, on: day) { return false }
         if (habit.pausesOnRestDays || rule.pausesOnRestDays) && isRestDay(day) { return false }
+        if (habit.pausesOnRestEves || rule.pausesOnRestEves) && isRestDay(day.advanced(by: 1)) { return false }
         let scheduleRule = habit.overridesSchedule ? habit : rule
         switch scheduleRule.schedule.mode {
         case .daily, .perWeek: return true
         case .weekdays: return scheduleRule.schedule.weekdays.contains(day.weekday)
-        case .monthly: return scheduleRule.schedule.isMonthDay(day)
+        case .monthly:
+            // A group is there while any bill inside it is.
+            if habit.isGroup { return children(of: habit.id).contains { isScheduled($0, on: day) } }
+            let schedule = scheduleRule.schedule
+            if schedule.isMonthDay(day) { return true }
+            // Not done on its day: it stays until it is, and is gone the day after.
+            guard let due = dueDay(schedule, onOrBefore: day), due >= habit.created, due >= rule.created else { return false }
+            return !(due.ordinal..<day.ordinal).contains { leafValue(habit, on: Day(ordinal: $0)) >= 1 }
         case .biweekly:
             guard scheduleRule.schedule.weekdays.contains(day.weekday) else { return false }
             let anchor = scheduleRule.schedule.anchor ?? scheduleRule.created
@@ -56,6 +64,14 @@ extension KevesData {
             return weights > 0 ? sum / weights : nil
         }
 
+        let scheduleRule = habit.overridesSchedule ? habit : governing(habit)
+        if scheduleRule.schedule.mode == .monthly {
+            // Only the due day counts, as done when it was done by the next one.
+            guard scheduleRule.schedule.isMonthDay(day) else { return nil }
+            let next = nextDueDay(scheduleRule.schedule, after: day)
+            let end = min(next.advanced(by: -1), today)
+            return (day.ordinal...max(end.ordinal, day.ordinal)).map { leafValue(habit, on: Day(ordinal: $0)) }.max()
+        }
         let value = leafValue(habit, on: day)
         if governing(habit).schedule.mode == .perWeek && value == 0 { return nil }
         return value
@@ -147,6 +163,24 @@ extension KevesData {
     func isQuiet(_ habit: Habit, at date: Date) -> Bool {
         let current = self.habit(habit.id) ?? habit
         return [current.quietUntil, governing(current).quietUntil].contains { ($0 ?? .distantPast) > date }
+    }
+
+    /// For a monthly schedule: its latest day on or before `day`.
+    func dueDay(_ schedule: Schedule, onOrBefore day: Day) -> Day? {
+        (0...31).lazy.map { day.advanced(by: -$0) }.first(where: schedule.isMonthDay)
+    }
+
+    /// For a monthly schedule: its next day after `day`.
+    func nextDueDay(_ schedule: Schedule, after day: Day) -> Day {
+        (1...32).lazy.map { day.advanced(by: $0) }.first(where: schedule.isMonthDay) ?? day.advanced(by: 31)
+    }
+
+    /// A monthly habit shown after its day because it isn't done yet: the day it was due.
+    func overdueSince(_ habit: Habit, on day: Day) -> Day? {
+        let rule = habit.overridesSchedule ? habit : governing(habit)
+        guard !habit.isGroup, rule.schedule.mode == .monthly, !rule.schedule.isMonthDay(day),
+              leafValue(habit, on: day) < 1, isScheduled(habit, on: day) else { return nil }
+        return dueDay(rule.schedule, onOrBefore: day)
     }
 
     func isComplete(_ habit: Habit, on day: Day, today: Day) -> Bool {

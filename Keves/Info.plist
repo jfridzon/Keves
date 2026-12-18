@@ -42,6 +42,10 @@
 	<string>$(KEVES_APP_GROUP)</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>To notice when you arrive at or leave a timed habit's place, even when Keves is closed. Keves only checks that one place and never stores where you go.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Keves can remind you to start a timer when you get to the place it happens, like a library.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

@@ -295,6 +295,24 @@ extension KevesData {
                 added.append(child.name)
             }
         }
+        // A habit you already have, sent again under the same id: the new copy replaces it,
+        // keeping its place in the list.
+        for incoming in other.habits where ids.contains(incoming.id) {
+            guard let i = habits.firstIndex(where: { $0.id == incoming.id }) else { continue }
+            var updated = incoming
+            updated.order = habits[i].order
+            if habits[i] != updated {
+                habits[i] = updated
+                added.append(updated.name)
+            }
+        }
+        // A habit you already have, sent again with a place: it gets the place.
+        for incoming in other.habits where incoming.place != nil {
+            if let i = habits.firstIndex(where: { !$0.archived && key($0.name) == key(incoming.name) && $0.place == nil }) {
+                habits[i].place = incoming.place
+                added.append(habits[i].name)
+            }
+        }
         return added
     }
 }
