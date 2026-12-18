@@ -50,6 +50,7 @@
 		A2EAB6B1B064E363C1597682 /* TimerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B124BD2779CDA96EF59E437 /* TimerIntents.swift */; };
 		ADA9A398F3F3E79C8D814519 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2A607050D9C8D28D1699E0 /* Store.swift */; };
 		B67DBF45179920A461B649A0 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E13D3C91BA01639D3522474 /* Templates.swift */; };
+		B8EBAE403EDA490E596A842F /* ShiftsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A22D1DD3F82C2371FA7741B /* ShiftsEditor.swift */; };
 		C361EFCFAFD43F94F1ED82A6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 37BBB38ABFAD7889CE3FBEC6 /* Assets.xcassets */; };
 		C90DD3AF0BE12D176F49161A /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = D72EC0ACC63E9BB160BEDC05 /* Components.swift */; };
 		C95ABF90306ED2E8E15B40EA /* JewishCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A38F10D001D79D08DCE6CB /* JewishCalendar.swift */; };
@@ -117,6 +118,7 @@
 		752CB6FA1A58ED219309C92A /* Habit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Habit.swift; sourceTree = "<group>"; };
 		754B92FE335D3DCB5F9ED282 /* Day.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Day.swift; sourceTree = "<group>"; };
 		757D20DDD21297021F885EB6 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
+		7A22D1DD3F82C2371FA7741B /* ShiftsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftsEditor.swift; sourceTree = "<group>"; };
 		7AC9EBC852542BB92F96F1C9 /* KevesWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KevesWidgets.swift; sourceTree = "<group>"; };
 		7C802C61382DB0A3764A54B9 /* RoutineActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineActivity.swift; sourceTree = "<group>"; };
 		7F8C2F5574ACFD23983A20A1 /* Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Actions.swift; sourceTree = "<group>"; };
@@ -229,6 +231,7 @@
 				B34665D1CFAAD2872D6CAC3B /* ProgressScreen.swift */,
 				E8A709BAEA4853FD493E1488 /* SettingsView.swift */,
 				187835A40C1984DAABB30641 /* ShiftsCard.swift */,
+				7A22D1DD3F82C2371FA7741B /* ShiftsEditor.swift */,
 				9FEB5370CD647BE9813641B3 /* TabSegments.swift */,
 				0F3DCE41B2DD1FDC7C6359BC /* TemplatesView.swift */,
 				C05489E0C5AEA8CCD770C31B /* TimerStartSheet.swift */,
@@ -451,6 +454,7 @@
 				9839D7545F4E52FE1523445F /* Scoring.swift in Sources */,
 				E62FEA16DC37B9FFB7D304FC /* SettingsView.swift in Sources */,
 				0E0FEF2882262F37084AC48F /* ShiftsCard.swift in Sources */,
+				B8EBAE403EDA490E596A842F /* ShiftsEditor.swift in Sources */,
 				6DBAFF356033BC054CBAD6DF /* SpokenStart.swift in Sources */,
 				ADA9A398F3F3E79C8D814519 /* Store.swift in Sources */,
 				632045BBA4E1C091F66FC97B /* TabSegments.swift in Sources */,

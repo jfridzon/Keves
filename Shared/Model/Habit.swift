@@ -196,6 +196,8 @@ extension Habit {
     /// A timer adds minutes when the unit is minutes, hours otherwise.
     var timerCountsMinutes: Bool { unit.lowercased().hasPrefix("m") }
     var isTimed: Bool { kind == .amount && timer && !isGroup }
+    /// A shift in the habit's unit: minutes, or hours.
+    func amount(of shift: Shift) -> Double { timerCountsMinutes ? shift.minutes : shift.minutes / 60 }
 }
 
 /// What was logged for one habit on one day.

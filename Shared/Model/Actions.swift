@@ -139,6 +139,24 @@ extension KevesData {
         (shifts[id.uuidString] ?? []).filter { Day($0.start, dayStart: settings.dayStart) == day }
     }
 
+    /// What a day's amount holds beyond its shifts: time typed in by hand, in the habit's unit.
+    func handAmount(_ id: UUID, on day: Day) -> Double {
+        guard let habit = habit(id) else { return 0 }
+        let total = entry(id, on: day)?.value ?? 0
+        let extra = total - shifts(id, on: day).reduce(0) { $0 + habit.amount(of: $1) }
+        return extra >= (habit.timerCountsMinutes ? 1 : 1.0 / 60) ? extra : 0
+    }
+
+    /// Replaces a day's shifts and its time by hand, and makes the day's amount their sum.
+    mutating func setShifts(_ id: UUID, on day: Day, to new: [Shift], hand: Double) {
+        guard let habit = habit(id) else { return }
+        let others = (shifts[id.uuidString] ?? []).filter { Day($0.start, dayStart: settings.dayStart) != day }
+        let valid = new.filter { $0.end > $0.start }
+        let all = (others + valid).sorted { $0.start < $1.start }
+        shifts[id.uuidString] = all.isEmpty ? nil : all
+        setAmount(id, on: day, to: max(hand, 0) + valid.reduce(0) { $0 + habit.amount(of: $1) })
+    }
+
     mutating func cancelTimer(_ id: UUID) {
         timers[id.uuidString] = nil
     }

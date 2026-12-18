@@ -40,6 +40,9 @@ struct ProgressScreen: View {
     @Environment(HabitStore.self) private var store
     /// Shared with the filter bubble.
     @Binding var selectedHabitID: UUID?
+    /// Goes up by one each time the open tab is tapped: back to the top.
+    var toTop = 0
+    @State private var position = ScrollPosition(edge: .top)
     var onOpenDay: (Day) -> Void = { _ in }
     @AppStorage("period") private var range = Period.month
     @State private var inspectedDate: Date?
@@ -90,6 +93,8 @@ struct ProgressScreen: View {
                 .animation(.keves, value: selectedHabitID)
             }
             .contentMargins(.bottom, RootView.barRoom, for: .scrollContent)
+            .scrollPosition($position)
+            .onChange(of: toTop) { withAnimation(.keves) { position.scrollTo(edge: .top) } }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -119,6 +124,7 @@ struct ProgressScreen: View {
             }
             .task {
                 if LaunchScreen.name == "detail", let group = data.groups.first { selectedHabitID = group.id }
+                if LaunchScreen.name.hasPrefix("shifts"), let timed = data.active.first(where: \.isTimed) { selectedHabitID = timed.id }
             }
         }
     }

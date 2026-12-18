@@ -6,7 +6,7 @@ enum LaunchScreen {
 
     static var tab: Int {
         switch name {
-        case "progress", "detail", "insights", "charts": 1
+        case "progress", "detail", "insights", "charts", "shifts", "shiftsedit": 1
         default: 0
         }
     }
@@ -20,6 +20,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// A timer whose start is being set, from a control or Siri.
     @State private var timerHabit: Habit?
+    /// Counts taps on the open tab, so its screen scrolls back to the top.
+    @State private var toTop = [0, 0, 0]
 
     /// Room under each tab's last row for the bubbles at the bottom. Set on each scroll view:
     /// an inset from outside doesn't pass through a NavigationStack to its scroll view.
@@ -34,11 +36,11 @@ struct RootView: View {
         } else {
             TabView(selection: $tab) {
                 Tab("Today", systemImage: "checkmark.circle", value: 0) {
-                    TodayView(selected: $selectedDay)
+                    TodayView(selected: $selectedDay, toTop: toTop[0])
                         .toolbarVisibility(.hidden, for: .tabBar)
                 }
                 Tab("Progress", systemImage: "chart.xyaxis.line", value: 1) {
-                    ProgressScreen(selectedHabitID: $progressHabitID) { day in
+                    ProgressScreen(selectedHabitID: $progressHabitID, toTop: toTop[1]) { day in
                         selectedDay = (day == store.today) ? nil : day
                         withAnimation(.keves) { tab = 0 }
                     }
@@ -163,9 +165,10 @@ struct RootView: View {
     }
 
     /// Tapping Progress while it is open goes back up: a habit to its group, a group to all habits.
-    /// Tapping the open tab again goes back up: in Progress a habit to its group, a group to
+    /// Tapping the open tab again scrolls it to the top and goes back up: in Progress a habit to its group, a group to
     /// all habits; in the money tab to its first page.
     private func tappedCurrentTab() {
+        toTop[tab] += 1
         guard tab == 1, let id = progressHabitID else { return }
         progressHabitID = store.data.habit(id)?.parentID
     }
@@ -216,9 +219,12 @@ struct TodayView: View {
     @State private var showsReorder = false
     @State private var adjustingTimer: Habit?
     @State private var toggledGroups: Set<UUID> = []
+    @State private var position = ScrollPosition(edge: .top)
+    var toTop = 0
 
-    init(selected: Binding<Day?> = .constant(nil)) {
+    init(selected: Binding<Day?> = .constant(nil), toTop: Int = 0) {
         _selected = selected
+        self.toTop = toTop
     }
 
     private var day: Day { selected ?? store.today }
@@ -371,6 +377,8 @@ struct TodayView: View {
         .listStyle(.insetGrouped)
         .listSectionSpacing(8)
         .contentMargins(.top, 8, for: .scrollContent)
+        .scrollPosition($position)
+        .onChange(of: toTop) { withAnimation(.keves) { position.scrollTo(edge: .top) } }
         .gesture(daySwipeGesture)
         .animation(.keves, value: day)
         .animation(.keves, value: store.data.log[day.key])

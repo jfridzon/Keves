@@ -141,6 +141,21 @@ enum DemoData {
             h.sessions = [Session(weekdays: [2, 3, 4, 5, 6], start: 19 * 60, end: 21 * 60)]
             data.habits[i] = h
             data.setAmount(h.id, on: today, to: 1.5)
+            // Two weeks of timed shifts in the afternoons and evenings, for the shifts chart.
+            for offset in -13 ... -1 where rng.next() < 0.75 {
+                let day = today.advanced(by: offset)
+                let midnight = day.midnight()
+                let from = 13 * 60 + Int(rng.next() * 8) * 15
+                let to = from + 120 + Int(rng.next() * 8) * 15
+                var shifts = [Shift(start: midnight.addingTimeInterval(TimeInterval(from * 60)),
+                                    end: midnight.addingTimeInterval(TimeInterval(to * 60)))]
+                if rng.next() < 0.5 {
+                    let late = to + 60 + Int(rng.next() * 4) * 15
+                    shifts.append(Shift(start: midnight.addingTimeInterval(TimeInterval(late * 60)),
+                                        end: midnight.addingTimeInterval(TimeInterval((late + 90 + Int(rng.next() * 6) * 15) * 60))))
+                }
+                data.setShifts(h.id, on: day, to: shifts, hand: offset == -3 ? 0.5 : 0)
+            }
             data.startTimer(h.id, at: now.addingTimeInterval(-25 * 60))
         }
         return data

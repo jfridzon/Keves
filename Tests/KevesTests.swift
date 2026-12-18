@@ -309,6 +309,32 @@ struct TimerPartialOrderTests {
         #expect(data.timerStart(habit.id) == nil)
     }
 
+    @Test func shiftsCanBeEditedByHand() {
+        var data = KevesData()
+        var habit = Habit(name: "Library", kind: .amount, created: today)
+        habit.timer = true
+        habit.unit = "h"
+        data.habits = [habit]
+        data.startTimer(habit.id, at: at(13, 0))
+        data.stopTimer(habit.id, at: at(15, 0))
+        data.setAmount(habit.id, on: today, to: 2.5)
+        // Half an hour was typed in on top of the timed shift.
+        #expect(data.handAmount(habit.id, on: today) == 0.5)
+        // Moving the shift, adding one past midnight and dropping one that ends before it starts.
+        data.setShifts(habit.id, on: today, to: [
+            Shift(start: at(13, 30), end: at(15, 0)),
+            Shift(start: at(23, 0), end: at(23, 0).addingTimeInterval(5400)),
+            Shift(start: at(16, 0), end: at(15, 0)),
+        ], hand: 0.5)
+        #expect(data.shifts(habit.id, on: today).count == 2)
+        #expect(data.entry(habit.id, on: today)?.value == 3.5)
+        #expect(data.handAmount(habit.id, on: today) == 0.5)
+        // Deleting everything clears the day.
+        data.setShifts(habit.id, on: today, to: [], hand: 0)
+        #expect(data.entry(habit.id, on: today) == nil)
+        #expect(data.shifts(habit.id, on: today).isEmpty)
+    }
+
     @Test func timerFindsItsPlannedTime() {
         var data = KevesData()
         var habit = Habit(name: "Work", kind: .amount, created: today)
